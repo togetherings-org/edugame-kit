@@ -4,7 +4,9 @@
 
 ### What games need to do
 
-- Nothing. Games with the starter menu get these by copying the kit's `menu/menu.js` and `menu/menu.css` again.
+- Games with the starter menu: copy the kit's `menu/menu.js` and `menu/menu.css` again to get sections and
+  optional lessons.
+- Games made from the starter: in your CLAUDE.md, replace "Every update: bump `version`" with the rule below.
 
 ### New
 
@@ -16,6 +18,13 @@
 - **Optional lessons:** `"optional": true` in a package's `config.menu`: "Optional" by its name, numbered on, left out
   of "x of y done", and never "Next". For lessons after a unit's review that a learner may take or leave.
   `edugame check` says when `optional` or `review` isn't true or false.
+
+### Changed
+
+- The starter's CLAUDE.md (and the kit's own) says when to change the version: only in the first pull request
+  after a release is published, never again before the next release; a significant update bumps the minor number,
+  a smaller one only the patch. It used to say to bump it on every update, which made version numbers grow for no
+  reason.
 
 ## 0.6.3
 
