@@ -233,6 +233,40 @@ def test_menu_settings_are_checked(tmp_path):
         assert any("pages must be like" in x for x in e.problems)
 
 
+def test_sections_and_optional_lessons_are_checked(tmp_path):
+    folder = with_menu(tmp_path)
+
+    def problems_with(menu, opts):
+        def change(d):
+            d["pages"]["menu"].update(menu)
+            d["packages"][0].setdefault("config", {})["menu"] = opts
+        edit(folder, change)
+        try:
+            projects.load(folder)
+            return []
+        except projects.ProjectError as e:
+            return [p for p in e.problems if "needs the word" not in p]   # (the headings' words: not this test's)
+    assert not problems_with({"numbers": "heading"}, {"heading": "menu.x", "optional": True})
+    said = problems_with({}, {"optional": "yes"})
+    assert any("config.menu.optional must be true or false" in p for p in said), said
+    said = problems_with({}, {"review": 1})
+    assert any("config.menu.review must be true or false" in p for p in said), said
+    # Mark keys: two of the same mark in different sections of a card are fine, in one section they aren't
+    def two(heads):
+        def change(d):
+            d["pages"]["menu"].update(numbers="heading", mark_keys=True)
+            for pkg, h in zip(d["packages"], heads):
+                pkg.setdefault("config", {})["menu"] = {"mark": "A", "heading": h}
+        edit(folder, change)
+        try:
+            projects.load(folder)
+            return []
+        except projects.ProjectError as e:
+            return [p for p in e.problems if "needs the word" not in p]
+    assert not [p for p in two(["menu.x", "menu.y"]) if "mark" in p]
+    assert any('the same mark "a"' in p for p in two(["menu.x", "menu.x"]))
+
+
 def test_numbers_per_card_reach_the_menu(tmp_path):
     folder = with_menu(tmp_path)
     site = str(tmp_path / "site")

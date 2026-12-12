@@ -35,6 +35,8 @@ body { margin: 0; background: var(--m-bg); color: var(--m-ink); font-family: sys
 /* Headings inside a card (a package's "heading"), pictures instead of numbers ("picture"), and "Coming soon" lines */
 .eg-menu-card + .eg-menu-card { margin-top: 0; }
 .eg-menu-heading { margin: 1rem 0 .5rem; font-size: 1.05rem; }
+.eg-menu-heading .eg-menu-done { font-size: .9rem; margin-left: .4rem; }    /* a section's own "x of y done" */
+.eg-menu-tag.eg-menu-optional { background: transparent; color: var(--m-muted); border: 1px solid currentColor; }
 .eg-menu-top + .eg-menu-heading { margin-top: .2rem; }
 .eg-menu-list + .eg-menu-list { margin-top: .6rem; }
 .eg-menu-picture { flex: none; width: 3.6rem; display: flex; align-items: center; justify-content: center; }
