@@ -33,7 +33,9 @@
   Dependabot moves them on (docs/UPDATING.md). Those workflows' `KIT_REF` and the starter's `@v...` must
   equal `v` + `__version__` (a test checks): change all of them with `python tools/bump_version.py X.Y.Z`.
   Each CHANGELOG release says under **What games need to do** what games must change themselves.
-- Bump the version (`tools/bump_version.py`) and add a CHANGELOG entry before a release. Releases
+- **The version changes only in the first pull request after a release is published** (check the latest release),
+  never again before the next one: a significant change bumps the minor number, a smaller one only the patch
+  (`tools/bump_version.py X.Y.Z`); later pull requests add to that version's CHANGELOG section. Releases
   are published by a person in GitHub's Releases page (tag `vX.Y.Z`); the Release workflow builds
   and attaches the files. Claude sessions can't create tags or releases.
 - Writing style for anything users see: plain words, sentence case, active voice. "Download {game}", never

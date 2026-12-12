@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.4
+
+### What games need to do
+
+- Games made from the starter: in your CLAUDE.md, replace "Every update: bump `version`" with the rule below.
+
+### Changed
+
+- The starter's CLAUDE.md (and the kit's own) says when to change the version: only in the first pull request
+  after a release is published, never again before the next release; a significant update bumps the minor number,
+  a smaller one only the patch. It used to say to bump it on every update, which made version numbers grow for no
+  reason.
+
 ## 0.6.3
 
 ### What games need to do
