@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.6.4
+
+### What games need to do
+
+- Nothing. Games with the starter menu get these by copying the kit's `menu/menu.js` and `menu/menu.css` again.
+
+### New
+
+- **Sections in a card:** `"numbers": "heading"` in `pages.menu` makes each heading in a card a section of its own,
+  for units with paths that a learner takes or leaves (FLAME's Clefs: Treble clef, Bass clef). Each section is
+  numbered from 1, has its own "x of y done" by its heading (a card whose packages all have headings shows no total
+  of its own), and the number keys act on the section you're in. `edugame check` allows it, and checks mark keys
+  section by section.
+- **Optional lessons:** `"optional": true` in a package's `config.menu`: "Optional" by its name, numbered on, left out
+  of "x of y done", and never "Next". For lessons after a unit's review that a learner may take or leave.
+  `edugame check` says when `optional` or `review` isn't true or false.
+
 ## 0.6.3
 
 ### What games need to do

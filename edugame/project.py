@@ -565,12 +565,15 @@ def _check_menu_keys(data, menu, problems):
     if menu.get("mark_keys") is not True:
         return
     per_card = menu.get("numbers") == "card"
+    per_heading = menu.get("numbers") == "heading"
     numbers, marks = {}, {}
     for pkg in data.get("packages", []):
         if not isinstance(pkg, dict):
             continue
         opts = (pkg.get("config") or {}).get("menu") or {}
         scope = (opts.get("group") or "") if per_card else ""
+        if per_heading:
+            scope = "%s / %s" % (opts.get("group") or "", opts.get("heading") or "")
         mark = opts.get("mark", "★" if opts.get("review") is True else None)
         if not mark and not opts.get("picture"):
             numbers[scope] = numbers.get(scope, 0) + 1
@@ -578,7 +581,7 @@ def _check_menu_keys(data, menu, problems):
         key = mark_key(mark)
         if key:
             marks.setdefault(scope, {}).setdefault(key, []).append(pkg.get("id"))
-    where = lambda scope: ' in the card "%s"' % scope if scope else (" in the first card" if per_card else "")
+    where = lambda scope: ' in "%s"' % scope.strip(" /") if scope.strip(" /") else (" in the first card" if per_card or per_heading else "")
     for scope, keys in marks.items():
         for key, ids in sorted(keys.items()):
             if len(ids) > 1:
@@ -605,8 +608,9 @@ def _check_pages(data, folder, problems):
         problems.append('pages.menu must be like {"page": "menu.html", "files": ["js/menu.js"], "groups": [...], '
                         '"soon": [...], "headings": [...], "numbers": "card", "number_keys": false}.')
         return
-    if menu.get("numbers", "game") not in ("game", "card"):
-        problems.append('pages.menu.numbers must be "card" (each card numbered from 1) or "game" (the default: one '
+    if menu.get("numbers", "game") not in ("game", "card", "heading"):
+        problems.append('pages.menu.numbers must be "card" (each card numbered from 1), "heading" (each heading in a '
+                        'card a section: numbered from 1, with its own "x of y done") or "game" (the default: one '
                         'count through every card).')
     if not isinstance(menu.get("number_keys", True), bool):
         problems.append('pages.menu.number_keys must be true (the default: 1-9 open the packages with those numbers) '
@@ -626,6 +630,9 @@ def _check_pages(data, folder, problems):
                 problems.append('%s: config.menu.%s must be %s.' % (pkg.get("id"), key, {
                     "heading": 'a word in lang/, like "menu.europe"', "name": 'a word in lang/, like "menu.france"',
                     "picture": 'a file of the package, like "maps/france/flag.svg"'}[key]))
+        for key in ("review", "optional"):
+            if key in opts and not isinstance(opts[key], bool):
+                problems.append('%s: config.menu.%s must be true or false.' % (pkg.get("id"), key))
     groups = menu.get("groups", [])
     if not isinstance(groups, list) or not all(isinstance(g, dict) and isinstance(g.get("id"), str)
                                                and isinstance(g.get("title", ""), str) for g in groups):

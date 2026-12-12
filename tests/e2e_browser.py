@@ -518,6 +518,90 @@ def check_menu_order(browser):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def check_menu_sections(browser, shots):
+    """"numbers": "heading": each heading in a card a section, numbered from 1 with its own "x of y done" (and no
+    total for the card), the number keys in the section you're in; and an optional lesson after a section's review:
+    "Optional", numbered on, not counted, never "Next"."""
+    import functools
+    from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+    from edugame import cli, pages
+    from tests.test_languages import packaged
+
+    work = tempfile.mkdtemp(prefix="edugame-sections-")
+    folder = packaged(__import__("pathlib").Path(work))
+    with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    one, two = data["packages"]
+    one.setdefault("config", {})["menu"] = {"heading": "menu.a"}
+    two.setdefault("config", {}).update(lesson="02", menu={"heading": "menu.b"})
+    data["packages"] = [one,
+                        {"id": "review-a", "title": "package.review", "files": ["lessons/01/*"],
+                         "config": {"lesson": "01", "menu": {"review": True, "heading": "menu.a"}}},
+                        {"id": "extra-a", "title": "package.extra", "files": ["lessons/01/*"],
+                         "config": {"lesson": "01", "menu": {"optional": True, "heading": "menu.a"}}},
+                        two]
+    data.setdefault("pages", {})["menu"] = {"page": "menu.html", "files": ["menu/*"], "numbers": "heading"}
+    with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    for code in ("en", "fr"):
+        path = os.path.join(folder, "lang", code + ".json")
+        with open(path, encoding="utf-8") as f:
+            words = json.load(f)
+        words.update({"menu.a": "Clé de sol", "menu.b": "Clé de fa", "package.review": "Révision",
+                      "package.extra": "Encore plus"})
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(words, f, ensure_ascii=False, indent=2)
+    cli.main(["menu", folder])
+    pages.build_pages(projects.load(folder), os.path.join(work, "root", "game"), repo="owner/game")
+
+    class Quiet(SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=os.path.join(work, "root")))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = "http://127.0.0.1:%d/game/" % server.server_address[1]
+    errors = []
+    try:
+        context = browser.new_context(locale="fr-FR", viewport={"width": 900, "height": 900})
+        page = context.new_page()
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(base)
+        page.wait_for_url("**/game/fr/")
+        items = page.locator(".eg-menu-item")
+        items.first.wait_for()
+        marks = page.eval_on_selector_all(".eg-menu-mark", "ms => ms.map(m => m.textContent)")
+        assert marks == ["1", "★", "2", "1"], marks                # each section from 1; the optional one numbered on
+        heads = page.eval_on_selector_all(".eg-menu-heading", "hs => hs.map(h => h.textContent)")
+        assert heads == ["Clé de sol 0 sur 1 terminées", "Clé de fa 0 sur 1 terminées"], heads   # its own count
+        assert page.locator("#egMenuDone").is_hidden(), "no total for a card of sections"
+        assert items.nth(2).locator(".eg-menu-optional").inner_text() == "Facultative"
+        assert "next" in items.first.get_attribute("class")
+        if shots:
+            page.screenshot(path=os.path.join(shots, "menu-sections.png"), full_page=True)
+        # The number keys: in the section you're in
+        items.nth(3).focus()
+        page.keyboard.press("Digit1")
+        page.wait_for_url("**/game/fr/lesson-02/")
+        # The first section done, review and all: "Next" goes on to the second section, never the optional lesson
+        for pkg in ("lesson-01", "review-a"):
+            page.goto(base + "fr/%s/" % pkg)
+            page.wait_for_function("window.EduGame && EduGame.site()")
+            page.evaluate("EduGame.complete()")
+            page.wait_for_timeout(300)
+        page.goto(base + "fr/")
+        items.first.wait_for()
+        page.locator(".eg-menu-item.done >> nth=1").wait_for()
+        heads = page.eval_on_selector_all(".eg-menu-heading", "hs => hs.map(h => h.textContent)")
+        assert heads[0] == "Clé de sol 1 sur 1 terminées", heads
+        assert "next" not in items.nth(2).get_attribute("class") and "next" in items.nth(3).get_attribute("class")
+        context.close()
+    finally:
+        server.shutdown()
+    assert not errors, errors
+
+
 def check_starter_menu(browser, shots):
     """edugame menu's starter menu on a site: the packages as buttons, "Download {game}" with the release link,
     a package marked done once its page calls EduGame.complete(), and a review (the whole row, ★, not counted) with
@@ -889,6 +973,7 @@ def main():
             check_pages_counting(browser, shots)
             check_site(browser, shots)
             check_starter_menu(browser, shots)
+            check_menu_sections(browser, shots)
             check_menu_order(browser)
             check_edugame_hub(browser, shots)
             browser.close()

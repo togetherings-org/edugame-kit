@@ -146,10 +146,14 @@ the word `menu.<group>_heading` in `lang/` (`"group": "countries"` is titled by 
 order the packages come. `pages.menu.groups` is only needed to change that: the cards' order, another title word, or
 `"count": false` for a card without "x of y done". Numbers run on through every card, in the order the menu shows
 the packages, unless `pages.menu` has
-`"numbers": "card"`: then each card starts at 1, as for units of lessons (FLAME: Rhythm 1 to 8, then The staff 1 to
-7). The number keys 1-9 open the package with that number, and 0 the one numbered 10: with `"numbers": "card"`, the
-one in the card you're in (the card with the keyboard's focus, or else the one with "Next"), so every unit's first ten
-have keys. `"number_keys": false` in `pages.menu` turns them off. A package with its own `mark` (a letter, a symbol)
+`"numbers": "card"`: then each card starts at 1, as for units of lessons (FLAME: Rhythm 1 to 8, then Pitch 1 to 8).
+With `"numbers": "heading"`, each **heading** in a card is a **section** of its own: a path through a unit that a
+learner takes or leaves (FLAME's Clefs card: Treble clef, Bass clef). Each section is numbered from 1 and has its own
+"x of y done" by its heading; a card whose packages all have headings shows no total of its own (a treble-only
+learner would never finish "9 of 18"), and packages with no heading are a section too, counted on the card's line.
+The number keys 1-9 open the package with that number, and 0 the one numbered 10: with `"numbers": "card"`, the
+one in the card you're in (the card with the keyboard's focus, or else the one with "Next"), and with `"heading"`,
+the one in the section you're in, so every unit's (or section's) first ten have keys. `"number_keys": false` in `pages.menu` turns them off. A package with its own `mark` (a letter, a symbol)
 or a `picture` has no number, so no number key; every other package's mark is its number.
 
 `"mark_keys": true` in `pages.menu` makes a mark of one letter or sign a key too: a package marked "A" opens with A,
@@ -183,6 +187,7 @@ In each package's `config.menu`:
 | `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number. A picture that can't load is left out |
 | `name` | its name on the menu (a word in `lang/`), when that's shorter than its title: Kolibri shows "Singe Maps: France", the menu "France" |
 | `wide`, `count`, `mark` | as before: the whole row, left out of "x of y done", a symbol in place of the number |
+| `optional` | a lesson to take or leave, after its unit's (or section's) review (FLAME's keys with 5 to 7 sharps): "Optional" by its name, numbered on after the lessons, left out of "x of y done", and never "Next" |
 | `review` | a review of the lessons before it (LIT's, FLAME's): the whole row, a ★ (or its own `mark`), and left out of "x of y done". It's "Next" after the lessons before it are done, but a learner who goes on without it
 isn't stopped: a review is recommended, not required. A wide package always starts a row of its own, so after an odd number of lessons the space beside the last one stays empty, and every review looks the same |
 
