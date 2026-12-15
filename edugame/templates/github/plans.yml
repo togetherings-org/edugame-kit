@@ -1,0 +1,14 @@
+# For Togetherings' own games only: when an issue changes, it's added to the Togetherings project board and the
+# roadmap page (faya.togetherings.org/plans/) is built again. In any other account this does nothing (the job is
+# skipped), so you can delete this file from your own game.
+name: Plans
+
+on:
+  issues:
+    types: [opened, reopened, transferred, edited, closed, deleted, labeled, unlabeled]
+
+jobs:
+  plans:
+    if: github.repository_owner == 'togetherings-org'
+    uses: togetherings-org/plans/.github/workflows/track-issues.yml@main
+    secrets: inherit

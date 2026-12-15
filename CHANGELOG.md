@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.6.6
+
+### What games need to do
+
+- Nothing. Games with `games-page: true` should take this release: their games page check now really opens the game
+  a second time. A game whose `came_back()` play steps passed only because the game was still open may fail now: that
+  failure is real (the game didn't come back as it should).
+- Suggested: an **ACCESSIBILITY.md** of the game's own (copy `edugame/templates/repo/ACCESSIBILITY.md`, fill in its
+  checklist and known gaps, and link it from the README). Togetherings' games: copy `edugame/templates/github/plans.yml`
+  too.
+
+### New in the starter (`edugame new` and Edugame Template)
+
+- **ACCESSIBILITY.md**: what the game does so that everyone can play it. It lists what every game gets from the kit
+  (themes, text size, contrast, the list of keys, screen reader names, the player's language), has a checklist for
+  the game's own part (keyboard, screen readers, colour, contrast, text size, motion, touch, time), and a place for
+  known gaps, with a link to report one. The README links to it, and the starter's CLAUDE.md asks for it to be kept
+  true. docs/ACCESSIBILITY.md says so too.
+- **Topics**: `edugame new --github` prints the command that adds the usual topics (`gh repo edit --add-topic
+  educational-game,edugame-kit,kolibri,moodle,rachel,scorm,offline-first`), and the README's setup list and the
+  template's README name them. Topics can't be set from a workflow without giving it control of the repository's
+  settings, so they stay a one-minute step.
+- **`.github/workflows/plans.yml`**: in Togetherings' own repositories (`togetherings-org`), issues go to the
+  Togetherings project board and roadmap page. Anywhere else the job is skipped, and the file says it can be deleted.
+- The template's README sends questions and problems to Edugame Kit's issues (the template is made from the kit).
+- The starter's README describes releases with the version rule (the version changes once after each release),
+  instead of "bump `version`" every time.
+
+### Fixes
+
+- **The games page check's second visit opened nothing new** (`edugame games-page-test`, the Games page job): it went
+  to the same address as the first visit, and a change only after the "#" doesn't load the page again, so the play
+  steps' `came_back()` ran on the first visit's game, still open. It now leaves the page first, and checks that the
+  second visit's game isn't the first visit's ("the game was opened again"). Found with Bobo na Mi, whose title screen
+  never came back.
+
 ## 0.6.5
 
 ### What games need to do

@@ -62,7 +62,8 @@ def cmd_new(args):
     if args.github:
         workflows = os.path.join(args.folder, ".github", "workflows")
         os.makedirs(workflows, exist_ok=True)
-        for name in ("pages.yml", "build.yml"):
+        # plans.yml only runs in Togetherings' own repositories (togetherings-org): elsewhere it does nothing.
+        for name in ("pages.yml", "build.yml", "plans.yml"):
             shutil.copy(os.path.join(TEMPLATES, "github", name), os.path.join(workflows, name))
         shutil.copy(os.path.join(TEMPLATES, "github", "dependabot.yml"), os.path.join(args.folder, ".github", "dependabot.yml"))
     print("Made %s, a %s Game. Next:" % (args.folder, "Saved" if args.type == "saved" else "Scored"))
@@ -75,9 +76,15 @@ def cmd_new(args):
         print("Set up the repository once (README.md says the same):")
         for step in SETUP_STEPS:
             print("  - " + step)
+        print("  - Topics, so people find it on GitHub (with GitHub's gh tool, or the gear by About on the repository's page):")
+        print("      gh repo edit --add-topic " + ",".join(TOPICS))
+        print("    plus a few about what it teaches (Togetherings' own games also add faya-games).")
     if not args.repo:
         print("README.md links to https://OWNER.github.io/REPOSITORY/: put in yours (or use --repo owner/name).")
 
+
+# Topics every game made with the kit can use; README.md's setup list says the same.
+TOPICS = ("educational-game", "edugame-kit", "kolibri", "moodle", "rachel", "scorm", "offline-first")
 
 SETUP_STEPS = (
     "Settings > Pages > Source: GitHub Actions (the game's web page)",
@@ -87,7 +94,7 @@ SETUP_STEPS = (
 
 
 def _repository_files(args, words, data):
-    """README.md, CHANGELOG.md, CLAUDE.md, .gitignore and LICENSE (MIT, as edugame.json's "license" says) for the
+    """README.md, CHANGELOG.md, CLAUDE.md, ACCESSIBILITY.md, .gitignore and LICENSE (MIT, as edugame.json's "license" says) for the
     game's repository (templates/repo). The game's edugame.json keeps them out of its zips ("exclude")."""
     owner, _, repo = (args.repo or "OWNER/REPOSITORY").partition("/")
     fill = {
@@ -102,7 +109,7 @@ def _repository_files(args, words, data):
     }
     src = os.path.join(TEMPLATES, "repo")
     for name, dest in (("README.md", "README.md"), ("CHANGELOG.md", "CHANGELOG.md"), ("CLAUDE.md", "CLAUDE.md"),
-                       ("gitignore", ".gitignore"), ("LICENSE", "LICENSE")):
+                       ("ACCESSIBILITY.md", "ACCESSIBILITY.md"), ("gitignore", ".gitignore"), ("LICENSE", "LICENSE")):
         with open(os.path.join(src, name), encoding="utf-8") as f:
             text = f.read()
         for key, value in fill.items():

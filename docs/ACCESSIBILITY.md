@@ -5,6 +5,10 @@ with motion turned down, on a phone, and in the learner's language and keyboard 
 kit does for you, what each game still has to do, and how to check it. SINGE (togetherings-org/singe) does all of it
 and is the example to copy from.
 
+Each game also says what it does in its own **ACCESSIBILITY.md**, for players and for the people who set the games
+up: what comes with the kit, a checklist of what the game does (the headings below), and its known gaps. `edugame new`
+makes one; a game made before 0.6.6 can copy `edugame/templates/repo/ACCESSIBILITY.md` and fill it in.
+
 ## What the kit does
 
 - **Light, dark and automatic themes** (Options, `<html data-theme>`), the language choice, and **text size**

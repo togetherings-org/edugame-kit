@@ -25,6 +25,10 @@ Games. Games made from them are yours: they don't need to mention Faya Games or 
      have played, or their progress is lost.
    - `lang/en.json` and `lang/fr.json`: the game's title, description and every word it shows.
    - `index.html`, `game.js`, `style.css`: the game itself.
+   - `ACCESSIBILITY.md`: tick what your game does for the keyboard, screen readers, colour, and so on, and note
+     what it doesn't do yet.
+4. Add **topics**, so people find your game on GitHub: the gear by **About** on your repository's page. For example
+   `educational-game`, `edugame-kit`, `kolibri`, `scorm`, `offline-first`, and a few about what it teaches.
 
 Each pull request, and each change to `main`, makes GitHub check the game, build it and play it in a real Kolibri
 (the **Actions** tab). If something is wrong, the run fails and says what. Your game's page appears at
@@ -49,6 +53,14 @@ To put the game in Kolibri, upload the zip to a channel in Kolibri Studio as an 
 
 If you'd rather work on your own computer, install the kit (`pip install git+https://github.com/togetherings-org/edugame-kit.git`)
 and run `edugame preview .` to play the game as you change it.
+
+## Questions and problems
+
+This template is made from Edugame Kit, so questions, problems, and ideas about it go to
+[Edugame Kit's issues](https://github.com/togetherings-org/edugame-kit/issues/new/choose).
+
+`.github/workflows/plans.yml` is only for Togetherings' own games: in your repository it does nothing, and you can
+delete it.
 
 ---
 

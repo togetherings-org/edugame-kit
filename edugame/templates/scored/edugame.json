@@ -25,6 +25,7 @@
     "README.md",
     "CHANGELOG.md",
     "CLAUDE.md",
+    "ACCESSIBILITY.md",
     "tests/*",
     "screenshots/*",
     "kolibri-screenshots/*",

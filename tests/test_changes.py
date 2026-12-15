@@ -115,9 +115,17 @@ def test_the_starters_words_are_in_sentence_case():
 def test_new_games_get_the_repository_files(tmp_path):
     folder = str(tmp_path / "clock-game")
     cli.main(["new", folder, "--type", "scored", "--github", "--repo", "someone/clock-game"])
-    for name in ("README.md", "CHANGELOG.md", "CLAUDE.md", ".gitignore", "LICENSE", "tests/e2e_browser.py"):
+    for name in ("README.md", "CHANGELOG.md", "CLAUDE.md", "ACCESSIBILITY.md", ".gitignore", "LICENSE",
+                 "tests/e2e_browser.py", ".github/workflows/plans.yml"):
         assert os.path.isfile(os.path.join(folder, name)), name
+    # ACCESSIBILITY.md names the game and has its checklist; the README links to it.
+    a11y = open(os.path.join(folder, "ACCESSIBILITY.md"), encoding="utf-8").read()
+    assert "{{" not in a11y and "- [ ] **Keyboard:**" in a11y and "## Known gaps" in a11y
+    # plans.yml only runs in Togetherings' own repositories.
+    plans = open(os.path.join(folder, ".github", "workflows", "plans.yml"), encoding="utf-8").read()
+    assert "if: github.repository_owner == 'togetherings-org'" in plans
     readme = open(os.path.join(folder, "README.md"), encoding="utf-8").read()
+    assert "(ACCESSIBILITY.md)" in readme and "gh repo edit --add-topic" in readme
     assert "[Play it](https://someone.github.io/clock-game/)" in readme.split("\n")[2]
     assert "releases/latest" in readme and "protect-main.json" in readme and "{{" not in readme
     assert open(os.path.join(folder, "CHANGELOG.md")).read().startswith("# Changelog\n\n## 0.1.0\n")

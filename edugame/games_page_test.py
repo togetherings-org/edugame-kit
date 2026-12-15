@@ -104,10 +104,18 @@ def run(folder, play_file=None, package=None, shots="games-page-screenshots"):
             g.where = "games-page"
             for visit, step in ((1, "first_visit"), (2, "came_back")):
                 g.visit = visit
+                # Leave the page first: going to the same address again only changes the "#" part, which doesn't
+                # load the page again, so the second visit would find the first visit's game still open.
+                page.goto("about:blank")
                 page.goto(base + "?as=%s#/play/%s" % (LEARNER, key))
                 g.frame = find_game(page, timeout=30)
                 if not report.check(g.frame is not None, "visit %d: the game opened on the games page" % visit):
                     break
+                if visit == 1:
+                    g.frame.evaluate("() => { window.__edugameFirstVisit = true; }")
+                else:
+                    report.check(not g.frame.evaluate("() => !!window.__edugameFirstVisit"),
+                                 "visit 2: the game was opened again (not the first visit's, still open)")
                 platform = helper_platform(g.frame)
                 report.check(platform == "edugame-hub",
                              "visit %d: the save helper uses the games page (%s)" % (visit, platform))
