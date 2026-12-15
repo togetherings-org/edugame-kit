@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.6
+
+### What games need to do
+
+- Nothing. Games with `games-page: true` should take this release: their games page check now really opens the game
+  a second time. A game whose `came_back()` play steps passed only because the game was still open may fail now: that
+  failure is real (the game didn't come back as it should).
+
+### Fixes
+
+- **The games page check's second visit opened nothing new** (`edugame games-page-test`, the Games page job): it went
+  to the same address as the first visit, and a change only after the "#" doesn't load the page again, so the play
+  steps' `came_back()` ran on the first visit's game, still open. It now leaves the page first, and checks that the
+  second visit's game isn't the first visit's ("the game was opened again"). Found with Bobo na Mi, whose title screen
+  never came back.
+
 ## 0.6.5
 
 ### What games need to do
