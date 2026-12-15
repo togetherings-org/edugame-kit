@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.7
+
+### What games need to do
+
+- Nothing. A game can describe how a games site lists it in a `catalogue` section of `edugame.json` (below).
+
+### New
+
+- **`edugame check` checks the `catalogue` section** of `edugame.json` (`edugame/catalogue.py`): `category` (`lesson`,
+  `game`, or `tool`), Kolibri's labels (`kolibri.categories`, `levels`, `activities`, `needs`, `accessibility`, from
+  le-utils), `themes`, `players`, `minutes`, `try_next`, `shelves`, and `listed`. A mistake there now shows up in the
+  game's own pull request, not only when a games site is built. docs/MAKING_GAMES.md describes the section, and the
+  subtitle as a `"subtitle"` word in `lang/`.
+
 ## 0.6.6
 
 ### What games need to do
