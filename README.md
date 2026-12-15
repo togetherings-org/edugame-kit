@@ -3,13 +3,13 @@
 Make a learning game once, and play it in **Kolibri**, **Moodle** (and other learning systems),
 **RACHEL**, **Sugarizer** and **Kiwix**, with each learner's progress saved wherever they play.
 
-Edugame Kit is made by [Togetherings](https://github.com/togetherings), the makers of Faya Games. Anyone can use it
+Edugame Kit is made by [Togetherings](https://github.com/togetherings-org), the makers of Faya Games. Anyone can use it
 to make their own games: they don't need to be part of Faya Games or mention it. Games made with it also run on
-[Edugame Hub](https://togetherings.github.io/edugame-hub/), which adds a games page, scoreboards, challenges, and
+[Edugame Hub](https://faya.togetherings.org/edugame-hub/), which adds a games page, scoreboards, challenges, and
 multiplayer games, in Kolibri or on its own.
 
-- Docs and an example game: <https://togetherings.github.io/edugame-kit/>
-- A starting point for a new game: [Edugame Template](https://github.com/togetherings/edugame-template)
+- Docs and an example game: <https://faya.togetherings.org/edugame-kit/>
+- A starting point for a new game: [Edugame Template](https://github.com/togetherings-org/edugame-template)
 
 A game is a folder of ordinary web files (HTML, JavaScript, CSS, pictures) plus a small
 `edugame.json`. The kit gives it:
@@ -30,24 +30,24 @@ Two kinds of game can be made with the kit:
 | **Saved Games** (`"type": "saved"`) | The learner's progress, like their level | Story paths, practice levels, puzzles |
 | **Scored Games** (`"type": "scored"`) | Progress and scores: one score or several (like accuracy and speed), each ranked its own way, with or without a time, for the whole game or for each level | [Number Hunt](examples/number-hunt), [Memory Match](examples/memory-match) |
 
-Scored Games get scoreboards in [Edugame Hub](https://github.com/togetherings/edugame-hub)
+Scored Games get scoreboards in [Edugame Hub](https://github.com/togetherings-org/edugame-hub)
 (one for each level, and one for the whole game), and grades in Moodle's gradebook. Kolibri
 itself gets no score: it would read one as how much of a resource is done.
 
 *Server Games*, the third kind in Edugame Hub, need that plugin's server to run their rules
-(like [Wiki BLAZE](https://github.com/togetherings/edugame-hub) and
-[BeaconHunt](https://github.com/togetherings/beacon-hunt)), so they aren't made with this kit.
+(like [Wiki BLAZE](https://github.com/togetherings-org/edugame-hub) and
+[BeaconHunt](https://github.com/togetherings-org/beacon-hunt)), so they aren't made with this kit.
 
 ## Start
 
-**Without installing anything:** open [edugame-template](https://github.com/togetherings/edugame-template) and click
+**Without installing anything:** open [edugame-template](https://github.com/togetherings-org/edugame-template) and click
 **Use this template**. You change the game in GitHub's editor, and GitHub checks it, builds the zips and publishes
 its web page for you.
 
 **On your own computer:** you need Python 3.8 or later. Nothing else.
 
 ```bash
-pip install git+https://github.com/togetherings/edugame-kit
+pip install git+https://github.com/togetherings-org/edugame-kit
 edugame new my-game --type scored    # or --type saved; add --github (and --repo owner/name) for GitHub
 edugame preview my-game              # play it in the test page
 edugame build my-game                # dist/my-game-0.1.0.zip
@@ -98,10 +98,10 @@ python -m pytest                 # unit tests
 python -m tests.e2e_browser      # plays the examples in Chromium
 ```
 
-Install [edugame-hub](https://github.com/togetherings/edugame-hub) as well to also test the
+Install [edugame-hub](https://github.com/togetherings-org/edugame-hub) as well to also test the
 games on its games page and check the zips with its own checks.
 
-The template repository, [edugame-template](https://github.com/togetherings/edugame-template), is made from the
+The template repository, [edugame-template](https://github.com/togetherings-org/edugame-template), is made from the
 saved starter by `tools/make_template_repo.py`. The `Template repository` workflow pushes it there whenever the
 starter changes on `main`, using a deploy key kept as the secret `TEMPLATE_DEPLOY_KEY`. Change the starter here,
 never in the template repository.

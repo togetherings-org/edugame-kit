@@ -1,15 +1,15 @@
 # Edugame Template
 
-A starting point for an educational game made with [Edugame Kit](https://github.com/togetherings/edugame-kit),
+A starting point for an educational game made with [Edugame Kit](https://github.com/togetherings-org/edugame-kit),
 that you can change and publish **without installing anything**: GitHub checks and builds the game for you.
 
 The same game works in Kolibri (through Kolibri Studio), Moodle and other learning systems, RACHEL, Sugarizer and
 Kiwix, and on its own web page. This starter is a **Saved Game**: it keeps each learner's progress (a level to
-reach). For a game that keeps scores too, see [making games](https://github.com/togetherings/edugame-kit/blob/main/docs/MAKING_GAMES.md).
+reach). For a game that keeps scores too, see [making games](https://github.com/togetherings-org/edugame-kit/blob/main/docs/MAKING_GAMES.md).
 
-Edugame Template and Edugame Kit are made by [Togetherings](https://github.com/togetherings), the makers of Faya
+Edugame Template and Edugame Kit are made by [Togetherings](https://github.com/togetherings-org), the makers of Faya
 Games. Games made from them are yours: they don't need to mention Faya Games or Togetherings. They also run on
-[Edugame Hub](https://togetherings.github.io/edugame-hub/), for a games page with scoreboards and challenges.
+[Edugame Hub](https://faya.togetherings.org/edugame-hub/), for a games page with scoreboards and challenges.
 
 ## Start
 
@@ -18,7 +18,7 @@ Games. Games made from them are yours: they don't need to mention Faya Games or 
 2. In your new repository, open **Settings > Pages**, and under **Build and deployment** set **Source** to
    **GitHub Actions**. Also in **Settings**: under **General > Pull Requests** tick **Automatically delete head
    branches**, and under **Rules > Rulesets** choose **New ruleset > Import a ruleset** with `protect-main.json`
-   from Edugame Kit's [docs/rulesets](https://github.com/togetherings/edugame-kit/tree/main/docs/rulesets), so
+   from Edugame Kit's [docs/rulesets](https://github.com/togetherings-org/edugame-kit/tree/main/docs/rulesets), so
    changes reach `main` only through pull requests whose checks passed.
 3. Change the game in GitHub's editor (open a file, then the pencil button):
    - `edugame.json`: change `id` to one of your own, like `org.yourname.my-game`. Never change it once learners
@@ -42,12 +42,12 @@ To put the game in Kolibri, upload the zip to a channel in Kolibri Studio as an 
 
 ## Learn more
 
-- [Making games](https://github.com/togetherings/edugame-kit/blob/main/docs/MAKING_GAMES.md): `edugame.json`, saving and scores
-- [Languages](https://github.com/togetherings/edugame-kit/blob/main/docs/LANGUAGES.md): words, translations, the Options button
-- [The save helper](https://github.com/togetherings/edugame-kit/blob/main/docs/HELPER.md): the calls your game uses
-- [GitHub Pages](https://github.com/togetherings/edugame-kit/blob/main/docs/platforms/GITHUB_PAGES.md): the web page, and counting visits
+- [Making games](https://github.com/togetherings-org/edugame-kit/blob/main/docs/MAKING_GAMES.md): `edugame.json`, saving and scores
+- [Languages](https://github.com/togetherings-org/edugame-kit/blob/main/docs/LANGUAGES.md): words, translations, the Options button
+- [The save helper](https://github.com/togetherings-org/edugame-kit/blob/main/docs/HELPER.md): the calls your game uses
+- [GitHub Pages](https://github.com/togetherings-org/edugame-kit/blob/main/docs/platforms/GITHUB_PAGES.md): the web page, and counting visits
 
-If you'd rather work on your own computer, install the kit (`pip install git+https://github.com/togetherings/edugame-kit.git`)
+If you'd rather work on your own computer, install the kit (`pip install git+https://github.com/togetherings-org/edugame-kit.git`)
 and run `edugame preview .` to play the game as you change it.
 
 ---

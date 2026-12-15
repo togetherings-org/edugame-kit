@@ -18,14 +18,14 @@ front page lists them, each with its own Play button. A game with packages can h
 its own instead: see [A site with a menu](#a-site-with-a-menu-games-with-packages).
 
 The kit publishes one of its own examples this way: Number Hunt, at
-`https://togetherings.github.io/edugame-kit/` (see `.github/workflows/pages.yml`, which calls
+`https://faya.togetherings.org/edugame-kit/` (see `.github/workflows/pages.yml`, which calls
 `game-pages.yml` as games do).
 
 ## Setting it up for a game's repository
 
 1. Make the repository with the game folder at its top (`edugame.json`, `index.html`, `lang/` ...).
    The quickest way is **Use this template** on
-   [edugame-template](https://github.com/togetherings/edugame-template), which has everything already.
+   [edugame-template](https://github.com/togetherings-org/edugame-template), which has everything already.
    `edugame new my-game --github` adds the workflow for you, as `.github/workflows/pages.yml` (with
    `build.yml`, which builds the zips).
    For a game made earlier, copy

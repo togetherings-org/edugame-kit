@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.5
+
+### What games need to do
+
+- The kit moved to the `togetherings-org` organization. Change every `togetherings/edugame-kit/...@vX.Y.Z` in your
+  workflows to `togetherings-org/edugame-kit/...@v0.6.5`: GitHub doesn't follow a moved repository's redirect for
+  reusable workflows, so the old address fails with "workflow was not found". In `.github/dependabot.yml`, change
+  `togetherings/edugame-kit*` to `togetherings-org/edugame-kit*`.
+
+### Changed
+
+- Every address of the kit, Edugame Hub, Edugame Template and the games now uses `github.com/togetherings-org/`
+  (workflows' kit installs, docs, the starter, the template repository's README, pyproject).
+- The game sites in the About panel's "More games" list, and the docs' site links, are now at
+  `https://faya.togetherings.org/<game>/`.
+
 ## 0.6.4
 
 ### What games need to do

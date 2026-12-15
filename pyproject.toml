@@ -22,8 +22,8 @@ dependencies = []  # standard library only
 zim = ["libzim>=3.1"]
 
 [project.urls]
-Homepage = "https://github.com/togetherings/edugame-kit"
-Issues = "https://github.com/togetherings/edugame-kit/issues"
+Homepage = "https://github.com/togetherings-org/edugame-kit"
+Issues = "https://github.com/togetherings-org/edugame-kit/issues"
 
 [project.scripts]
 edugame = "edugame.cli:main"

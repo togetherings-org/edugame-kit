@@ -10,7 +10,7 @@ preview server (edugame_hub.devserver) finds games, and plays it twice as one le
    play steps finish a round (game.expect_complete = True), the learner must then be on a scoreboard.
 2. came_back(game): the save came back from the learner's account.
 
-Needs Playwright with Chromium, and the plugin: pip install "edugame-hub @ git+https://github.com/togetherings/edugame-hub".
+Needs Playwright with Chromium, and the plugin: pip install "edugame-hub @ git+https://github.com/togetherings-org/edugame-hub".
 The games page is a website for many learners, so the game must also work without a SCORM connection
 (the helper takes care of that) and without its own title (the page shows it).
 """
@@ -60,7 +60,7 @@ def run(folder, play_file=None, package=None, shots="games-page-screenshots"):
     try:
         from edugame_hub import devserver, registry
     except ImportError:
-        sys.exit('This needs Edugame Hub: pip install "edugame-hub @ git+https://github.com/togetherings/edugame-hub"')
+        sys.exit('This needs Edugame Hub: pip install "edugame-hub @ git+https://github.com/togetherings-org/edugame-hub"')
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
