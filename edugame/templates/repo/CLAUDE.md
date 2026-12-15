@@ -11,12 +11,15 @@
 - High contrast where it matters, in both themes: text 4.5:1, things to press 3:1 (`edugame check` notes the rest).
   Size text in `rem`, so the kit's Text size option reaches it. The About panel (ⓘ) shows `about` and `credits`
   from `lang/`.
+- **ACCESSIBILITY.md** says what the game does for the keyboard, screen readers, colour, text size, motion, and
+  touch, and what it doesn't do yet (the kit's docs/ACCESSIBILITY.md explains each). Keep it true: when a change adds
+  or breaks one of these, update its checklist and "Known gaps" in the same pull request.
 - Every word players see is in `lang/*.json`, in every language. Sentence case for everything (titles, buttons,
   labels too), plain words, active voice, and the Oxford comma in English lists.
-- Every update: add to the CHANGELOG, and run `edugame check .` and `python -m tests.e2e_browser`.
+- Every update: add to the CHANGELOG, and run `edugame check .` and `python -m tests.e2e_browser`. GitHub also plays
+  it in a real Kolibri and on the Edugame Hub games page.
 - **The version changes only in the first pull request after a release is published**, never again before the next
   release (check the latest release first): a significant update bumps the minor number (0.6.0 to 0.7.0), a smaller
   one only the patch (0.6.0 to 0.6.1). Later pull requests add to that version's CHANGELOG section (a plain
-  `## X.Y.Z` heading). GitHub also plays it in a real Kolibri and on the
-  Edugame Hub games page.
+  `## X.Y.Z` heading).
 - Changes reach `main` through pull requests only; the owner merges and publishes releases (tag `vX.Y.Z`).

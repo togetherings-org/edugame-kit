@@ -13,6 +13,11 @@ systems, and unzipped on RACHEL.
 (What the learner does, what it teaches, and how it saves or scores. For a game with levels or lessons, a table of
 them and their scoreboards.)
 
+## Accessibility
+
+[ACCESSIBILITY.md](ACCESSIBILITY.md) says what {{title}} does so that everyone can play it (the keyboard, screen
+readers, colour, text size, motion, and touch), and what it doesn't do yet.
+
 ## Languages
 
 {{languages}}. Every word is in `lang/<code>.json`; `edugame translate . es` adds a language to translate.
@@ -46,8 +51,12 @@ On GitHub, the **Build** workflow checks, builds and plays the game on every pul
 - **Settings > Rules > Rulesets > New ruleset > Import a ruleset**: `protect-main.json` from Edugame Kit's
   [docs/rulesets](https://github.com/togetherings-org/edugame-kit/tree/main/docs/rulesets). Changes then reach `main`
   only through pull requests, once **Checks passed** passes.
+- **Topics**, so people find it on GitHub (the gear by **About** on the repository's page): `educational-game`,
+  `edugame-kit`, `kolibri`, `moodle`, `rachel`, `scorm`, `offline-first`, and a few about what it teaches. With
+  GitHub's `gh` tool: `gh repo edit --add-topic educational-game,edugame-kit,kolibri,moodle,rachel,scorm,offline-first`.
 
 ## Releasing
 
-Bump `version` in `edugame.json`, add a section to `CHANGELOG.md`, and merge. Then **Releases > Draft a new
-release** with a tag like `v0.1.0` that matches the version: the zips are attached to it.
+The version in `edugame.json` changes once after each release, in the first pull request that changes the game,
+with a new section in `CHANGELOG.md`; later pull requests add to that section. When it's ready, **Releases > Draft
+a new release** with a tag like `v0.1.0` that matches the version: the zips are attached to it.
