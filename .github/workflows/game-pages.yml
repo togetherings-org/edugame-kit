@@ -4,8 +4,12 @@
 #   jobs:
 #     pages:
 #       uses: togetherings-org/edugame-kit/.github/workflows/game-pages.yml@vX.Y.Z
+#       secrets: inherit
 #
 # Dependabot moves the "@vX.Y.Z" on with each kit release. See docs/platforms/GITHUB_PAGES.md.
+#
+# In Togetherings' own repositories (togetherings-org), it also tells the Faya Games website after publishing, so the
+# site lists the game as its edugame.json now says. Anywhere else that job is skipped.
 name: Edugame Kit game pages
 
 on:
@@ -19,9 +23,13 @@ on:
         description: What to pip install instead of this release of the kit
         type: string
         default: ""
+    secrets:
+      PLANS_APP_PRIVATE_KEY:
+        description: Togetherings only, for telling the website (with secrets inherit)
+        required: false
 
 env:
-  KIT_REF: v0.6.6          # v + __version__ in edugame/__init__.py (a test checks)
+  KIT_REF: v0.6.7          # v + __version__ in edugame/__init__.py (a test checks)
   KIT: ${{ inputs.kit }}
 
 jobs:
@@ -52,3 +60,39 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Togetherings' own games only: the Faya Games website (togetherings-org.github.io) lists every game from its
+  # edugame.json, so build it again now. Uses the organization's "Togetherings plans" GitHub App.
+  website:
+    name: Tell the website
+    needs: deploy
+    if: github.repository_owner == 'togetherings-org'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the settings
+        id: ready
+        env:
+          CLIENT_ID: ${{ vars.PLANS_APP_CLIENT_ID }}
+          KEY: ${{ secrets.PLANS_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$CLIENT_ID" ] || [ -z "$KEY" ]; then
+            echo "::notice::The website wasn't told: it needs the PLANS_APP_CLIENT_ID variable, the PLANS_APP_PRIVATE_KEY secret, and \"secrets: inherit\" in this game's pages.yml."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Make a token for the website's repository
+        id: token
+        if: steps.ready.outputs.ok == 'true'
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ vars.PLANS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PLANS_APP_PRIVATE_KEY }}
+          owner: togetherings-org
+          repositories: togetherings-org.github.io
+          permission-contents: write
+      - name: Tell the website
+        if: steps.ready.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: gh api repos/togetherings-org/togetherings-org.github.io/dispatches -f event_type=game-released

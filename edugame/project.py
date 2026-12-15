@@ -62,7 +62,7 @@ import json
 import os
 import re
 
-from . import FORMAT, scoring as scorer
+from . import FORMAT, catalogue, scoring as scorer
 
 TYPES = ("saved", "scored")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,99}$")
@@ -377,6 +377,8 @@ def load(folder):
         problems.append("Saved Games don't keep scores, so they can't have scoring. Use type 'scored'.")
     if "settings" in data:
         _check_settings(data["settings"], problems)
+    if "catalogue" in data:
+        catalogue.check(data["catalogue"], problems)
     if "color" in data and not (isinstance(data["color"], str) and COLOR_RE.match(data["color"])):
         problems.append("color must look like #3b6e8f.")
     for key in ("entry", "icon"):

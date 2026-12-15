@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.7
+
+### What games need to do
+
+- Nothing. A game can describe how a games site lists it in a `catalogue` section of `edugame.json` (below).
+- **Togetherings' own games:** add `secrets: inherit` under `uses:` in `.github/workflows/pages.yml` (as the starter
+  now has), so the Faya Games website is built again whenever the game's site is published (below).
+
+### New
+
+- **`edugame check` checks the `catalogue` section** of `edugame.json` (`edugame/catalogue.py`): `category` (`lesson`,
+  `game`, or `tool`), Kolibri's labels (`kolibri.categories`, `levels`, `activities`, `needs`, `accessibility`, from
+  le-utils), `themes`, `players`, `minutes`, `try_next`, `shelves`, and `listed`. A mistake there now shows up in the
+  game's own pull request, not only when a games site is built. docs/MAKING_GAMES.md describes the section, and the
+  subtitle as a `"subtitle"` word in `lang/`.
+- **The Faya Games website follows Togetherings' games by itself:** after a game's site is published, `game-pages.yml`
+  tells the website (togetherings-org.github.io, `repository_dispatch` "game-released"), which builds again and so
+  shows the game's new description, or a new game, without anyone running it. The job runs only in togetherings-org
+  repositories, uses the organization's "Togetherings plans" GitHub App (a token for the website's repository only),
+  and needs `secrets: inherit` in the game's `pages.yml`; without them it says what's missing and passes.
+
 ## 0.6.6
 
 ### What games need to do

@@ -111,6 +111,7 @@ acronyms (LIT, Kolibri) are fine, and a game lists its own names in `_names` ([L
 | `content` | no | Folders of content JSON, loaded when needed: `["lessons", "maps"]`. |
 | `packages`, `package_files` | no | Several zips from one folder, each with part of the content. |
 | `authors`, `license` | no | Shown by platforms that list them (below). |
+| `catalogue` | no | How a games site lists the game: lesson, game, or tool, Kolibri's categories, and so on (below). |
 
 The title and description come from the default language's `lang/<code>.json` (`title`,
 `description`), so they're translated too.
@@ -129,6 +130,36 @@ year and `authors`. Change both together if you choose another licence. Keep `LI
   match (both allow anything as long as the credit is kept).
 - Art or fonts used under someone else's licence keep it, and some can't be shared at all (Plenty Heaps' purchased
   art packs): never commit those, only what the licence allows.
+
+### `catalogue`
+
+How a games site (like faya.togetherings.org) lists the game. The kit doesn't use it, but `edugame check` checks it,
+so a mistake shows up in the game's own pull request rather than when the site is built.
+
+```json
+"catalogue": {
+  "category": "lesson",
+  "kolibri": {"categories": ["digital_literacy"], "activities": ["practice"]},
+  "themes": ["computers"],
+  "players": "solo",
+  "minutes": 10,
+  "try_next": ["lit"]
+}
+```
+
+| Setting | What it is |
+|---|---|
+| `category` | **`lesson`**: it teaches something new, step by step, with practice and a check (LIT, Flame Music). **`game`**: practice, exploring, or play, with nothing taught in order (Singe Maps, Sparkle). **`tool`**: something used with your own material, or to set games up (Talking Pages). |
+| `kolibri` | Kolibri's own labels, from Learning Equality's [le-utils](https://github.com/learningequality/le-utils) (`le_utils/constants/labels`), as their names in lower case: `categories` (like `digital_literacy`, `music`, `social_sciences`), `levels`, `activities` (`create`, `explore`, `listen`, `practice`, `read`, `reflect`, `watch`), `needs`, and `accessibility`. They're what Kolibri Studio sets and Kolibri's Learn page filters by, and a site works out the game's subject from the `categories`. Lessons and games need at least one category. |
+| `themes` | The site's themes that cross subjects (`sierra-leone`). The site checks the names. |
+| `players` | `solo`, `group`, or `both`. |
+| `minutes` | Roughly how long one round or lesson takes. |
+| `try_next` | Other games to suggest, by their name on the site. |
+| `shelves` | Only when the subject worked out from Kolibri's categories is wrong: the site's subjects to use instead. |
+| `listed` | `false` keeps the game off the site for now. |
+
+The subtitle (what it is, in a few words: "Typing lessons") is a word like the title: `"subtitle"` in each
+`lang/<code>.json`.
 
 ### `scoring`
 

@@ -154,3 +154,25 @@ def test_the_kit_can_score_every_existing_game(tmp_path):
             assert [f["key"] for f in spec["fields"]] == ["score", "plays"] and spec["counts"] == "total"
             assert spec["rank_by"] == ["score"] and sorted(spec["boards"]["names"]) == ["en", "fr"]
             assert not spec["boards"]["total"]
+
+
+def test_the_catalogue_section_is_checked(tmp_path):
+    folder = copy_game("saved", tmp_path)
+    good = {"category": "lesson", "kolibri": {"categories": ["digital_literacy"], "activities": ["practice"]},
+            "themes": ["computers"], "players": "solo", "minutes": 10, "try_next": ["lit"], "listed": True}
+    edit(folder, catalogue=good)
+    projects.load(folder)                                   # all fine
+    edit(folder, catalogue={"category": "tool"})
+    projects.load(folder)                                   # a tool needs no Kolibri categories
+    edit(folder, catalogue={"category": "course", "kolibri": {"categories": ["music"], "subjects": ["x"]},
+                            "colour": "red", "players": "many", "minutes": "10", "themes": ["Sierra Leone"],
+                            "listed": "no"})
+    found = problems(folder)
+    for bit in ("catalogue.category must be lesson, game, or tool", "'colour' isn't a catalogue setting",
+                "Kolibri's labels are", "catalogue.players", "catalogue.minutes", "catalogue.themes",
+                "catalogue.listed"):
+        assert bit in found, bit
+    edit(folder, catalogue={"category": "game", "kolibri": {"categories": ["maths"]}})
+    assert "'maths' isn't one of Kolibri's categories" in problems(folder)
+    edit(folder, catalogue={"category": "game"})
+    assert "give at least one of Kolibri's categories" in problems(folder)

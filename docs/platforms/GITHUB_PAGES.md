@@ -40,6 +40,11 @@ The kit publishes one of its own examples this way: Number Hunt, at
 
 The `.github` folder is never put in the game's zips.
 
+**Togetherings' own games** (in togetherings-org) also tell the Faya Games website after each publish, so it lists the
+game as its `edugame.json` now says (its `catalogue` section, title, and description). That's the **Tell the
+website** job in `game-pages.yml`: it needs `secrets: inherit` in the game's `pages.yml` (the starter has it) and the
+organization's "Togetherings plans" GitHub App. In any other account the job is skipped.
+
 Put the site's address at the top of the game's README, where people look first: `edugame new --repo
 owner/name` writes a README that starts with **Play it** (the site) and **Download {game}** (the
 latest release).

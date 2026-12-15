@@ -124,6 +124,8 @@ def test_new_games_get_the_repository_files(tmp_path):
     # plans.yml only runs in Togetherings' own repositories.
     plans = open(os.path.join(folder, ".github", "workflows", "plans.yml"), encoding="utf-8").read()
     assert "if: github.repository_owner == 'togetherings-org'" in plans
+    pages = open(os.path.join(folder, ".github", "workflows", "pages.yml"), encoding="utf-8").read()
+    assert "secrets: inherit" in pages                      # so game-pages.yml can tell the Faya Games website
     readme = open(os.path.join(folder, "README.md"), encoding="utf-8").read()
     assert "(ACCESSIBILITY.md)" in readme and "gh repo edit --add-topic" in readme
     assert "[Play it](https://someone.github.io/clock-game/)" in readme.split("\n")[2]
