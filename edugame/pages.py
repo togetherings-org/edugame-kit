@@ -161,7 +161,7 @@ def front_page(project, repo=None, counter="", packages=None):
 %(langs)s
 <p class="note">%(kind)s Nothing is sent to a teacher from this page.</p>
 %(get)s
-<footer>Made with <a href="https://github.com/togetherings/edugame-kit">Edugame Kit</a>.%(counted)s</footer>
+<footer>Made with <a href="https://github.com/togetherings-org/edugame-kit">Edugame Kit</a>.%(counted)s</footer>
 </main>
 </body>
 </html>

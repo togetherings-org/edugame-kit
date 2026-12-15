@@ -17,7 +17,7 @@ permissions:
 env:
   # Edugame Hub is installed for the tests that check the zips with its own rules
   # and play the games on its games page (needs 0.2.0+, with Saved and Scored Games).
-  EDUGAME_HUB: "edugame-hub @ git+https://github.com/togetherings/edugame-hub@main"
+  EDUGAME_HUB: "edugame-hub @ git+https://github.com/togetherings-org/edugame-hub@main"
 
 jobs:
   # On a pull request: does it change anything but documents? (Every other event: yes.) A pull request that

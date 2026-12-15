@@ -18,14 +18,14 @@
   the helper only sets status `incomplete`, then `passed` (never `completed`).
 - The kit must be able to score every existing game (LIT, SINGE, Sparkle: `EXISTING` in
   tests/test_project.py). BoBo Na Mi will be a Saved Game.
-- Only Saved and Scored Games are made with the kit. Server Games belong to Edugame Hub (togetherings/edugame-hub).
+- Only Saved and Scored Games are made with the kit. Server Games belong to Edugame Hub (togetherings-org/edugame-hub).
 - Examples (`examples/`) and templates must stay fully translated (a test checks).
 - Agreed names (keys, languages, games: one name per language) are `KIT_NAMES` in `edugame.js`, plain JSON between
   `/* <names> */` markers that `project.kit_names()` reads; games add theirs in `_names`.
 - Words live in `lang/<code>.json` (with `_language` and `_notes`), content in the folders under
   `content`, settings in edugame.json: docs/LANGUAGES.md. The helper owns the language choice, the
   header and the Options panel; games don't add their own title or settings page.
-- The template repository (togetherings/edugame-template) is generated from `edugame/templates/` by
+- The template repository (togetherings-org/edugame-template) is generated from `edugame/templates/` by
   `tools/make_template_repo.py` and pushed by the `Template repository` workflow: change the starter here, not there.
 - Tests: `python -m pytest`; `python -m tests.e2e_browser` (Playwright; plays on the Edugame Hub
   games page too when edugame-hub is installed).

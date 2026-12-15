@@ -7,7 +7,7 @@ workflows, at a kit release. `edugame new --github` and the template repository 
 # .github/workflows/build.yml
 jobs:
   kit:
-    uses: togetherings/edugame-kit/.github/workflows/game.yml@v0.3.0
+    uses: togetherings-org/edugame-kit/.github/workflows/game.yml@v0.3.0
 ```
 
 `game.yml` checks the game, builds the zips and plays the game in a real Kolibri
@@ -18,7 +18,7 @@ build, the checks.
 ## When the kit has a new release
 
 Each game has `.github/dependabot.yml`. Within a day of a kit release, Dependabot opens a pull
-request in the game called something like "Bump togetherings/edugame-kit/.github/workflows/game.yml
+request in the game called something like "Bump togetherings-org/edugame-kit/.github/workflows/game.yml
 from 0.3.0 to 0.3.1", with the kit's release notes in it. (To have it look now: the game's
 **Insights > Dependency graph > Dependabot > Check for updates**.)
 

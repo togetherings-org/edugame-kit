@@ -252,7 +252,7 @@ def check_options(browser, base, shots):
     assert panel.locator("h2").inner_text() == "About Memory Match"
     assert "Version " in panel.inner_text() and "License: MIT" in panel.inner_text()
     assert panel.locator(".eg-games li").count() >= 5 and panel.locator(".eg-games a").count() == 0
-    assert "togetherings.github.io/lit/" in panel.locator(".eg-games").inner_text()
+    assert "faya.togetherings.org/lit/" in panel.locator(".eg-games").inner_text()
     assert "Memory Match" not in panel.locator(".eg-games").inner_text()
     if shots:
         page.screenshot(path=os.path.join(shots, "6-about.png"))
@@ -340,7 +340,7 @@ def check_pages_counting(browser, shots):
     from edugame import pages
 
     site = tempfile.mkdtemp(prefix="edugame-site-")
-    pages.build_pages(projects.load(NUMBER_HUNT), site, goatcounter="example", repo="togetherings/edugame-kit")
+    pages.build_pages(projects.load(NUMBER_HUNT), site, goatcounter="example", repo="togetherings-org/edugame-kit")
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass

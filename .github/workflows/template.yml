@@ -1,4 +1,4 @@
-# Keeps github.com/togetherings/edugame-template up to date with the kit's starter game.
+# Keeps github.com/togetherings-org/edugame-template up to date with the kit's starter game.
 # Runs when a kit release is published (the starter's workflows name that release, so the
 # template must not change before it exists): makes the files with tools/make_template_repo.py
 # from the release and pushes them to the template repository (only if something changed).
@@ -37,7 +37,7 @@ jobs:
         if: env.HAS_KEY == 'true'
         uses: actions/checkout@v7
         with:
-          repository: togetherings/edugame-template
+          repository: togetherings-org/edugame-template
           ssh-key: ${{ secrets.TEMPLATE_DEPLOY_KEY }}
           path: template
       - name: Make the files and push them if they changed

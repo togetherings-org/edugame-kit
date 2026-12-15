@@ -22,7 +22,7 @@ and stops listening before it closes the game's page, so a save made as the page
 arrives. Save after every step that matters (the starters do), or every few seconds while something
 changes. See "Saving as the page closes" in [HELPER.md](../HELPER.md).
 
-**Scoreboards:** with [Edugame Hub](https://github.com/togetherings/edugame-hub) 0.2 or later
+**Scoreboards:** with [Edugame Hub](https://github.com/togetherings-org/edugame-hub) 0.2 or later
 on the device, Scored Games in channels appear on its games page under **Scored Games in Learn**,
 with scoreboards made from the scores they save: one for each level or lesson, and one for the
 whole game if `scoring.boards.total` asks for it. Coaches choose what learners see (names,
@@ -52,7 +52,7 @@ the games page, unzip the built zip into a folder (say `games/my-game`) and run
 Games games page, with the plugin's preview server: the save helper must use the plugin, the save must come
 back on a second visit, and for a Scored Game whose first visit finishes a round (`game.expect_complete`), the
 learner must be on a scoreboard. It needs edugame-hub and Playwright
-(`pip install playwright "edugame-hub @ git+https://github.com/togetherings/edugame-hub"`). In the Build
+(`pip install playwright "edugame-hub @ git+https://github.com/togetherings-org/edugame-hub"`). In the Build
 workflow it's `games-page: true` (a job called **Games page**; the starter has it on). The games page counts
 some attempts its own way (Number Hunt's first attempt), so play steps can check `game.where == "games-page"`.
 
@@ -76,7 +76,7 @@ and `--packages all` (the default) every one; `--package lesson-02` plays just t
 workflow it's the `kolibri-packages` input:
 
 ```yaml
-    uses: togetherings/edugame-kit/.github/workflows/game.yml@vX.Y.Z
+    uses: togetherings-org/edugame-kit/.github/workflows/game.yml@vX.Y.Z
     with:
       kolibri-packages: 1      # lessons that are the same game with other words: the first is enough
 ```

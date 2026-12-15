@@ -1,5 +1,5 @@
 """
-Makes the files of the template repository (github.com/togetherings/edugame-template):
+Makes the files of the template repository (github.com/togetherings-org/edugame-template):
 the starter game from "edugame new --github", and the README in tools/template-repo/.
 
     python tools/make_template_repo.py OUT_FOLDER

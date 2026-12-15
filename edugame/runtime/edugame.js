@@ -1839,13 +1839,13 @@
   // are links; in a zip (Kolibri, Moodle, RACHEL) the game runs offline in a frame that can't open links, so their
   // addresses are written out instead.
   var MORE_GAMES = [
-    { id: "org.togetherings.lit", name: "LIT", words: "kit.game.lit", site: "https://togetherings.github.io/lit/" },
-    { id: "org.togetherings.singe", name: "Singe Maps", words: "kit.game.singe", site: "https://togetherings.github.io/singe/" },
-    { id: "org.togetherings.wick", name: "WICK", words: "kit.game.wick", site: "https://togetherings.github.io/wick/" },
-    { id: "org.togetherings.flame", name: "FLAME", words: "kit.game.flame", site: "https://togetherings.github.io/flame/" },
-    { id: "org.togetherings.sparkle", name: "Sparkle", words: "kit.game.sparkle", site: "https://togetherings.github.io/sparkle/" },
-    { id: "org.togetherings.bobo-na-mi", name: "Bobo na Mi", words: "kit.game.bobo-na-mi", site: "https://togetherings.github.io/bobo-na-mi/" },
-    { id: "org.togetherings.plenty-heaps", name: "Plenty Heaps", words: "kit.game.plenty-heaps", site: "https://togetherings.github.io/plenty-heaps/" }
+    { id: "org.togetherings.lit", name: "LIT", words: "kit.game.lit", site: "https://faya.togetherings.org/lit/" },
+    { id: "org.togetherings.singe", name: "Singe Maps", words: "kit.game.singe", site: "https://faya.togetherings.org/singe/" },
+    { id: "org.togetherings.wick", name: "WICK", words: "kit.game.wick", site: "https://faya.togetherings.org/wick/" },
+    { id: "org.togetherings.flame", name: "FLAME", words: "kit.game.flame", site: "https://faya.togetherings.org/flame/" },
+    { id: "org.togetherings.sparkle", name: "Sparkle", words: "kit.game.sparkle", site: "https://faya.togetherings.org/sparkle/" },
+    { id: "org.togetherings.bobo-na-mi", name: "Bobo na Mi", words: "kit.game.bobo-na-mi", site: "https://faya.togetherings.org/bobo-na-mi/" },
+    { id: "org.togetherings.plenty-heaps", name: "Plenty Heaps", words: "kit.game.plenty-heaps", site: "https://faya.togetherings.org/plenty-heaps/" }
   ];
   var aboutPanel = null, aboutBox = null;
   function paragraphs(key) {
@@ -1878,7 +1878,7 @@
     kids.push(make("p", { className: "eg-facts", text: facts.join(" \u00b7 ") }));
     var made = t("kit.about_kit").split("{link}"), kitP = make("p", { className: "eg-facts" });
     kitP.appendChild(document.createTextNode(made[0]));
-    kitP.appendChild(online ? link("https://github.com/togetherings/edugame-kit", "Edugame Kit") : document.createTextNode("Edugame Kit"));
+    kitP.appendChild(online ? link("https://github.com/togetherings-org/edugame-kit", "Edugame Kit") : document.createTextNode("Edugame Kit"));
     if (made.length > 1) kitP.appendChild(document.createTextNode(made[1]));
     kids.push(kitP);
     var others = info.more_games ? MORE_GAMES.filter(function (g) { return g.id !== config.id; }) : [];

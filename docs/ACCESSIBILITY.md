@@ -2,7 +2,7 @@
 
 A game made with the kit should be playable with a keyboard alone, with a screen reader, with colour blindness,
 with motion turned down, on a phone, and in the learner's language and keyboard layout. This page says what the
-kit does for you, what each game still has to do, and how to check it. SINGE (togetherings/singe) does all of it
+kit does for you, what each game still has to do, and how to check it. SINGE (togetherings-org/singe) does all of it
 and is the example to copy from.
 
 ## What the kit does

@@ -170,13 +170,13 @@ def test_github_pages_site_counts_visits_but_the_zips_never_do(tmp_path):
 
     p = number_hunt()
     site = str(tmp_path / "site")
-    assert pages.build_pages(p, site, goatcounter="togetherings", repo="togetherings/edugame-kit") == "togetherings"
+    assert pages.build_pages(p, site, goatcounter="togetherings", repo="togetherings-org/edugame-kit") == "togetherings"
     front = open(os.path.join(site, "index.html")).read()
     game = open(os.path.join(site, "play", "index.html")).read()
     for page in (front, game):
         assert 'data-goatcounter="https://togetherings.goatcounter.com/count"' in page
         assert page.index("goatcounter") < page.lower().index("</head>")
-    assert "edugame:finish" in game and "https://github.com/togetherings/edugame-kit/releases/latest" in front
+    assert "edugame:finish" in game and "https://github.com/togetherings-org/edugame-kit/releases/latest" in front
     assert 'lang="fr">Français</a>' in front and os.path.exists(os.path.join(site, ".nojekyll"))
     assert not os.path.exists(os.path.join(site, "play", "imsmanifest.xml"))
     # Built again without a code: no counting at all.

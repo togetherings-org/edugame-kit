@@ -24,7 +24,7 @@ def test_the_game_workflows_install_this_release_of_the_kit():
 def test_the_starter_calls_this_release():
     for name, workflow in (("build.yml", "game.yml"), ("pages.yml", "game-pages.yml")):
         text = read(STARTER, name)
-        refs = re.findall(r"togetherings/edugame-kit/\.github/workflows/([\w.-]+)@(\S+)", text)
+        refs = re.findall(r"togetherings-org/edugame-kit/\.github/workflows/([\w.-]+)@(\S+)", text)
         assert refs == [(workflow, RELEASE)], (name, refs)
 
 
