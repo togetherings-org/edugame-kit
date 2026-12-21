@@ -1,0 +1,122 @@
+import os
+import shutil
+
+import pytest
+
+from edugame import icons
+from edugame import project as projects
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+GOOD = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" '
+        'fill="#c2410c"/><circle cx="32" cy="32" r="12" fill="#fbbf24"/></svg>')
+
+
+def test_a_good_icon_has_no_notes():
+    assert icons.check_svg(GOOD) == []
+
+
+def test_no_background_square():
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="#2d5d8a"/></svg>'
+    notes = icons.check_svg(svg)
+    assert any("no background square" in n for n in notes)
+
+
+def test_dark_square_needs_an_edge():
+    dark = GOOD.replace("#c2410c", "#15151f")
+    assert any("hard to see on dark pages" in n for n in icons.check_svg(dark))
+    edged = dark.replace('<rect width="64" height="64" rx="14"',
+                         '<rect x="1" y="1" width="62" height="62" rx="13" stroke="#6b6b80" stroke-width="2"')
+    assert icons.check_svg(edged) == []
+
+
+def test_light_square_needs_an_edge():
+    light = GOOD.replace("#c2410c", "#f4f4f5")
+    assert any("hard to see on light pages" in n for n in icons.check_svg(light))
+
+
+def test_text_and_outside_links():
+    svg = GOOD.replace("</svg>", '<text x="10" y="10">A</text><image href="https://example.org/a.png"/></svg>')
+    notes = icons.check_svg(svg)
+    assert any("<text>" in n for n in notes)
+    assert any("another server" in n for n in notes)
+    assert any("<image>" in n for n in notes)
+
+
+def test_not_square_and_corners():
+    notes = icons.check_svg(GOOD.replace('viewBox="0 0 64 64"', 'viewBox="0 0 64 48"'))
+    assert any("isn't square" in n for n in notes)
+    notes = icons.check_svg(GOOD.replace('rx="14"', 'rx="2"'))
+    assert any("corners" in n for n in notes)
+
+
+def test_unreadable_file():
+    assert icons.check_svg("not svg")[0].startswith("icon.svg isn't")
+
+
+@pytest.mark.parametrize("folder", ["edugame/templates/saved", "edugame/templates/scored",
+                                    "examples/number-hunt", "examples/memory-match"])
+def test_the_kits_own_icons_follow_the_guide(folder):
+    assert icons.check(projects.load(os.path.join(ROOT, folder))) == []
+
+
+def test_shapes():
+    assert 'viewBox="0 0 160 90"' in icons.wide_svg(GOOD)
+    assert icons.tile_colour(GOOD) == "#c2410c"
+
+
+def test_make(tmp_path):
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    written, pngs = icons.make(p, str(tmp_path), pngs=False)
+    names = sorted(os.path.basename(w) for w in written)
+    assert names == ["icon-wide.svg", "icon.svg"] and not pngs
+
+
+@pytest.mark.skipif(not shutil.which("rsvg-convert"), reason="needs rsvg-convert")
+def test_make_pngs(tmp_path):
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    written, pngs = icons.make(p, str(tmp_path))
+    assert pngs and os.path.isfile(str(tmp_path / "icon-180.png")) and os.path.isfile(str(tmp_path / "icon-wide-960x540.png"))
+    with open(str(tmp_path / "icon-48.png"), "rb") as f:
+        assert f.read(8) == b"\x89PNG\r\n\x1a\n"
+    assert icons.png_bytes(GOOD, 48)[:4] == b"\x89PNG"
+
+
+def test_zip_for_a_release(tmp_path):
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    written, _ = icons.make(p, str(tmp_path / "icons"), pngs=False)
+    path = icons.write_zip(p, written, str(tmp_path))
+    import zipfile
+    assert os.path.basename(path) == "number-hunt-1.0.0-icons.zip"
+    assert sorted(zipfile.ZipFile(path).namelist()) == ["icon-wide.svg", "icon.svg"]
+
+
+@pytest.mark.skipif(not shutil.which("rsvg-convert"), reason="needs rsvg-convert")
+def test_zips_carry_rachels_png(tmp_path):
+    from edugame import build
+    import zipfile
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    z = zipfile.ZipFile(build.build_zip(p, str(tmp_path)))
+    assert z.read("rachel-icon.png")[:4] == b"\x89PNG"
+    page = z.read("rachel-index.php").decode()
+    assert 'src="<?php echo $dir ?>/rachel-icon.png" width="96" height="96"' in page
+
+
+def test_rachel_page_without_a_png():
+    from edugame import platforms
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    assert 'src="<?php echo $dir ?>/icon.svg" width="96" height="96"' in platforms.rachel_index(p)
+
+
+def test_site_favicons(tmp_path):
+    from edugame import pages
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    site = tmp_path / "site"
+    pages.build_pages(p, str(site))
+    front = (site / "index.html").read_text()
+    assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in front
+    assert (site / "favicon.svg").is_file()
+    game = (site / "play" / "index.html").read_text()
+    assert '<link rel="icon" href="../favicon.svg"' in game
+    if shutil.which("rsvg-convert"):
+        assert (site / "apple-touch-icon.png").is_file() and 'rel="apple-touch-icon" href="apple-touch-icon.png"' in front
