@@ -225,8 +225,25 @@ def _inner(data):
     return root
 
 
-def _nest(data, x, y, size):
+def _drop_edges(root):
+    """Takes the edge (a stroke round the background square) off: on a square of its own colour it isn't needed."""
+    x, y, w, h = view_box(root)
+    for el in list(root.iter()):
+        if not isinstance(el.tag, str) or _local(el.tag) != "rect":
+            continue
+        p = _style(el)
+        if _colour(p.get("stroke")) and _num(p.get("width"), 0) >= w * 0.9 and _num(p.get("height"), 0) >= h * 0.9:
+            for attr in ("stroke", "stroke-width"):
+                el.attrib.pop(attr, None)
+            if el.get("style"):
+                el.set("style", ";".join(part for part in el.get("style").split(";")
+                                         if part.split(":")[0].strip() not in ("stroke", "stroke-width")))
+
+
+def _nest(data, x, y, size, edges=True):
     root = _inner(data)
+    if not edges:
+        _drop_edges(root)
     root.set("x", "%g" % x)
     root.set("y", "%g" % y)
     root.set("width", "%g" % size)
@@ -246,7 +263,7 @@ def maskable_svg(data, fallback="#2f6f5e"):
     background colour, so the picture stays inside the part every shape keeps."""
     colour = tile_colour(data, fallback)
     return ('<svg xmlns="%s" viewBox="0 0 100 100" width="512" height="512"><rect width="100" height="100" fill="%s"/>'
-            '%s</svg>\n' % (SVG_NS, colour, _nest(data, 10, 10, 80)))
+            '%s</svg>\n' % (SVG_NS, colour, _nest(data, 10, 10, 80, edges=False)))
 
 
 def wide_svg(data, fallback="#2f6f5e"):
