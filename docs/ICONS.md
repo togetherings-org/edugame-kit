@@ -65,7 +65,7 @@ Pages, Faya Digital Skills, Smoke Signals, Wiki BLAZE): follow them.
 |---|---|
 | `icon.svg` | the icon itself: games sites, the Faya Spot home page, Moodle, Sugarizer |
 | `icon-32.png` to `icon-512.png` | places that need a picture file: favicons, RACHEL, Kiwix (48), phone home screens (192, 512) |
-| `icon-maskable.svg`, `icon-maskable-192.png`, `-512.png` | phones that cut icons to their own shape: the icon at 80% on a square of its colour |
+| `icon-maskable.svg`, `icon-maskable-192.png`, `-512.png` | phones that cut icons to their own shape: the icon at 80% on a square of its colour (without its edge) |
 | `icon-wide.svg`, `icon-wide-480x270.png`, `-960x540.png` | wide (16:9) cards, as Kolibri shows resources and channels: the icon on a band a little lighter (or darker) than its square |
 
 PNG files need `rsvg-convert` (librsvg: `apt install librsvg2-bin`, `brew install librsvg`); without it the command
