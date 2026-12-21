@@ -40,15 +40,26 @@ def config_js(project, **extra):
             "window.EDUGAME_CONFIG = %s;\n" % (__version__, json.dumps(cfg, ensure_ascii=False, sort_keys=True)))
 
 
+def rachel_icon(project):
+    """The icon as a 128-pixel PNG for RACHEL's home page, or None (no SVG icon, or no rsvg-convert)."""
+    if not project.icon or not project.icon.endswith(".svg"):
+        return None
+    from . import icons
+    return icons.png_bytes(_read(project, project.icon), 128)
+
+
 def generated(project, **extra):
-    """{path: text} for the files every build adds."""
+    """{path: text (or bytes, for pictures)} for the files every build adds."""
     files = project.files()
+    png = rachel_icon(project)
     out = {
         "edugame.js": helper_js(),
         "edugame-config.js": config_js(project, **extra),
         "edugame-hub.json": json.dumps(project.hub_manifest(), indent=2, ensure_ascii=False) + "\n",
-        "rachel-index.php": platforms.rachel_index(project),
+        "rachel-index.php": platforms.rachel_index(project, "rachel-icon.png" if png else None),
     }
+    if png:
+        out["rachel-icon.png"] = png
     listed = sorted(set(files) | set(out) | {"imsmanifest.xml"})
     out["imsmanifest.xml"] = platforms.scorm_manifest(project, listed)
     return out
@@ -98,7 +109,8 @@ def entries(project, **extra):
             out.append((rel + ".js", content_script(rel, data).encode("utf-8")))
         else:
             out.append((rel, data))
-    out += [(name, text.encode("utf-8")) for name, text in sorted(generated(project, **extra).items())]
+    out += [(name, text if isinstance(text, bytes) else text.encode("utf-8"))
+            for name, text in sorted(generated(project, **extra).items())]
     return out
 
 
@@ -144,7 +156,7 @@ def build_sugarizer(project, out_dir, sugar_lib=None):
     items = entries(project, sugarizer=bool(sugar_lib))
     out = []
     for name, data in items:
-        if name in ("imsmanifest.xml", "rachel-index.php"):
+        if name in ("imsmanifest.xml", "rachel-index.php", "rachel-icon.png"):
             continue
         if name == project.entry and sugar_lib:
             # Load sugar-web's loader before the helper, so edugame.js can find it.
@@ -210,7 +222,7 @@ def build_zim(project, out_dir):
     with Creator(path).config_indexing(False, platforms.zim_languages(project).split(",")[0]) as creator:
         creator.set_mainpath(project.entry)
         for name, data in entries(project):
-            if name in ("imsmanifest.xml", "rachel-index.php", "edugame-hub.json"):
+            if name in ("imsmanifest.xml", "rachel-index.php", "rachel-icon.png", "edugame-hub.json"):
                 continue
             creator.add_item(Entry(name, data, project.title if name == project.entry else ""))
         meta = {

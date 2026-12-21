@@ -12,18 +12,23 @@
 
 ### New
 
-- **Icons: a style guide and every size from one file.** docs/ICONS.md describes the house style, taken from the
+- **Icons: a style guide, and every picture from one file.** docs/ICONS.md describes the house style, taken from the
   icons already drawn for Edugame games: a coloured rounded square (`rx="14"` on 64) with a flat picture in a few
   colours, often with a warm amber accent, that shows on light and dark pages (a lighter edge on very dark squares), and
-  letters drawn as shapes, never `<text>`. `edugame icons <folder>` makes the other shapes and sizes from `icon.svg`
-  (`edugame/icons.py`): a "maskable" square for phones that cut icons to their own shape, a wide 16:9 card for
-  Kolibri, and PNG files of each (32 to 512 pixels) when `rsvg-convert` is installed. `edugame icons --check` checks the
-  icon and fails when it doesn't follow the guide; `edugame check` lists the same notes without failing. ZIM files use
-  the icon as their picture when `rsvg-convert` is installed.
-- **Every release gets its icons:** the game workflow installs `rsvg-convert`, runs `edugame icons --zip`, and attaches
-  `<game>-<version>-icons.zip` (every size and shape, PNG and SVG) to each published release, with the game's zips
-  (and with the bundles, for games with `release-bundles`). The kit's own unit tests install it too, so the PNG
-  tests run.
+  letters drawn as shapes, never `<text>`. `edugame/icons.py` (standard library; PNG files need `rsvg-convert`,
+  librsvg) checks it and makes the pictures each place needs:
+  - **In every build, automatically:** each zip has `rachel-icon.png` (128 pixels), which RACHEL's home page shows (96
+    pixels square; `icon.svg` at that size without `rsvg-convert`); ZIM files use the icon as their picture; and game
+    websites (`edugame pages`) get a tab icon (`favicon.svg`, `favicon-32.png`) and a home-screen icon for phones
+    (`apple-touch-icon.png`) on every page.
+  - **For uploading by hand:** `edugame icons <folder>` writes the icon's sizes (32 to 180 pixels) and a wide 16:9
+    card (480×270, 960×540): Kolibri Studio's thumbnail, and the Faya Spot's home page. `--zip DIR` puts them in
+    `<game>-<version>-icons.zip`.
+  - **Checks:** `edugame icons --check` fails when the icon doesn't follow the guide; `edugame check` lists the same
+    notes without failing.
+- **Every build has the pictures:** the game workflow installs `rsvg-convert`, and attaches
+  `<game>-<version>-icons.zip` to each published release with the game's zips (and with the bundles, for games with
+  `release-bundles`). The kit's own unit tests install it too, so the PNG tests run.
 - **`edugame check` checks the `catalogue` section** of `edugame.json` (`edugame/catalogue.py`): `category` (`lesson`,
   `game`, or `tool`), Kolibri's labels (`kolibri.categories`, `levels`, `activities`, `needs`, `accessibility`, from
   le-utils), `themes`, `players`, `minutes`, `try_next`, `shelves`, and `listed`. A mistake there now shows up in the

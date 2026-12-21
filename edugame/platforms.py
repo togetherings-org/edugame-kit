@@ -51,12 +51,16 @@ def scorm_manifest(project, files):
     }
 
 
-def rachel_index(project):
-    """rachel-index.php: RACHEL's home page includes it, with $dir set to the module's folder."""
+def rachel_index(project, png=None):
+    """rachel-index.php: RACHEL's home page includes it, with $dir set to the module's folder.
+
+    ``png``: the icon as a PNG in the zip (rachel-icon.png, made when rsvg-convert is installed), which
+    every browser shows at a fixed size; otherwise the icon itself. Either is shown 96 pixels square."""
     icon = ""
-    if project.icon:
-        icon = '<a href="<?php echo $dir ?>/%s"><img src="<?php echo $dir ?>/%s" alt=""></a>\n' % (
-            escape(project.entry), escape(project.icon))
+    picture = png or project.icon
+    if picture:
+        icon = '<a href="<?php echo $dir ?>/%s"><img src="<?php echo $dir ?>/%s" width="96" height="96" alt=""></a>\n' % (
+            escape(project.entry), escape(picture))
     return """<!-- Made by Edugame Kit. Saves are kept in each browser. -->
 <div class="indexmodule">
 %s<h2><a href="<?php echo $dir ?>/%s">%s</a></h2>

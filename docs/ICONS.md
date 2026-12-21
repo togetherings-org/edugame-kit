@@ -59,22 +59,33 @@ Pages, Faya Digital Skills, Smoke Signals, Wiki BLAZE): follow them.
 
 ## What the kit makes
 
-`edugame icons <folder>` writes to `dist/icons/` (`-o` for another folder):
+**Automatically, in every build** (with `rsvg-convert` installed, as it is on GitHub):
+- **RACHEL:** each zip has `rachel-icon.png` (128 pixels), shown 96 pixels square beside the game's name on RACHEL's
+  home page. Without `rsvg-convert`, the page shows `icon.svg` at the same size.
+- **Kiwix:** ZIM files use the icon as their 48-pixel picture (a square of the game's colour without `rsvg-convert`).
+- **The game's website** (`edugame pages`): a tab icon (`favicon.svg`, with `favicon-32.png`) and the icon phones keep
+  when a visitor adds the site to their home screen (`apple-touch-icon.png`, 180 pixels), on every page.
+- **Edugame Hub's games page and Sugarizer** use `icon.svg` itself.
+- Moodle and other SCORM systems have no place for an icon.
+
+**For places where you upload a picture yourself,** `edugame icons <folder>` writes to `dist/icons/` (`-o` for
+another folder):
 
 | File | For |
 |---|---|
-| `icon.svg` | the icon itself: games sites, the Faya Spot home page, Moodle, Sugarizer |
-| `icon-32.png` to `icon-512.png` | places that need a picture file: favicons, RACHEL, Kiwix (48), phone home screens (192, 512) |
-| `icon-maskable.svg`, `icon-maskable-192.png`, `-512.png` | phones that cut icons to their own shape: the icon at 80% on a square of its colour (without its edge) |
-| `icon-wide.svg`, `icon-wide-480x270.png`, `-960x540.png` | wide (16:9) cards, as Kolibri shows resources and channels: the icon on a band a little lighter (or darker) than its square |
+| `icon.svg` | the icon itself |
+| `icon-32.png`, `-48`, `-64`, `-128`, `-180` | lists of apps (the Faya Spot's home page), and the sizes above |
+| `icon-wide.svg`, `icon-wide-480x270.png`, `-960x540.png` | wide (16:9) cards: the thumbnail you upload in Kolibri Studio when adding the game to a channel, and the Faya Spot's cards. The icon sits on a band a little lighter (or darker) than its square |
+
+Sizes for sites that install as apps (192 and 512 pixels, "maskable" icons) come when a site has a web manifest; the
+kit's sites don't yet.
 
 PNG files need `rsvg-convert` (librsvg: `apt install librsvg2-bin`, `brew install librsvg`); without it the command
-writes the SVG shapes only. `--zip DIR` also puts every file in one zip, `<game>-<version>-icons.zip`.
+writes the SVG files only. `--zip DIR` also puts every file in one zip, `<game>-<version>-icons.zip`.
 
-**On GitHub, nothing to install:** the kit's game workflow (`game.yml`) installs `rsvg-convert`, makes every file, and
-attaches `<game>-<version>-icons.zip` to each published release beside the game's zips (it's also in each run's
-`game-zips` artifact). ZIM files use the icon as their 48-pixel picture when `rsvg-convert` is installed, and a
-square of the game's colour otherwise.
+**On GitHub, nothing to install:** the kit's game workflow (`game.yml`) installs `rsvg-convert`, so every build has
+the pictures above, and it attaches `<game>-<version>-icons.zip` to each published release beside the game's zips (it's
+also in each run's `game-zips` artifact).
 
 `edugame icons --check <folder>` only checks the icon, and fails when it doesn't follow this page; `edugame check`
 lists the same notes without failing. A game without an icon gets the first letter of its title on its colour.

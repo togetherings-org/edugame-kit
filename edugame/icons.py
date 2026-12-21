@@ -1,8 +1,7 @@
 """Game icons: checks against docs/ICONS.md, and the sizes and shapes each platform needs.
 
 An icon is one SVG (edugame.json's "icon"): a coloured rounded square with a flat picture on it. `check`
-reads it and returns notes; `make` writes the other shapes (a square for adaptive phone icons, a wide
-16:9 card for Kolibri) as SVG, and PNGs of each when `rsvg-convert` is installed (librsvg; optional, like
+reads it and returns notes; `make` writes the other sizes and a wide 16:9 card (Kolibri) as SVG, and PNGs of each when `rsvg-convert` is installed (librsvg; optional, like
 libzim for ZIM files). Standard library only.
 """
 
@@ -25,9 +24,12 @@ EDGE_RATIO = 1.5
 # Corners: about 22% of the side (14 of 64); between these, any is fine.
 CORNERS = (0.12, 0.32)
 
-PNG_SIZES = (32, 48, 64, 128, 192, 512)
-MASKABLE_SIZES = (192, 512)
+# What's used: 32 (tab icons), 48 (Kiwix), 64 and 128 (lists like the Faya Spot's home page; 128 for RACHEL),
+# 180 (phones' home screens, for a game's website). Larger sizes and "maskable" icons only matter for a site that
+# installs as an app (a web manifest), which the kit's sites don't yet.
+PNG_SIZES = (32, 48, 64, 128, 180)
 WIDE_SIZES = ((480, 270), (960, 540))
+_PNG_CACHE = {}
 
 
 def _local(tag):
@@ -225,25 +227,8 @@ def _inner(data):
     return root
 
 
-def _drop_edges(root):
-    """Takes the edge (a stroke round the background square) off: on a square of its own colour it isn't needed."""
-    x, y, w, h = view_box(root)
-    for el in list(root.iter()):
-        if not isinstance(el.tag, str) or _local(el.tag) != "rect":
-            continue
-        p = _style(el)
-        if _colour(p.get("stroke")) and _num(p.get("width"), 0) >= w * 0.9 and _num(p.get("height"), 0) >= h * 0.9:
-            for attr in ("stroke", "stroke-width"):
-                el.attrib.pop(attr, None)
-            if el.get("style"):
-                el.set("style", ";".join(part for part in el.get("style").split(";")
-                                         if part.split(":")[0].strip() not in ("stroke", "stroke-width")))
-
-
-def _nest(data, x, y, size, edges=True):
+def _nest(data, x, y, size):
     root = _inner(data)
-    if not edges:
-        _drop_edges(root)
     root.set("x", "%g" % x)
     root.set("y", "%g" % y)
     root.set("width", "%g" % size)
@@ -256,14 +241,6 @@ def tile_colour(data, fallback="#2f6f5e"):
     if bg and bg[1] is not None:
         return contrast.hexed(bg[1])
     return fallback
-
-
-def maskable_svg(data, fallback="#2f6f5e"):
-    """For phones that cut icons to their own shape (circles, squircles): the icon at 80% on a square of its
-    background colour, so the picture stays inside the part every shape keeps."""
-    colour = tile_colour(data, fallback)
-    return ('<svg xmlns="%s" viewBox="0 0 100 100" width="512" height="512"><rect width="100" height="100" fill="%s"/>'
-            '%s</svg>\n' % (SVG_NS, colour, _nest(data, 10, 10, 80, edges=False)))
 
 
 def wide_svg(data, fallback="#2f6f5e"):
@@ -294,15 +271,20 @@ def png_bytes(data, size, fallback="#2f6f5e"):
     tool = renderer()
     if not tool:
         return None
+    data = data if isinstance(data, bytes) else data.encode("utf-8")
+    key = (data, size)
+    if key in _PNG_CACHE:
+        return _PNG_CACHE[key]
     import tempfile
     d = tempfile.mkdtemp()
     try:
         src = os.path.join(d, "icon.svg")
         with open(src, "wb") as f:
-            f.write(data if isinstance(data, bytes) else data.encode("utf-8"))
+            f.write(data)
         out = render(src, os.path.join(d, "icon.png"), size, size, tool)
         with open(out, "rb") as f:
-            return f.read()
+            _PNG_CACHE[key] = f.read()
+        return _PNG_CACHE[key]
     except (subprocess.CalledProcessError, OSError):
         return None
     finally:
@@ -328,14 +310,11 @@ def make(project, out_dir, pngs=True):
         return path
 
     square = put("icon.svg", data)
-    maskable = put("icon-maskable.svg", maskable_svg(data, project.color or "#2f6f5e"))
     wide = put("icon-wide.svg", wide_svg(data, project.color or "#2f6f5e"))
     tool = renderer() if pngs else None
     if tool:
         for s in PNG_SIZES:
             written.append(render(square, os.path.join(out_dir, "icon-%d.png" % s), s, s, tool))
-        for s in MASKABLE_SIZES:
-            written.append(render(maskable, os.path.join(out_dir, "icon-maskable-%d.png" % s), s, s, tool))
         for w, h in WIDE_SIZES:
             written.append(render(wide, os.path.join(out_dir, "icon-wide-%dx%d.png" % (w, h)), w, h, tool))
     return written, bool(tool)

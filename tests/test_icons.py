@@ -62,8 +62,6 @@ def test_the_kits_own_icons_follow_the_guide(folder):
 
 def test_shapes():
     assert 'viewBox="0 0 160 90"' in icons.wide_svg(GOOD)
-    m = icons.maskable_svg(GOOD)
-    assert 'fill="#c2410c"' in m and 'width="80"' in m
     assert icons.tile_colour(GOOD) == "#c2410c"
 
 
@@ -71,24 +69,17 @@ def test_make(tmp_path):
     p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
     written, pngs = icons.make(p, str(tmp_path), pngs=False)
     names = sorted(os.path.basename(w) for w in written)
-    assert names == ["icon-maskable.svg", "icon-wide.svg", "icon.svg"] and not pngs
+    assert names == ["icon-wide.svg", "icon.svg"] and not pngs
 
 
 @pytest.mark.skipif(not shutil.which("rsvg-convert"), reason="needs rsvg-convert")
 def test_make_pngs(tmp_path):
     p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
     written, pngs = icons.make(p, str(tmp_path))
-    assert pngs and os.path.isfile(str(tmp_path / "icon-512.png")) and os.path.isfile(str(tmp_path / "icon-wide-960x540.png"))
+    assert pngs and os.path.isfile(str(tmp_path / "icon-180.png")) and os.path.isfile(str(tmp_path / "icon-wide-960x540.png"))
     with open(str(tmp_path / "icon-48.png"), "rb") as f:
         assert f.read(8) == b"\x89PNG\r\n\x1a\n"
     assert icons.png_bytes(GOOD, 48)[:4] == b"\x89PNG"
-
-
-def test_maskable_leaves_the_edge_off():
-    edged = GOOD.replace('<rect width="64" height="64" rx="14" fill="#c2410c"/>',
-                         '<rect x="1" y="1" width="62" height="62" rx="13" fill="#1c3557" stroke="#5c7398" stroke-width="2"/>')
-    assert "stroke" not in icons.maskable_svg(edged)
-    assert "stroke" in icons.wide_svg(edged)
 
 
 def test_zip_for_a_release(tmp_path):
@@ -97,4 +88,35 @@ def test_zip_for_a_release(tmp_path):
     path = icons.write_zip(p, written, str(tmp_path))
     import zipfile
     assert os.path.basename(path) == "number-hunt-1.0.0-icons.zip"
-    assert sorted(zipfile.ZipFile(path).namelist()) == ["icon-maskable.svg", "icon-wide.svg", "icon.svg"]
+    assert sorted(zipfile.ZipFile(path).namelist()) == ["icon-wide.svg", "icon.svg"]
+
+
+@pytest.mark.skipif(not shutil.which("rsvg-convert"), reason="needs rsvg-convert")
+def test_zips_carry_rachels_png(tmp_path):
+    from edugame import build
+    import zipfile
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    z = zipfile.ZipFile(build.build_zip(p, str(tmp_path)))
+    assert z.read("rachel-icon.png")[:4] == b"\x89PNG"
+    page = z.read("rachel-index.php").decode()
+    assert 'src="<?php echo $dir ?>/rachel-icon.png" width="96" height="96"' in page
+
+
+def test_rachel_page_without_a_png():
+    from edugame import platforms
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    assert 'src="<?php echo $dir ?>/icon.svg" width="96" height="96"' in platforms.rachel_index(p)
+
+
+def test_site_favicons(tmp_path):
+    from edugame import pages
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    site = tmp_path / "site"
+    pages.build_pages(p, str(site))
+    front = (site / "index.html").read_text()
+    assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in front
+    assert (site / "favicon.svg").is_file()
+    game = (site / "play" / "index.html").read_text()
+    assert '<link rel="icon" href="../favicon.svg"' in game
+    if shutil.which("rsvg-convert"):
+        assert (site / "apple-touch-icon.png").is_file() and 'rel="apple-touch-icon" href="apple-touch-icon.png"' in front
