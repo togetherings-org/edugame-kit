@@ -10,10 +10,10 @@
 
 ### New
 
-- **The front page links to the visit numbers:** with GoatCounter on, the footer of a game's site ends with "Visit
-  numbers", a link to the public GoatCounter dashboard filtered to the game's own pages (`/<repository>/`, from
-  `--repo`; the whole dashboard without it). The dashboard must be set to public in GoatCounter. Games get it by
-  updating the kit. (togetherings-org/plans#37)
+- **The front page shows its views:** with GoatCounter on, the footer of a game's site ends with "Views for this
+  page: 1,234 · stats by GoatCounter", read from GoatCounter's public counter, with the last part linking to the page
+  on the dashboard. It stays hidden until the count loads, and needs GoatCounter's settings for a public dashboard and
+  for visitor counts. Games get it by updating the kit. (togetherings-org/plans#37)
 - **`edugame check` checks the `catalogue` section** of `edugame.json` (`edugame/catalogue.py`): `category` (`lesson`,
   `game`, or `tool`), Kolibri's labels (`kolibri.categories`, `levels`, `activities`, `needs`, `accessibility`, from
   le-utils), `themes`, `players`, `minutes`, `try_next`, `shelves`, and `listed`. A mistake there now shows up in the

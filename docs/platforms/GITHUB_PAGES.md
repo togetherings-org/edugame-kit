@@ -237,10 +237,13 @@ it, and a test checks.
    **New repository variable**.
 2. Name: `GOATCOUNTER_CODE`. Value: your code, like `togetherings`. (It isn't a secret: it ends up
    in the page anyway.)
-3. Run the workflow again. The front page's footer then says visits are counted, and links to
-   **Visit numbers**: the dashboard filtered to the game's own pages (`/<repository>/`). Turn on
-   GoatCounter's setting that lets anyone view the dashboard without signing in, or the link asks
-   visitors to sign in. A site with a menu page has no kit footer: its menu can link there itself.
+3. Run the workflow again. The front page's footer then says visits are counted, and shows
+   **Views for this page: 1,234 · stats by GoatCounter**, read from GoatCounter's public counter,
+   with the last part linking to the page on the dashboard. It needs two GoatCounter settings: the
+   one that lets anyone view the dashboard without signing in, and **Allow adding visitor counts on
+   your website**. Until the count loads (or if it can't, for example with an ad blocker) the line
+   stays hidden. Counts are cached by GoatCounter for up to four hours. A site with a menu page has
+   no kit footer, so it shows no count.
 
 Personal GitHub accounts have no account-wide variables, so each repository needs its own. (An
 organization can set it once, as an organization variable.) Instead of the variable, you can also
