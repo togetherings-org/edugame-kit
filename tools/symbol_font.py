@@ -31,9 +31,9 @@ SYMBOLS = (
     "⚙"   # ⚙ Options (the header)
     "⌨"   # ⌨ the list of keys (the header)
     "✓✔✗✘"   # ✓ ✔ ✗ ✘ right and wrong, done
-    "★☆"   # ★ ☆ stars (LIT's reviews)
-    "←↑→↓⇄"   # ← ↑ → ↓ ⇄ arrows (keys; LIT's swapped letters)
-    "⌂"   # ⌂ home (SINGE's whole-map button)
+    "★☆"   # ★ ☆ stars (Lit Typing's reviews)
+    "←↑→↓⇄"   # ← ↑ → ↓ ⇄ arrows (keys; Lit Typing's swapped letters)
+    "⌂"   # ⌂ home (Singe Maps' whole-map button)
     "⏎⇧⌫"   # ⏎ ⇧ ⌫ Enter, Shift, Backspace
 )
 FONTS = ("NotoSansSymbols-Regular.ttf", "NotoSansSymbols2-Regular.ttf", "NotoSansMath-Regular.ttf")

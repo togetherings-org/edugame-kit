@@ -189,7 +189,7 @@ if (EduGame.helpOn(known)) showHints();          // true while not known, always
 EduGame.on("optionchange", function (e) { if (e.key === "help") redraw(); });
 ```
 
-The Scored Game starter shows a hint under each sum until the learner's best on that level has 9 right. WICK
+The Scored Game starter shows a hint under each sum until the learner's best on that level has 9 right. Wick Clocks
 colours the clock's hands and numbers the minutes until then.
 
 ## The header: keys, About and Options
@@ -216,7 +216,7 @@ The About panel shows, in the learner's language:
 
 ```json
 "about": ["Learn to read a clock with hands.", "Each level has its own scoreboard."],
-"credits": ["Clock face: drawn for WICK (MIT).", "Symbols: Noto (SIL Open Font License)."]
+"credits": ["Clock face: drawn for Wick Clocks (MIT).", "Symbols: Noto (SIL Open Font License)."]
 ```
 
 ### Text size
@@ -252,7 +252,7 @@ agreed names, and `EduGame.name(term)` gives any agreed name ("English" is angla
   Kolibri's frame also blocks pop-ups and `alert()`; the test page is sandboxed the same way.
   Chromium warns about that sandbox on every page ("An iframe which has both allow-scripts and
   allow-same-origin ... can escape its sandboxing"): a browser test that fails on console warnings
-  should skip that one (LIT's `tests/e2e_browser.py` does).
+  should skip that one (Lit Typing's `tests/e2e_browser.py` does).
 - **The browser** keeps saves on that device only, and private browsing may drop them.
 - Scores come from the game in the learner's browser, so they can be changed by someone who
   knows how. These are learning games, not tests.

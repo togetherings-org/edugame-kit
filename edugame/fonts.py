@@ -14,7 +14,7 @@ before the usual ones, like `font-family: "Game Japanese", system-ui, sans-serif
 changing the words. The font's licence (Noto fonts: SIL Open Font License) goes in the folder too: put its OFL.txt
 in fonts/.
 
-SINGE did this first for its maps' names in Japanese, Korean and Chinese (tools/cjk_fonts.py): one font per
+Singe Maps did this first for its maps' names in Japanese, Korean and Chinese (tools/cjk_fonts.py): one font per
 language, since the same character is drawn differently in Japan, Korea, Taiwan and China.
 """
 import glob

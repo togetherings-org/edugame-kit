@@ -2,7 +2,7 @@
 
 A game made with the kit should be playable with a keyboard alone, with a screen reader, with colour blindness,
 with motion turned down, on a phone, and in the learner's language and keyboard layout. This page says what the
-kit does for you, what each game still has to do, and how to check it. SINGE (togetherings-org/singe) does all of it
+kit does for you, what each game still has to do, and how to check it. Singe Maps (togetherings-org/singe) does all of it
 and is the example to copy from.
 
 Each game also says what it does in its own **ACCESSIBILITY.md**, for players and for the people who set the games
@@ -90,7 +90,7 @@ EduGame.addKeys({ id: "board", title: "keys.on_board", when: function () { retur
   browser test on it (and `check_keys_list` too), so a clash shows in the pull request's checks.
   `EduGame.keyConflicts()` lists them.
   - Rows without `run` on both sides aren't a clash to the kit: your code decides, often by where the keyboard is
-    (SINGE's menu list and its map both use the arrows).
+    (Singe Maps' menu list and its map both use the arrows).
   - It only sees keys described with `addKeys`, so describe every key there. Parts with a `when` that is never true
     at the same moment don't clash.
   - The starter menu's number and mark keys are rows with `run` (part `eg-menu`), so a game key on top of them is
@@ -155,7 +155,7 @@ every key reaches the page: they switch to it by themselves in a text field and 
 `role="application"`, and the learner can switch with NVDA+Space (Insert+Z in JAWS). VoiceOver on a Mac leaves keys
 alone unless Quick Nav is on.
 
-- **Typing**: take it in a real text field (LIT has an invisible `<input>` with a label, focused while practising).
+- **Typing**: take it in a real text field (Lit Typing has an invisible `<input>` with a label, focused while practising).
   Screen readers switch to focus mode in it, and every letter arrives. Don't give it `role="application"`.
 - **Keys on letters and digits outside a text field** (a piano, a board, a map): give the area that takes them
   `role="application"` and a label (`aria-label`), and keep the keyboard on it while it's in use. It's one of the
@@ -172,7 +172,7 @@ alone unless Quick Nav is on.
   EduGame.prompt(document.getElementById("question"), { controls: board, urgent: timed });
   ```
 
-  - It reads the prompt's text out (or `text`, for a question only screen readers need, like SINGE's flags), right
+  - It reads the prompt's text out (or `text`, for a question only screen readers need, like Singe Maps' flags), right
     after a line `EduGame.say` is still about to read, in one breath ("Right. Find Ghana"): two lines said one after
     another can be read out of order or cut each other short.
   - `urgent: true`, for a timed game: it's read at once, cutting off whatever is being read, and polite lines still
@@ -194,7 +194,7 @@ alone unless Quick Nav is on.
 - **Contrast where it matters**: text 4.5:1 against its background; borders, answers and the highlight 3:1 against
   what's next to them (WCAG 2.2, 1.4.3 and 1.4.11). Backgrounds and things that aren't in play can be calm and low
   in contrast.
-- **Don't let colour carry meaning alone.** Pair it with an outline, a mark, a word or a pattern. In SINGE the
+- **Don't let colour carry meaning alone.** Pair it with an outline, a mark, a word or a pattern. In Singe Maps the
   highlight is a thick two-colour outline drawn above every border, so it shows on any colour.
 - **Colours that stay apart with colour blindness**, from the palettes below, that also differ in lightness. Use at
   most about 8 colours for things that must be told apart.
@@ -205,7 +205,7 @@ alone unless Quick Nav is on.
   background (or the page's), things to press (buttons, inputs, choices) whose edge and fill are both under 3:1
   against the page, and the game's `color` as the header buttons' edge (3:1) and under their white text (4.5:1).
   It reads the game's CSS files (and the menu's), resolving `var()` in each theme. Colours drawn in SVG or set by
-  script (a map's countries, a clock's hands) it can't see: check those by hand. In SINGE, the countries to choose
+  script (a map's countries, a clock's hands) it can't see: check those by hand. In Singe Maps, the countries to choose
   are the important part: their fill against the sea and their borders against each other.
 - Make hover and keyboard focus look the same, so keyboard players see what a mouse player sees.
 
@@ -260,15 +260,15 @@ colour-blind safe, and the light one is for filling labelled areas.
 **Paul Tol: high contrast** (3, with white and black): blue `#004488`, yellow `#DDAA33`, red `#BB5566`. For
 when a few colours must also work printed in black and white.
 
-### What SINGE uses
+### What Singe Maps uses
 Answers are Okabe-Ito **bluish green `#009E73`** (first try), **yellow `#F0E442`** (a later try) and
 **vermillion `#D55E00`** (needed the hint), in both themes. They differ in lightness as well as hue, and the
 closest pair is still about ΔE 34 apart in all three simulations. A real yellow can't reach 3:1 against light
-land, so in the light theme yellow is the one answer that relies on its outline. Before choosing these SINGE tried
+land, so in the light theme yellow is the one answer that relies on its outline. Before choosing these Singe Maps tried
 Tol's bright green `#228833` with vermillion for a darker dark theme, which came out too close (ΔE about 10) in a
 simulation, and blue and orange (the pairing Wordle's high contrast mode uses), which left no clear third colour.
 
-The rest of SINGE's colours, for reference:
+The rest of Singe Maps' colours, for reference:
 
 | | Light | Dark |
 |---|---|---|
@@ -286,5 +286,5 @@ The rest of SINGE's colours, for reference:
 - Look at every screen in light and dark, and through a colour-blindness simulator.
 - In Firefox, check that no key you use opens Quick Find.
 - In a browser test, `edugame.testing` checks the list of keys and every panel; press the game's keys with
-  Playwright's `page.keyboard.press` and check where the keyboard is (`testing.focused`). SINGE's
+  Playwright's `page.keyboard.press` and check where the keyboard is (`testing.focused`). Singe Maps'
   `check_keyboard` in tests/e2e_browser.py is an example.

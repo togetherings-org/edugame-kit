@@ -38,7 +38,7 @@ EduGame.finish(12).then(function (r) { /* r.score, r.best, r.newBest */ });
 
 List them as `fields`, and say in `rank_by` which ones rank learners: **the first decides, the next
 ones break ties, and each has its own order**. A game can rank by higher accuracy and then higher
-speed (Lessons In Typing), higher accuracy and then lower time (Studies In Geography), or fewer
+speed (Lit Typing), higher accuracy and then lower time (Singe Maps), or fewer
 misses and then more points.
 
 ```json
@@ -167,8 +167,8 @@ the grade.
 |---|---|
 | Number Hunt | One score, lower is better, time breaks ties, first round counts. |
 | Memory Match | One score, lower is better, time breaks ties, best round counts. |
-| Lessons In Typing | `acc` then `wpm`, both `desc`; a board per lesson and a total; rounds that miss the pass marks are `passed: false`. |
-| Studies In Geography | `acc` (`desc`) then `time` (`source: "time"`, `asc`); a board per map and mode, and a total. |
+| Lit Typing | `acc` then `wpm`, both `desc`; a board per lesson and a total; rounds that miss the pass marks are `passed: false`. |
+| Singe Maps | `acc` (`desc`) then `time` (`source: "time"`, `asc`); a board per map and mode, and a total. |
 | Sparkle | `score` (`desc`) and `plays`, `counts: "total"`: each day's points add up; a board for each language, and no total. |
 
 The full sections for the last three are in the kit's tests (`tests/test_project.py`,

@@ -59,7 +59,7 @@ Once, in the repository's **Settings** (the starter's README lists them too):
 
 ## A site with a menu (games with packages)
 
-A game made of packages (LIT's lessons, SINGE's maps) can have its own menu page, in the game's
+A game made of packages (Lit Typing's lessons, Singe Maps' maps) can have its own menu page, in the game's
 own look, and a site where **each package in each language has its own address**:
 
 ```
@@ -89,7 +89,7 @@ with "3 of 8 done" and "Download {game}" (below). Its words are the kit's (`kit.
 `{"wide": true}` takes a whole row, `{"count": false}` leaves it out of "3 of 8 done",
 `{"mark": "★"}` shows in its circle in place of its number, and `{"review": true}` is all three, for a review
 of the lessons before it (below). Then change the page as you like, or
-write your own (LIT has its own menu, in its own look).
+write your own (Lit Typing has its own menu, in its own look).
 
 To use a menu page of your own, add it to the game and name it in `edugame.json`:
 
@@ -128,7 +128,7 @@ for `EduGame.site()` after `EduGame.ready()` to see it.
 **"Download {game}"**: put `<section data-eg="get"></section>` in the menu, and the helper fills
 it in, in the page's language: where to download the game (the latest release), that the same zip
 works in Kolibri, Moodle and other SCORM systems, and RACHEL, the standalone copy, and the game's code.
-Its words are `kit.get_*`, which the game's `lang/` files can change (LIT says "Each lesson is its own
+Its words are `kit.get_*`, which the game's `lang/` files can change (Lit Typing says "Each lesson is its own
 zip"). Without a release link (no `--repo`), it's hidden.
 
 The menu page lists `site.packages` and opens one with `EduGame.goTo(p.url)` (or a link). The
@@ -151,9 +151,9 @@ the word `menu.<group>_heading` in `lang/` (`"group": "countries"` is titled by 
 order the packages come. `pages.menu.groups` is only needed to change that: the cards' order, another title word, or
 `"count": false` for a card without "x of y done". Numbers run on through every card, in the order the menu shows
 the packages, unless `pages.menu` has
-`"numbers": "card"`: then each card starts at 1, as for units of lessons (FLAME: Rhythm 1 to 8, then Pitch 1 to 8).
+`"numbers": "card"`: then each card starts at 1, as for units of lessons (Flame Music: Rhythm 1 to 8, then Pitch 1 to 8).
 With `"numbers": "heading"`, each **heading** in a card is a **section** of its own: a path through a unit that a
-learner takes or leaves (FLAME's Clefs card: Treble clef, Bass clef). Each section is numbered from 1 and has its own
+learner takes or leaves (Flame Music's Clefs card: Treble clef, Bass clef). Each section is numbered from 1 and has its own
 "x of y done" by its heading; a card whose packages all have headings shows no total of its own (a treble-only
 learner would never finish "9 of 18"), and packages with no heading are a section too, counted on the card's line.
 The number keys 1-9 open the package with that number, and 0 the one numbered 10: with `"numbers": "card"`, the
@@ -192,8 +192,8 @@ In each package's `config.menu`:
 | `picture` | a file of the package (a flag, an icon) in place of the numbered circle; it has no number. A picture that can't load is left out |
 | `name` | its name on the menu (a word in `lang/`), when that's shorter than its title: Kolibri shows "Singe Maps: France", the menu "France" |
 | `wide`, `count`, `mark` | as before: the whole row, left out of "x of y done", a symbol in place of the number |
-| `optional` | a lesson to take or leave, after its unit's (or section's) review (FLAME's keys with 5 to 7 sharps): "Optional" by its name, numbered on after the lessons, left out of "x of y done", and never "Next" |
-| `review` | a review of the lessons before it (LIT's, FLAME's): the whole row, a ★ (or its own `mark`), and left out of "x of y done". It's "Next" after the lessons before it are done, but a learner who goes on without it
+| `optional` | a lesson to take or leave, after its unit's (or section's) review (Flame Music's keys with 5 to 7 sharps): "Optional" by its name, numbered on after the lessons, left out of "x of y done", and never "Next" |
+| `review` | a review of the lessons before it (Lit Typing's, Flame Music's): the whole row, a ★ (or its own `mark`), and left out of "x of y done". It's "Next" after the lessons before it are done, but a learner who goes on without it
 isn't stopped: a review is recommended, not required. A wide package always starts a row of its own, so after an odd number of lessons the space beside the last one stays empty, and every review looks the same |
 
 In each button the text starts at the top, and the circle or picture at its left sits in the middle.

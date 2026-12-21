@@ -56,7 +56,7 @@ kit's `kit.get_title`, and draft languages marked only with `"_draft"`.
    waits for the test page to settle: tests that clicked straight after changing its controls could fail now and
    then).
 
-A game's own slow jobs (SINGE's Geodata, Plenty Heaps' Map maker) can skip pull requests that change only
+A game's own slow jobs (Singe Maps' Geodata, Plenty Heaps' Map maker) can skip pull requests that change only
 documents too: check out with `fetch-depth: 2`, run
 `git diff --name-only HEAD^1 HEAD > changed.txt && edugame changes --files changed.txt`, and skip the rest when
 it prints `game=false`. (Waiting for the kit's job with `needs: kit` would make them wait for every kit job.)

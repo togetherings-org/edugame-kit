@@ -49,7 +49,7 @@ Some words have one agreed name in each language, which a translator shouldn't w
 arrière), languages (English is anglais), places (Ivory Coast is Côte d'Ivoire), and the names of
 games and apps. They also keep their capitals, so `edugame check`'s Title Case note leaves them alone.
 
-The kit has its own: **Keys**, **Languages**, **Keyboards** (Gallium) and **Games and apps** (Kolibri, LIT, Singe Maps
+The kit has its own: **Keys**, **Languages**, **Keyboards** (Gallium) and **Games and apps** (Kolibri, Lit Typing, Singe Maps
 ...), with their names in French, Spanish and Portuguese (`KIT_NAMES` in `edugame.js`). A game adds its own in
 `_names`. In the default language, `_names` lists the English names in groups (the group is only for the people
 working on the game: the review spreadsheet tells translators which kind of name each is):
@@ -73,7 +73,7 @@ the same (`"Sierra Leone"` in French). It can also change one of the kit's:
 - **`edugame check`** notes words that look like Title Case in English, French, Spanish and Portuguese, leaving
   agreed names alone, and words whose English uses an agreed name that the translation doesn't ("English" in a
   sentence whose French has no "anglais"). It's a note: rewording around a name is sometimes right. Short words in
-square brackets, like LIT's `[Backspace]` (which LIT draws as the key itself), aren't read as words.
+square brackets, like Lit Typing's `[Backspace]` (which Lit Typing draws as the key itself), aren't read as words.
 - **The review spreadsheet** has a row for each of the game's names, `_names [Ivory Coast]`, and the kit's keys and
   languages when the kit doesn't have that language. `--apply` puts them back in `_names`.
 - An older plain list, `"_names": ["Sierra Leone"]`, still works: it's one group.
@@ -145,7 +145,7 @@ it in LibreOffice Calc, Excel or Google Sheets and writes a better wording in Su
 wrong, missing or not how people say it (or changes the Translation itself), keeping every `{name}` and the `**`
 round bold words. `--apply` puts each change in its file, checks it keeps the `{name}`s and `**` pairs, and lists any
 row it left as it was. A spreadsheet that comes back twice is safe: the second time changes nothing. Make the
-spreadsheets again afterwards. A guide for reviewers to copy into a game's docs is SINGE's docs/LANGUAGES.md,
+spreadsheets again afterwards. A guide for reviewers to copy into a game's docs is Singe Maps' docs/LANGUAGES.md,
 "Reviewing a draft".
 
 **Drafts.** A language made without a native speaker is a draft: put `"_draft"` in its file, with a note saying why.
@@ -166,7 +166,7 @@ edugame fonts my-game --check             # in the tests: fails when the text ha
 It writes `fonts/<name>.woff2` and `fonts/fonts.css` (an `@font-face` for each, with its `unicode-range`): link the
 CSS from `index.html` and name the family first, like `font-family: "Game Ja", system-ui, sans-serif`. Put the
 font's licence beside it (`fonts/OFL.txt` for Noto) and in the About panel's `credits`. Japanese, Korean and the two
-Chinese scripts draw the same characters differently, so make one font for each language (SINGE does).
+Chinese scripts draw the same characters differently, so make one font for each language (Singe Maps does).
 
 ## Which language a learner sees
 
@@ -300,7 +300,7 @@ or per set of maps), so schools can choose what to put on their devices:
 Every package is the same game, with the same `id`, so Edugame Hub puts their scores
 together.
 
-**Separate languages.** A language that has packages of its own, never offered for the others (LIT's
+**Separate languages.** A language that has packages of its own, never offered for the others (Lit Typing's
 Gallium keyboard, `en-gallium`, with its own lessons), goes in `separate_languages`:
 
 ```json

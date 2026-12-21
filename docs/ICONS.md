@@ -6,7 +6,7 @@ pages, from 32 pixels up. The kit checks it (`edugame check` and `edugame icons 
 shape those places need from it (`edugame icons`).
 
 This style comes from the icons already drawn for Edugame Kit and Edugame Hub games (Flame Music, Sparkle, Talking
-Pages, Faya Digital Skills, Smoke Signals, Wiki BLAZE): follow them.
+Pages, Faya Digital Skills, Smoke Signals, Wiki Blaze): follow them.
 
 ## The shape
 
