@@ -177,11 +177,18 @@ def test_github_pages_site_counts_visits_but_the_zips_never_do(tmp_path):
         assert 'data-goatcounter="https://togetherings.goatcounter.com/count"' in page
         assert page.index("goatcounter") < page.lower().index("</head>")
     assert "edugame:finish" in game and "https://github.com/togetherings-org/edugame-kit/releases/latest" in front
+    assert ('without cookies. <a href="https://togetherings.goatcounter.com/?filter=%2Fedugame-kit%2F">'
+            'Visit numbers</a></footer>') in front
+    assert "Visit numbers" not in game
     assert 'lang="fr">Français</a>' in front and os.path.exists(os.path.join(site, ".nojekyll"))
     assert not os.path.exists(os.path.join(site, "play", "imsmanifest.xml"))
     # Built again without a code: no counting at all.
     assert pages.build_pages(p, site) is None
     assert "goatcounter" not in open(os.path.join(site, "play", "index.html")).read()
+    assert "goatcounter" not in open(os.path.join(site, "index.html")).read()
+    # Without a repo, the link shows the whole dashboard.
+    pages.build_pages(p, site, goatcounter="togetherings")
+    assert '<a href="https://togetherings.goatcounter.com/">Visit numbers</a>' in open(os.path.join(site, "index.html")).read()
     with pytest.raises(ValueError):
         pages.build_pages(p, site, goatcounter="https://x.goatcounter.com")
     # The zips for every platform never count anything.

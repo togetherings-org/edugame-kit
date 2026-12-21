@@ -17,6 +17,10 @@ environment variable (the workflow sets it from a repository variable), or
 With counting on, each page view is counted (GoatCounter sees the path, like
 /my-game/play/), and so are rounds: the save helper announces "edugame:start"
 and "edugame:finish" on the page, and the script here counts them as events.
+The front page's footer then links to the public visit numbers ("Visit
+numbers"): with ``--repo``, filtered to the game's own pages (/<repository>/,
+where GitHub Pages puts a project's site); without it, the whole dashboard.
+The dashboard is public only once its owner turns that on in GoatCounter.
 
 A game with packages and a menu page (``"pages": {"menu": {"page": "menu.html"}}``)
 gets a site of its own instead (docs/platforms/GITHUB_PAGES.md): each package in each language at
@@ -38,6 +42,7 @@ import json
 import os
 import re
 import shutil
+import urllib.parse
 from xml.sax.saxutils import escape, quoteattr
 
 from . import build
@@ -76,6 +81,14 @@ def tracker(code, events=True):
     return out
 
 
+def visits_url(code, repo=None):
+    """GoatCounter's public visit numbers: with a repo ("owner/name"), only that game's pages (/name/)."""
+    url = "https://%s.goatcounter.com/" % code
+    if repo and "/" in repo:
+        url += "?filter=" + urllib.parse.quote("/%s/" % repo.split("/", 1)[1], safe="")
+    return url
+
+
 def _inject(html, snippet):
     """Put the snippet just before </head> (or at the start, for a page without one)."""
     at = html.lower().rfind("</head>")
@@ -101,8 +114,9 @@ def _play_links(project, href):
     return out
 
 
-def front_page(project, repo=None, counter="", packages=None):
-    """The site's index.html. ``packages``: [(package's project, its folder)] for a game with packages."""
+def front_page(project, repo=None, counter="", packages=None, code=None):
+    """The site's index.html. ``packages``: [(package's project, its folder)] for a game with packages.
+    ``code``: the GoatCounter code, for the footer's link to the visit numbers."""
     if packages:
         lang_links = "".join(
             '<section class="package">\n<h2>%s</h2>\n<p>%s</p>\n%s</section>\n' % (
@@ -169,7 +183,8 @@ def front_page(project, repo=None, counter="", packages=None):
         "lang": escape(project.language), "title": escape(project.title), "desc": escape(project.description),
         "desc_attr": quoteattr(project.description), "color": project.color, "icon": icon, "langs": lang_links,
         "kind": kind, "get": get, "counter": counter,
-        "counted": " Visits are counted with GoatCounter, without cookies." if counter else "",
+        "counted": (" Visits are counted with GoatCounter, without cookies." if counter else "") +
+                   (' <a href=%s>Visit numbers</a>' % quoteattr(visits_url(code, repo)) if counter and code else ""),
     }
 
 
@@ -226,7 +241,7 @@ def _build_pages(project, target, code, counter, repo):
     else:
         _site_game(project, play, counter)
     with open(os.path.join(target, "index.html"), "w", encoding="utf-8") as f:
-        f.write(front_page(project, repo, counter, packages))
+        f.write(front_page(project, repo, counter, packages, code))
     open(os.path.join(target, ".nojekyll"), "w").close()
     with open(os.path.join(target, "site.json"), "w", encoding="utf-8") as f:
         json.dump({"game": project.id, "version": project.version, "goatcounter": bool(code),
