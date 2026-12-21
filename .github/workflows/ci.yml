@@ -54,6 +54,8 @@ jobs:
         python: ["3.9", "3.11", "3.13"]
     steps:
       - uses: actions/checkout@v7
+      - name: rsvg-convert, for the icons' PNG files
+        run: apt-get update -q > /dev/null && apt-get install -y -q --no-install-recommends librsvg2-bin > /dev/null  # the container runs as root, without sudo
       - run: pip install pytest libzim -e . "$EDUGAME_HUB"
       - run: tools/ci_run.sh "Unit tests" python -m pytest -q -rs
       - name: Build the examples

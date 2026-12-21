@@ -13,7 +13,8 @@
 #   * What changed: on a pull request, whether anything learners get changed. A pull request that
 #     changes only documents (README, CHANGELOG, docs/ ...: the "skip-for" input) skips the slow
 #     jobs below; Build still runs. Skipped jobs count as passed in the game's "Checks passed".
-#   * Build: the game's own tests (the "tests" input), edugame check, edugame build. The zips
+#   * Build: the game's own tests (the "tests" input), edugame check, edugame build, and
+#     edugame icons (the icon's PNG sizes and shapes, in <game>-<version>-icons.zip). The zips
 #     are in the run's Artifacts (game-zips); on a published release they're attached to it.
 #   * Releases get the zips, or with "release-bundles" (games with packages) a few bundles of them:
 #     one with every language and one for each language (edugame bundle), and with a menu page
@@ -140,6 +141,10 @@ jobs:
           edugame build "${{ inputs.folder }}" -o dist
           if [ "${{ inputs.each-language }}" = "true" ]; then edugame build "${{ inputs.folder }}" -o dist --each-language; fi
           ls -l dist
+      - name: Make the icon's sizes and shapes (docs/ICONS.md)
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q --no-install-recommends librsvg2-bin > /dev/null
+          edugame icons "${{ inputs.folder }}" -o icons --zip dist
       - uses: actions/upload-artifact@v7
         with:
           name: game-zips
@@ -164,7 +169,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ inputs.release-bundles }}" = "true" ]; then files=(bundles/*.zip); else files=(dist/*.zip); fi
+          if [ "${{ inputs.release-bundles }}" = "true" ]; then files=(bundles/*.zip dist/*-icons.zip); else files=(dist/*.zip); fi
           gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
 
   # The game's own browser tests, with this release of the kit, Playwright and Chromium. Anything

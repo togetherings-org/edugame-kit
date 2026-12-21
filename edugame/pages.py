@@ -118,6 +118,35 @@ VIEWS_SCRIPT = """<script>
 """
 
 
+def site_icons(project, target):
+    """Writes the tab icon (favicon.svg, and favicon-32.png) and the icon phones keep when a visitor adds the site
+    to their home screen (apple-touch-icon.png, 180 pixels) at the site's top. Returns them as (rel, file, extra
+    attributes) for icon_links. PNGs need rsvg-convert; without it, only favicon.svg."""
+    from . import icons
+    if project.icon and project.icon.endswith(".svg"):
+        with open(os.path.join(project.folder, project.icon), "rb") as f:
+            data = f.read()
+    else:
+        data = platforms.plain_icon_svg(project).encode("utf-8")
+    os.makedirs(target, exist_ok=True)
+    with open(os.path.join(target, "favicon.svg"), "wb") as f:
+        f.write(data)
+    links = [("icon", "favicon.svg", ' type="image/svg+xml"')]
+    for name, size, rel, attrs in (("favicon-32.png", 32, "icon", ' sizes="32x32" type="image/png"'),
+                                   ("apple-touch-icon.png", 180, "apple-touch-icon", "")):
+        png = icons.png_bytes(data, size)
+        if png:
+            with open(os.path.join(target, name), "wb") as f:
+                f.write(png)
+            links.append((rel, name, attrs))
+    return links
+
+
+def icon_links(links, prefix=""):
+    """<link> tags for site_icons' files, from a page ``prefix`` (like "../") below the site's top."""
+    return "".join('<link rel="%s" href="%s%s"%s>\n' % (rel, prefix, name, attrs) for rel, name, attrs in links)
+
+
 def _inject(html, snippet):
     """Put the snippet just before </head> (or at the start, for a page without one)."""
     at = html.lower().rfind("</head>")
@@ -143,9 +172,9 @@ def _play_links(project, href):
     return out
 
 
-def front_page(project, repo=None, counter="", packages=None, code=None):
+def front_page(project, repo=None, counter="", packages=None, links="", code=None):
     """The site's index.html. ``packages``: [(package's project, its folder)] for a game with packages.
-    ``code``: the GoatCounter code, for the footer's link to the visit numbers."""
+    ``code``: the GoatCounter code, for the footer's line with the page's views."""
     if packages:
         lang_links = "".join(
             '<section class="package">\n<h2>%s</h2>\n<p>%s</p>\n%s</section>\n' % (
@@ -174,7 +203,7 @@ def front_page(project, repo=None, counter="", packages=None, code=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
 <meta name="description" content=%(desc_attr)s>
-<style>
+%(links)s<style>
   :root { --accent: %(color)s; --bg: #f6f7f8; --panel: #fff; --text: #1d232b; --muted: #5a6470; }
   @media (prefers-color-scheme: dark) { :root { --bg: #14171b; --panel: #1d2127; --text: #e9edf1; --muted: #a5afba; } }
   * { box-sizing: border-box; }
@@ -211,6 +240,7 @@ def front_page(project, repo=None, counter="", packages=None, code=None):
 """ % {
         "lang": escape(project.language), "title": escape(project.title), "desc": escape(project.description),
         "desc_attr": quoteattr(project.description), "color": project.color, "icon": icon, "langs": lang_links,
+        "links": links,
         "kind": kind, "get": get, "counter": counter,
         "counted": (" Visits are counted with GoatCounter, without cookies." if counter else "") +
                    (views(code) if counter and code else ""),
@@ -218,20 +248,20 @@ def front_page(project, repo=None, counter="", packages=None, code=None):
     }
 
 
-def _site_game(project, folder, counter):
+def _site_game(project, folder, counter, links=""):
     """One playable copy of the game, for the web only."""
     build.build_folder(project, folder)
     # The platform files would just confuse visitors.
-    for extra in ("imsmanifest.xml", "rachel-index.php", "edugame-hub.json"):
+    for extra in ("imsmanifest.xml", "rachel-index.php", "rachel-icon.png", "edugame-hub.json"):
         path = os.path.join(folder, extra)
         if os.path.exists(path):
             os.remove(path)
-    if counter:
+    if counter or links:
         entry = os.path.join(folder, *project.entry.split("/"))
         with open(entry, encoding="utf-8") as f:
             html = f.read()
         with open(entry, "w", encoding="utf-8") as f:
-            f.write(_inject(html, counter))
+            f.write(_inject(html, links + counter))
 
 
 def build_pages(project, target, goatcounter=None, repo=None, events=True):
@@ -261,17 +291,18 @@ def _build_pages(project, target, code, counter, repo):
     if project.menu and project.packages():
         build_site(project, target, counter, repo=repo)
         return
+    links = site_icons(project, target)
     play = os.path.join(target, "play")
     packages = []
     if project.packages():
         for pkg in project.packages():
             v = project.variant(pkg["id"])
-            _site_game(v, os.path.join(play, pkg["id"]), counter)
+            _site_game(v, os.path.join(play, pkg["id"]), counter, icon_links(links, "../../"))
             packages.append((v, pkg["id"]))
     else:
-        _site_game(project, play, counter)
+        _site_game(project, play, counter, icon_links(links, "../"))
     with open(os.path.join(target, "index.html"), "w", encoding="utf-8") as f:
-        f.write(front_page(project, repo, counter, packages, code))
+        f.write(front_page(project, repo, counter, packages, icon_links(links), code))
     open(os.path.join(target, ".nojekyll"), "w").close()
     with open(os.path.join(target, "site.json"), "w", encoding="utf-8") as f:
         json.dump({"game": project.id, "version": project.version, "goatcounter": bool(code),
@@ -280,7 +311,7 @@ def _build_pages(project, target, code, counter, repo):
 
 # ------------------------------------------------------------------ a site with a menu
 
-PLATFORM_FILES = ("imsmanifest.xml", "rachel-index.php", "edugame-hub.json")
+PLATFORM_FILES = ("imsmanifest.xml", "rachel-index.php", "rachel-icon.png", "edugame-hub.json")
 
 
 def address(code):
@@ -413,6 +444,7 @@ def _redirect_page(title, script, fallback):
 def build_site(project, target, counter="", languages=None, repo=None):
     """The site of pages, written into ``target`` (which must be empty or missing)."""
     plan = site_plan(project, languages)
+    links = site_icons(project, target)
     made = []
     for code, pkgs in plan:
         for pkg in [None] + pkgs:
@@ -431,11 +463,11 @@ def build_site(project, target, counter="", languages=None, repo=None):
                 if project.entry != "index.html" and os.path.exists(entry):
                     os.remove(entry)
                 entry = os.path.join(folder, "index.html")
-            if counter:
-                with open(entry, encoding="utf-8") as f:
-                    html = f.read()
-                with open(entry, "w", encoding="utf-8") as f:
-                    f.write(_inject(html, counter))
+            prefix = os.path.relpath(target, os.path.dirname(entry)).replace(os.sep, "/") + "/"
+            with open(entry, encoding="utf-8") as f:
+                html = f.read()
+            with open(entry, "w", encoding="utf-8") as f:
+                f.write(_inject(html, icon_links(links, prefix) + counter))
             made.append(_page_path(code, pkg))
     data = json.dumps(_chooser_data(project, plan))
     # The bare address: the menu in the visitor's language (old links with ?p=<package> go to that package).

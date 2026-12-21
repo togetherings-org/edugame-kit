@@ -103,7 +103,7 @@ acronyms (LIT, Kolibri) are fine, and a game lists its own names in `_names` ([L
 | `version` | yes | Like `1.0.0`. |
 | `languages` | no | The languages the game is translated into, the default first. Default `["en"]`. Each needs `lang/<code>.json`. |
 | `entry` | no | The start page. Default `index.html`. |
-| `icon`, `color` | no | An icon file (SVG works everywhere) and an accent colour, used by Edugame Hub, RACHEL, Sugarizer and Kiwix. |
+| `icon`, `color` | no | An icon file (SVG, drawn as docs/ICONS.md says) and an accent colour, used by Edugame Hub, RACHEL, Sugarizer and Kiwix; `edugame icons` makes its other sizes and shapes. |
 | `scoring` | Scored Games | What the scores are and how they compare: see [SCORING.md](SCORING.md). |
 | `settings` | no | Options coaches can change on the Edugame Hub games page (the format is in Edugame Hub' [GAME_FORMAT.md](https://github.com/togetherings-org/edugame-hub/blob/main/docs/GAME_FORMAT.md)). Everywhere else, the game gets the `default` values. |
 | `options` | no | The Options button: `{"theme": "auto", "header": true}`. See [LANGUAGES.md](LANGUAGES.md). |

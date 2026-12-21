@@ -72,7 +72,8 @@ COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 #: Words every game needs in its default language.
 REQUIRED_STRINGS = ("title",)
 #: Files the build makes; a game folder mustn't have its own.
-GENERATED = ("edugame.js", "edugame-config.js", "edugame-hub.json", "imsmanifest.xml", "rachel-index.php")
+GENERATED = ("edugame.js", "edugame-config.js", "edugame-hub.json", "imsmanifest.xml", "rachel-index.php",
+             "rachel-icon.png")
 #: Left out of builds.
 SKIP_NAMES = {".git", ".DS_Store", "Thumbs.db", "__pycache__", "node_modules", "dist", "bundles", "_site", ".github"}
 #: A game's play steps for `edugame kolibri-test`; never part of the game.
