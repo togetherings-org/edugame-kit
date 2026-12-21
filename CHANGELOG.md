@@ -20,6 +20,10 @@
   Kolibri, and PNG files of each (32 to 512 pixels) when `rsvg-convert` is installed. `edugame icons --check` checks the
   icon and fails when it doesn't follow the guide; `edugame check` lists the same notes without failing. ZIM files use
   the icon as their picture when `rsvg-convert` is installed.
+- **Every release gets its icons:** the game workflow installs `rsvg-convert`, runs `edugame icons --zip`, and attaches
+  `<game>-<version>-icons.zip` (every size and shape, PNG and SVG) to each published release, with the game's zips
+  (and with the bundles, for games with `release-bundles`). The kit's own unit tests install it too, so the PNG
+  tests run.
 - **`edugame check` checks the `catalogue` section** of `edugame.json` (`edugame/catalogue.py`): `category` (`lesson`,
   `game`, or `tool`), Kolibri's labels (`kolibri.categories`, `levels`, `activities`, `needs`, `accessibility`, from
   le-utils), `themes`, `players`, `minutes`, `try_next`, `shelves`, and `listed`. A mistake there now shows up in the

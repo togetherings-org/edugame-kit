@@ -89,3 +89,12 @@ def test_maskable_leaves_the_edge_off():
                          '<rect x="1" y="1" width="62" height="62" rx="13" fill="#1c3557" stroke="#5c7398" stroke-width="2"/>')
     assert "stroke" not in icons.maskable_svg(edged)
     assert "stroke" in icons.wide_svg(edged)
+
+
+def test_zip_for_a_release(tmp_path):
+    p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
+    written, _ = icons.make(p, str(tmp_path / "icons"), pngs=False)
+    path = icons.write_zip(p, written, str(tmp_path))
+    import zipfile
+    assert os.path.basename(path) == "number-hunt-1.0.0-icons.zip"
+    assert sorted(zipfile.ZipFile(path).namelist()) == ["icon-maskable.svg", "icon-wide.svg", "icon.svg"]

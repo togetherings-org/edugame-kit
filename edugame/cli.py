@@ -463,6 +463,8 @@ def cmd_icons(args):
     written, pngs = icons.make(p, args.out_dir, pngs=not args.svg_only)
     for path in written:
         print(path)
+    if args.zip:
+        print("Made " + icons.write_zip(p, written, args.zip))
     if not pngs and not args.svg_only:
         print("Only SVG files: PNG files need rsvg-convert (librsvg: apt install librsvg2-bin, brew install librsvg).")
 
@@ -608,6 +610,7 @@ def main(argv=None):
     p.add_argument("-o", "--out-dir", default="dist/icons")
     p.add_argument("--check", action="store_true", help="only check the icon; fail when it doesn't follow docs/ICONS.md")
     p.add_argument("--svg-only", action="store_true", help="only the SVG shapes, without PNG files")
+    p.add_argument("--zip", metavar="DIR", help="also put them in one zip in DIR (<game>-<version>-icons.zip), for a release")
     p.set_defaults(func=cmd_icons)
 
     p = sub.add_parser("changes", help="for workflows: whether a change reaches learners (prints game=true or false)")

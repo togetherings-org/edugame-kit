@@ -339,3 +339,16 @@ def make(project, out_dir, pngs=True):
         for w, h in WIDE_SIZES:
             written.append(render(wide, os.path.join(out_dir, "icon-wide-%dx%d.png" % (w, h)), w, h, tool))
     return written, bool(tool)
+
+
+def write_zip(project, written, zip_dir):
+    """A zip of the icon files, named like the game's zips (<game>-<version>-icons.zip), for a release."""
+    import zipfile
+    from .build import file_name
+    os.makedirs(zip_dir, exist_ok=True)
+    path = os.path.join(zip_dir, file_name(project, suffix="-icons"))
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(written):
+            z.write(f, os.path.basename(f))
+    return path
+

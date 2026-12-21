@@ -69,7 +69,11 @@ Pages, Faya Digital Skills, Smoke Signals, Wiki BLAZE): follow them.
 | `icon-wide.svg`, `icon-wide-480x270.png`, `-960x540.png` | wide (16:9) cards, as Kolibri shows resources and channels: the icon on a band a little lighter (or darker) than its square |
 
 PNG files need `rsvg-convert` (librsvg: `apt install librsvg2-bin`, `brew install librsvg`); without it the command
-writes the SVG shapes only. ZIM files use the icon as their 48-pixel picture when `rsvg-convert` is installed, and a
+writes the SVG shapes only. `--zip DIR` also puts every file in one zip, `<game>-<version>-icons.zip`.
+
+**On GitHub, nothing to install:** the kit's game workflow (`game.yml`) installs `rsvg-convert`, makes every file, and
+attaches `<game>-<version>-icons.zip` to each published release beside the game's zips (it's also in each run's
+`game-zips` artifact). ZIM files use the icon as their 48-pixel picture when `rsvg-convert` is installed, and a
 square of the game's colour otherwise.
 
 `edugame icons --check <folder>` only checks the icon, and fails when it doesn't follow this page; `edugame check`
