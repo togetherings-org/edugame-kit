@@ -56,7 +56,7 @@ Don't add `edugame.js`, `edugame-config.js`, `edugame-hub.json`, `imsmanifest.xm
 - **Make it playable by everyone:** with a keyboard alone, with a screen reader, with colour blindness. See
   [ACCESSIBILITY.md](ACCESSIBILITY.md).
 - **0 is a value, not "nothing".** Times, indexes, levels and scores are often 0 (12 o'clock was time 0 in
-  WICK, and its answer button for 12 o'clock did nothing because of `if (!value) return;`). Test for
+  Wick Clocks, and its answer button for 12 o'clock did nothing because of `if (!value) return;`). Test for
   `=== undefined` or `=== null`, never for truth.
 
 ## The words players see
@@ -65,7 +65,7 @@ Plain words, active voice, and **sentence case** for everything: titles, heading
 labels, not only sentences ("Play again", "Next level", "Choose a level"). Only the first word and names take a
 capital. English lists of three or more take the Oxford comma ("read, write, and count"); French doesn't use it.
 `edugame check` warns about words that look like Title Case ("Play Again", "Choisir Une Carte"); names and
-acronyms (LIT, Kolibri) are fine, and a game lists its own names in `_names` ([LANGUAGES.md](LANGUAGES.md#names)). Each starter's `lang/en.json` has these rules in its `_notes`.
+acronyms (Kolibri, RACHEL) are fine, and a game lists its own names in `_names` ([LANGUAGES.md](LANGUAGES.md#names)). Each starter's `lang/en.json` has these rules in its `_notes`.
 
 ## `edugame.json`
 
@@ -124,7 +124,7 @@ year and `authors`. Change both together if you choose another licence. Keep `LI
 `exclude` it): MIT asks for its notice to go with every copy, and a zip is one.
 
 - A game is mostly software, and Creative Commons advises against its licences for software, so the code is
-  usually MIT. A game's content can have its own licence: SINGE's map data is CC0, and Sparkle's word lists are
+  usually MIT. A game's content can have its own licence: Singe Maps' map data is CC0, and Sparkle's word lists are
   CC BY-SA (as their sources ask). Say so in `LICENSE`, and in `license` (like "Code: MIT. Data: CC0.").
 - **Kolibri Studio** asks for a licence for each resource but has no MIT on its list: choose **CC BY**, the nearest
   match (both allow anything as long as the credit is kept).
@@ -149,7 +149,7 @@ so a mistake shows up in the game's own pull request rather than when the site i
 
 | Setting | What it is |
 |---|---|
-| `category` | **`lesson`**: it teaches something new, step by step, with practice and a check (LIT, Flame Music). **`game`**: practice, exploring, or play, with nothing taught in order (Singe Maps, Sparkle). **`tool`**: something used with your own material, or to set games up (Talking Pages). |
+| `category` | **`lesson`**: it teaches something new, step by step, with practice and a check (Lit Typing, Flame Music). **`game`**: practice, exploring, or play, with nothing taught in order (Singe Maps, Sparkle). **`tool`**: something used with your own material, or to set games up (Talking Pages). |
 | `kolibri` | Kolibri's own labels, from Learning Equality's [le-utils](https://github.com/learningequality/le-utils) (`le_utils/constants/labels`), as their names in lower case: `categories` (like `digital_literacy`, `music`, `social_sciences`), `levels`, `activities` (`create`, `explore`, `listen`, `practice`, `read`, `reflect`, `watch`), `needs`, and `accessibility`. They're what Kolibri Studio sets and Kolibri's Learn page filters by, and a site works out the game's subject from the `categories`. Lessons and games need at least one category. |
 | `themes` | The site's themes that cross subjects (`sierra-leone`). The site checks the names. |
 | `players` | `solo`, `group`, or `both`. |

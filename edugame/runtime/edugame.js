@@ -162,10 +162,10 @@
   // the English one, or nothing when it's the same. A game's "_names" in lang/ adds to these and can change them.
   // Plain JSON between the markers: edugame check and edugame review read it.
   var KIT_NAMES = /* <names> */{
-    "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["Edugame Kit", "Kolibri", "Edugame Hub", "Moodle", "RACHEL", "LIT", "Singe Maps", "WICK", "FLAME", "Sparkle", "BoBo Na Mi", "Plenty Heaps"]},
-    "fr": {"Singe Maps": "Cartes Singe", "Enter": "Entrée", "Space": "Espace", "Shift": "Maj", "Esc": "Échap", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Home": "Début", "End": "Fin", "Page Up": "Page préc.", "Page Down": "Page suiv.", "Arrows": "Flèches", "Arrow": "Flèche", "Caps Lock": "Verr. maj", "English": "anglais", "French": "français", "Spanish": "espagnol", "Portuguese": "portugais", "Krio": "krio", "Arabic": "arabe", "Swahili": "swahili", "Kiswahili": "kiswahili", "German": "allemand", "Italian": "italien", "Chinese": "chinois", "Japanese": "japonais", "Korean": "coréen", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russe", "Latin": "latin"},
-    "es": {"Singe Maps": "Mapas Singe", "Space": "Espacio", "Backspace": "Retroceso", "Delete": "Supr", "Home": "Inicio", "End": "Fin", "Page Up": "Re Pág", "Page Down": "Av Pág", "Arrows": "Flechas", "Arrow": "Flecha", "Caps Lock": "Bloq Mayús", "English": "inglés", "French": "francés", "Spanish": "español", "Portuguese": "portugués", "Krio": "krio", "Arabic": "árabe", "Swahili": "suajili", "Kiswahili": "kiswahili", "German": "alemán", "Italian": "italiano", "Chinese": "chino", "Japanese": "japonés", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengalí", "Russian": "ruso", "Latin": "latín"},
-    "pt": {"Singe Maps": "Mapas Singe", "Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"},
+    "en": {"Keys": ["Enter", "Return", "Space", "Tab", "Shift", "Ctrl", "Control", "Alt", "Option", "Cmd", "Command", "Esc", "Escape", "Backspace", "Delete", "Del", "Insert", "Home", "End", "Page Up", "Page Down", "PgUp", "PgDn", "Arrows", "Arrow", "Caps Lock", "AltGr", "Fn"], "Languages": ["English", "French", "Spanish", "Portuguese", "Krio", "Arabic", "Swahili", "Kiswahili", "German", "Italian", "Chinese", "Japanese", "Korean", "Hindi", "Bengali", "Russian", "Latin"], "Keyboards": ["Gallium"], "Games and apps": ["Edugame Kit", "Kolibri", "Edugame Hub", "Moodle", "RACHEL", "Lit Typing", "Singe Maps", "Wick Clocks", "Flame Music", "Sparkle", "Bobo na Mi", "Plenty Heaps"]},
+    "fr": {"Lit Typing": "Dactylo Lit", "Singe Maps": "Cartes Singe", "Wick Clocks": "Horloges Wick", "Flame Music": "Musique Flame", "Enter": "Entrée", "Space": "Espace", "Shift": "Maj", "Esc": "Échap", "Escape": "Échap", "Backspace": "Retour arrière", "Delete": "Suppr", "Home": "Début", "End": "Fin", "Page Up": "Page préc.", "Page Down": "Page suiv.", "Arrows": "Flèches", "Arrow": "Flèche", "Caps Lock": "Verr. maj", "English": "anglais", "French": "français", "Spanish": "espagnol", "Portuguese": "portugais", "Krio": "krio", "Arabic": "arabe", "Swahili": "swahili", "Kiswahili": "kiswahili", "German": "allemand", "Italian": "italien", "Chinese": "chinois", "Japanese": "japonais", "Korean": "coréen", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russe", "Latin": "latin"},
+    "es": {"Lit Typing": "Mecanografía Lit", "Singe Maps": "Mapas Singe", "Wick Clocks": "Relojes Wick", "Flame Music": "Música Flame", "Space": "Espacio", "Backspace": "Retroceso", "Delete": "Supr", "Home": "Inicio", "End": "Fin", "Page Up": "Re Pág", "Page Down": "Av Pág", "Arrows": "Flechas", "Arrow": "Flecha", "Caps Lock": "Bloq Mayús", "English": "inglés", "French": "francés", "Spanish": "español", "Portuguese": "portugués", "Krio": "krio", "Arabic": "árabe", "Swahili": "suajili", "Kiswahili": "kiswahili", "German": "alemán", "Italian": "italiano", "Chinese": "chino", "Japanese": "japonés", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengalí", "Russian": "ruso", "Latin": "latín"},
+    "pt": {"Lit Typing": "Datilografia Lit", "Singe Maps": "Mapas Singe", "Wick Clocks": "Relógios Wick", "Flame Music": "Música Flame", "Space": "Espaço", "Backspace": "Retrocesso", "Arrows": "Setas", "Arrow": "Seta", "English": "inglês", "French": "francês", "Spanish": "espanhol", "Portuguese": "português", "Krio": "krio", "Arabic": "árabe", "Swahili": "suaíli", "Kiswahili": "kiswahili", "German": "alemão", "Italian": "italiano", "Chinese": "chinês", "Japanese": "japonês", "Korean": "coreano", "Hindi": "hindi", "Bengali": "bengali", "Russian": "russo", "Latin": "latim"},
     "pt-BR": {"Hindi": "híndi"}
   }/* </names> */;
 
@@ -1839,10 +1839,10 @@
   // are links; in a zip (Kolibri, Moodle, RACHEL) the game runs offline in a frame that can't open links, so their
   // addresses are written out instead.
   var MORE_GAMES = [
-    { id: "org.togetherings.lit", name: "LIT", words: "kit.game.lit", site: "https://faya.togetherings.org/lit/" },
+    { id: "org.togetherings.lit", name: "Lit Typing", words: "kit.game.lit", site: "https://faya.togetherings.org/lit/" },
     { id: "org.togetherings.singe", name: "Singe Maps", words: "kit.game.singe", site: "https://faya.togetherings.org/singe/" },
-    { id: "org.togetherings.wick", name: "WICK", words: "kit.game.wick", site: "https://faya.togetherings.org/wick/" },
-    { id: "org.togetherings.flame", name: "FLAME", words: "kit.game.flame", site: "https://faya.togetherings.org/flame/" },
+    { id: "org.togetherings.wick", name: "Wick Clocks", words: "kit.game.wick", site: "https://faya.togetherings.org/wick/" },
+    { id: "org.togetherings.flame", name: "Flame Music", words: "kit.game.flame", site: "https://faya.togetherings.org/flame/" },
     { id: "org.togetherings.sparkle", name: "Sparkle", words: "kit.game.sparkle", site: "https://faya.togetherings.org/sparkle/" },
     { id: "org.togetherings.bobo-na-mi", name: "Bobo na Mi", words: "kit.game.bobo-na-mi", site: "https://faya.togetherings.org/bobo-na-mi/" },
     { id: "org.togetherings.plenty-heaps", name: "Plenty Heaps", words: "kit.game.plenty-heaps", site: "https://faya.togetherings.org/plenty-heaps/" }
@@ -1860,7 +1860,7 @@
     addStyle();
     if (aboutPanel && aboutPanel.isOpen()) return;
     if (aboutBox && aboutBox.parentNode) aboutBox.parentNode.removeChild(aboutBox);   // made again: the language may change
-    // The game's own title, not a package's ("About FLAME", not "About Half notes"): it's about the whole game
+    // The game's own title, not a package's ("About Flame Music", not "About Half notes"): it's about the whole game
     var info = config.about || {}, game = t("title"), online = !!SITE;
     aboutBox = make("div", { className: "eg-overlay eg-about", hidden: "" });
     document.body.appendChild(aboutBox);
@@ -1934,7 +1934,7 @@
   }
   // A key the kit runs (a row with run, or the kit's own ? and /) that another row in use also has, in another part
   // or the same one: only the first runs, and a row the game handles itself blocks a later one the kit would run.
-  // (Rows without run on both sides are the game's to route, like SINGE's arrows on its menu and its map, by where
+  // (Rows without run on both sides are the game's to route, like Singe Maps' arrows on its menu and its map, by where
   // the keyboard is.) Checked when a part is added and at each key press (a part's "when" changes), and said once in
   // the console as a warning, which edugame.testing's browser tests fail on. EduGame.keyConflicts() lists them.
   var conflicts = [], conflictSeen = {};

@@ -1,7 +1,7 @@
 """
 Makes a game with packages, for the Real Kolibri job in .github/workflows/ci.yml: the Saved Game
-starter, built as two zips (lesson-01, and lesson-02 in French only), like LIT's lessons and
-SINGE's maps. edugame kolibri-test must play each package's zip, with its own files.
+starter, built as two zips (lesson-01, and lesson-02 in French only), like Lit Typing's lessons and
+Singe Maps' maps. edugame kolibri-test must play each package's zip, with its own files.
 
     python -m tests.packaged_game FOLDER
 """

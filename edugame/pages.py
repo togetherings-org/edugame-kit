@@ -17,6 +17,10 @@ environment variable (the workflow sets it from a repository variable), or
 With counting on, each page view is counted (GoatCounter sees the path, like
 /my-game/play/), and so are rounds: the save helper announces "edugame:start"
 and "edugame:finish" on the page, and the script here counts them as events.
+The front page's footer then shows "Views for this page: 1,234 · stats by
+GoatCounter", read from GoatCounter's public counter, with the last part
+linking to the page on the dashboard. It stays hidden until the count loads,
+and needs GoatCounter's settings for a public dashboard and for visitor counts.
 
 A game with packages and a menu page (``"pages": {"menu": {"page": "menu.html"}}``)
 gets a site of its own instead (docs/platforms/GITHUB_PAGES.md): each package in each language at
@@ -76,6 +80,44 @@ def tracker(code, events=True):
     return out
 
 
+def views(code):
+    """The footer's line with the page's views, filled in and shown by VIEWS_SCRIPT once GoatCounter answers."""
+    return (' <span id="gc-views" style="display:none">Views for this page: <span class="gc-views-n"></span> &middot; '
+            '<a href=%s>stats by GoatCounter</a></span>' % quoteattr("https://%s.goatcounter.com/" % code))
+
+
+VIEWS_SCRIPT = """<script>
+  // Shows this page's views from GoatCounter's public counter, with a link to this page on the dashboard.
+  // Stays hidden if the counter can't be read (no script, an ad blocker, or a page with no views yet).
+  (function () {
+    var box = document.getElementById("gc-views"), tries = 0;
+    if (!box || !window.XMLHttpRequest) return;
+    function show() {
+      var gc = window.goatcounter, tag = document.querySelector("script[data-goatcounter]");
+      if (!gc || !gc.get_data || !tag) {
+        if (++tries < 50) setTimeout(show, 200);
+        return;
+      }
+      var base = tag.getAttribute("data-goatcounter").replace(/count$/, ""), path = gc.get_data().p;
+      var x = new XMLHttpRequest();
+      x.open("GET", base + "counter/" + encodeURIComponent(path) + ".json");
+      x.onload = function () {
+        var n;
+        try { n = String(JSON.parse(x.responseText).count).replace(/[^0-9]/g, ""); } catch (e) { return; }
+        if (x.status !== 200 || !n) return;
+        var lang = document.documentElement.lang || "en";
+        box.querySelector(".gc-views-n").textContent = Number(n).toLocaleString(lang);
+        box.querySelector("a").href = base + "?filter=" + encodeURIComponent("at:start at:end in:path " + path);
+        box.style.display = "";
+      };
+      x.send();
+    }
+    show();
+  })();
+</script>
+"""
+
+
 def site_icons(project, target):
     """Writes the tab icon (favicon.svg, and favicon-32.png) and the icon phones keep when a visitor adds the site
     to their home screen (apple-touch-icon.png, 180 pixels) at the site's top. Returns them as (rel, file, extra
@@ -130,8 +172,9 @@ def _play_links(project, href):
     return out
 
 
-def front_page(project, repo=None, counter="", packages=None, links=""):
-    """The site's index.html. ``packages``: [(package's project, its folder)] for a game with packages."""
+def front_page(project, repo=None, counter="", packages=None, links="", code=None):
+    """The site's index.html. ``packages``: [(package's project, its folder)] for a game with packages.
+    ``code``: the GoatCounter code, for the footer's line with the page's views."""
     if packages:
         lang_links = "".join(
             '<section class="package">\n<h2>%s</h2>\n<p>%s</p>\n%s</section>\n' % (
@@ -192,14 +235,16 @@ def front_page(project, repo=None, counter="", packages=None, links=""):
 %(get)s
 <footer>Made with <a href="https://github.com/togetherings-org/edugame-kit">Edugame Kit</a>.%(counted)s</footer>
 </main>
-</body>
+%(views_script)s</body>
 </html>
 """ % {
         "lang": escape(project.language), "title": escape(project.title), "desc": escape(project.description),
         "desc_attr": quoteattr(project.description), "color": project.color, "icon": icon, "langs": lang_links,
         "links": links,
         "kind": kind, "get": get, "counter": counter,
-        "counted": " Visits are counted with GoatCounter, without cookies." if counter else "",
+        "counted": (" Visits are counted with GoatCounter, without cookies." if counter else "") +
+                   (views(code) if counter and code else ""),
+        "views_script": VIEWS_SCRIPT if counter and code else "",
     }
 
 
@@ -257,7 +302,7 @@ def _build_pages(project, target, code, counter, repo):
     else:
         _site_game(project, play, counter, icon_links(links, "../"))
     with open(os.path.join(target, "index.html"), "w", encoding="utf-8") as f:
-        f.write(front_page(project, repo, counter, packages, icon_links(links)))
+        f.write(front_page(project, repo, counter, packages, icon_links(links), code))
     open(os.path.join(target, ".nojekyll"), "w").close()
     with open(os.path.join(target, "site.json"), "w", encoding="utf-8") as f:
         json.dump({"game": project.id, "version": project.version, "goatcounter": bool(code),

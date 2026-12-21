@@ -35,8 +35,8 @@ Scored Games get scoreboards in [Edugame Hub](https://github.com/togetherings-or
 itself gets no score: it would read one as how much of a resource is done.
 
 *Server Games*, the third kind in Edugame Hub, need that plugin's server to run their rules
-(like [Wiki BLAZE](https://github.com/togetherings-org/edugame-hub) and
-[BeaconHunt](https://github.com/togetherings-org/beacon-hunt)), so they aren't made with this kit.
+(like [Wiki Blaze](https://github.com/togetherings-org/edugame-hub) and
+[Beacon Hunt](https://github.com/togetherings-org/beacon-hunt)), so they aren't made with this kit.
 
 ## Start
 

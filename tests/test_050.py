@@ -124,7 +124,7 @@ def test_contrast_notes():
 
 
 def test_a_dark_rule_for_a_picture_isnt_the_page():
-    # LIT: ":root[data-theme=dark] .side-image { background: #fff }" made the dark page white
+    # Lit Typing: ":root[data-theme=dark] .side-image { background: #fff }" made the dark page white
     css = """
     :root { --bg: #ffffff; --muted: #555555; }
     :root[data-theme=dark] { --bg: #0d1626; --muted: #a3b3ca; }
@@ -309,7 +309,7 @@ def test_names_must_be_groups_or_a_name_for_each(tmp_path):
 
 
 def test_a_menu_group_can_have_any_name():
-    # SINGE: packages say "group": "countries", titled by menu.countries_heading
+    # Singe Maps: packages say "group": "countries", titled by menu.countries_heading
     data = {"packages": [{"id": "france", "config": {"menu": {"group": "countries"}}},
                          {"id": "globe", "config": {"menu": {"group": "physical"}}}],
             "pages": {"menu": {"page": "menu.html", "groups": [{"id": "physical", "title": "menu.globes"}, {"id": "seas"}]}}}
@@ -320,7 +320,7 @@ def test_a_menu_group_can_have_any_name():
 
 
 def test_libraries_arent_the_games_words(tmp_path):
-    # FLAME's vendor/abcjs/abcjs-basic-min.js has t("continue") in it
+    # Flame Music's vendor/abcjs/abcjs-basic-min.js has t("continue") in it
     folder = copy_game("scored", tmp_path)
     os.makedirs(os.path.join(folder, "vendor", "lib"))
     for rel in ("vendor/lib/thing.js", "music.min.js"):

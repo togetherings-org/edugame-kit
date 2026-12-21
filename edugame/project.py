@@ -36,7 +36,7 @@ edugame.json::
     }
 
 Packages: a game can be built as several zips, each with part of its content
-(SINGE: a zip per set of maps; LIT: a zip per lesson)::
+(Singe Maps: a zip per set of maps; Lit Typing: a zip per lesson)::
 
     "package_files": ["lessons/*"],      files only in the packages that list them
     "packages": [
@@ -46,7 +46,7 @@ Packages: a game can be built as several zips, each with part of its content
 
 A package without "languages" is in every language of the game except the
 separate languages: those are only in the packages that list them, and the
-all-languages bundle leaves them out (LIT's Gallium keyboard has lessons of its
+all-languages bundle leaves them out (Lit Typing's Gallium keyboard has lessons of its
 own, so its lessons get their own bundle and the other lessons never offer it).
 
 A package's title and description are words in lang/; its config reaches the
@@ -827,7 +827,7 @@ def title_case_words(project):
     return out
 
 
-# "[Backspace]", "[ShiftL]": a game's own mark for a key it draws (LIT), not a word in the sentence.
+# "[Backspace]", "[ShiftL]": a game's own mark for a key it draws (Lit Typing), not a word in the sentence.
 BRACKETED = re.compile(r"\[[^\[\]\s][^\[\]]{0,11}\]")
 
 
@@ -864,7 +864,7 @@ KEY_PATTERNS = [
 
 def is_library(rel):
     """Someone else's code the game includes (a vendor/ or lib/ folder, a .min.js): never the game's own words.
-    FLAME's abcjs has t("continue") in it."""
+    Flame Music's abcjs has t("continue") in it."""
     parts = rel.replace(os.sep, "/").split("/")
     return any(p in ("vendor", "vendors", "lib", "third_party", "node_modules") for p in parts[:-1]) \
         or rel.endswith((".min.js", "-min.js"))

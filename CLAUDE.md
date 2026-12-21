@@ -16,8 +16,8 @@
   `manifest.validate` (a test checks, when edugame-hub is installed).
 - Never send a score to Kolibri itself (it reads SCORM score.raw as how much is done). In Kolibri
   the helper only sets status `incomplete`, then `passed` (never `completed`).
-- The kit must be able to score every existing game (LIT, SINGE, Sparkle: `EXISTING` in
-  tests/test_project.py). BoBo Na Mi will be a Saved Game.
+- The kit must be able to score every existing game (Lit Typing, Singe Maps, Sparkle: `EXISTING` in
+  tests/test_project.py). Bobo na Mi will be a Saved Game.
 - Only Saved and Scored Games are made with the kit. Server Games belong to Edugame Hub (togetherings-org/edugame-hub).
 - Examples (`examples/`) and templates must stay fully translated (a test checks).
 - Agreed names (keys, languages, games: one name per language) are `KIT_NAMES` in `edugame.js`, plain JSON between

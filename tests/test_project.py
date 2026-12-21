@@ -96,7 +96,7 @@ def test_edugame_hub_accepts_every_kit_manifest():
 
 # How each of our existing games scores, written as an edugame.json scoring section.
 EXISTING = {
-    # Lessons In Typing: accuracy, then speed, both higher is better; a board for each
+    # Lit Typing: accuracy, then speed, both higher is better; a board for each
     # lesson and one for them all; only passed lessons count (finish(..., {passed: false})).
     "lit": {
         "fields": [
@@ -109,7 +109,7 @@ EXISTING = {
         "boards": {"label": "lesson", "total": {"label": "all_lessons", "count_label": "lessons_passed"}},
         "grade": {"field": "acc", "full": 100, "zero": 50},
     },
-    # Studies In Geography: accuracy (higher is better), then time (lower is better); a board
+    # Singe Maps: accuracy (higher is better), then time (lower is better); a board
     # for each map and mode.
     "singe": {
         "fields": [

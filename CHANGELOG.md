@@ -29,6 +29,14 @@
 - **Every build has the pictures:** the game workflow installs `rsvg-convert`, and attaches
   `<game>-<version>-icons.zip` to each published release with the game's zips (and with the bundles, for games with
   `release-bundles`). The kit's own unit tests install it too, so the PNG tests run.
+- **The games' new names** (togetherings-org/plans#19): About's "More games" and the kit's agreed names say Lit
+  Typing, Wick Clocks, Flame Music, and Bobo na Mi (were LIT, WICK, FLAME, and BoBo Na Mi), with the part after the
+  name translated as for Singe Maps ("Horloges Wick" in French). The docs and notes use the new names too, and Wiki
+  Blaze and Beacon Hunt. Ids, repositories, and addresses don't change.
+- **The front page shows its views:** with GoatCounter on, the footer of a game's site ends with "Views for this
+  page: 1,234 · stats by GoatCounter", read from GoatCounter's public counter, with the last part linking to the page
+  on the dashboard. It stays hidden until the count loads, and needs GoatCounter's settings for a public dashboard and
+  for visitor counts. Games get it by updating the kit. (togetherings-org/plans#37)
 - **`edugame check` checks the `catalogue` section** of `edugame.json` (`edugame/catalogue.py`): `category` (`lesson`,
   `game`, or `tool`), Kolibri's labels (`kolibri.categories`, `levels`, `activities`, `needs`, `accessibility`, from
   le-utils), `themes`, `players`, `minutes`, `try_next`, `shelves`, and `listed`. A mistake there now shows up in the
