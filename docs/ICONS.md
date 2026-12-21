@@ -1,0 +1,79 @@
+# Icons
+
+Every game, lesson, and tool has one icon: an SVG file named by `"icon"` in `edugame.json`. Games sites, the Faya
+Spot's home page, Kolibri, Moodle, RACHEL, Sugarizer, Kiwix, and phones' home screens all show it, on light and dark
+pages, from 32 pixels up. The kit checks it (`edugame check` and `edugame icons --check`) and makes every size and
+shape those places need from it (`edugame icons`).
+
+This style comes from the icons already drawn for Edugame Kit and Edugame Hub games (Flame Music, Sparkle, Talking
+Pages, Faya Digital Skills, Smoke Signals, Wiki BLAZE): follow them.
+
+## The shape
+
+- **A square drawing,** `viewBox="0 0 64 64"` (any square works; 64 is the house size).
+- **A coloured rounded square fills it,** drawn first: `<rect width="64" height="64" rx="14" fill="..."/>`. Corners are
+  about 22% of the side (14 on 64). The icon brings its own background, so it looks the same on any page.
+- **The square's colour** is usually the game's `"color"` in `edugame.json`: a strong colour, mid-tone or deep (burnt
+  orange `#c2410c`, forest green `#1e6b46`, slate `#475569`, ocean blue `#2d5d8a`, navy `#1f2a5c`).
+- **It shows on light and dark pages:** the square needs at least 1.5:1 against a white page and against the kit's dark
+  page (`#1d232b`). A very dark square (navy, near black) gets a lighter **edge**: draw it 1 unit in, with a 2-unit
+  stroke of a lighter shade of the same colour:
+
+  ```svg
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="#1f2a5c" stroke="#5a6593" stroke-width="2"/>
+  ```
+
+  A very light square (pale green) gets a darker edge the same way.
+
+## The picture
+
+- **One clear idea** that says what the game is about: a note in a flame (music), a book (reading), a phone (digital
+  skills), puffs of smoke (a message passed on), a trail from A to Z (a race between articles).
+- **Flat shapes in two to four colours** on the square: no gradients, shadows, blurs, or outlines round everything. Thin
+  lines only where they're part of the drawing (a clock's hands, lines of text).
+- **Light shapes on the coloured square** carry most pictures: cream and off-white (`#fff8ef`, `#f6f7f2`, `#e2e8f0`),
+  with one or two stronger colours.
+- **A warm amber or fire accent** is the family's mark where it fits: `#fbbf24`, `#ffb300`, `#f5a524`, `#e69f00`
+  (a flame, a highlighted line, a star, the light of a beacon). It's an accent, not a rule.
+- **Bold enough to read at 32 pixels:** big shapes, few details. Look at it small before deciding.
+- **Inside the safe area:** keep the important parts within about 6 to 58 on 64, so phones that cut icons into circles
+  keep them (the kit's "maskable" shapes add room as well).
+- **Colours that don't depend on red and green alone,** for colour-blind players. The Okabe-Ito colours (`#e69f00`,
+  `#56b4e9`, `#009e73`, `#f0e442`, `#0072b2`, `#d55e00`, `#cc79a7`) are a safe set.
+- **Pixel art is welcome** (Plenty Heaps, Bobo na Mi): draw it on the same rounded square, with
+  `shape-rendering="crispEdges"`.
+
+## Words and letters
+
+- **No words:** names are shown beside the icon, in each language.
+- **A letter or two is fine as part of the picture** (A and Z, a key on a keyboard), but **drawn as shapes**
+  (`<path>`), never `<text>`: fonts differ between devices, so text looks different on each.
+
+## Files
+
+- **Everything inside the one file:** no pictures from other files, fonts, scripts, filters, or links to other servers.
+- **Small:** a few kilobytes is plenty (pixel art can be more).
+- Credit icons drawn from an icon set in `CREDITS.md`. Permissive sets that suit this style: [Lucide](https://lucide.dev)
+  (ISC), [Tabler](https://tabler.io/icons) (MIT), [Phosphor](https://phosphoricons.com) (MIT), and
+  [Material Symbols](https://fonts.google.com/icons) (Apache 2.0). Fill and recolour their shapes to match.
+
+## What the kit makes
+
+`edugame icons <folder>` writes to `dist/icons/` (`-o` for another folder):
+
+| File | For |
+|---|---|
+| `icon.svg` | the icon itself: games sites, the Faya Spot home page, Moodle, Sugarizer |
+| `icon-32.png` to `icon-512.png` | places that need a picture file: favicons, RACHEL, Kiwix (48), phone home screens (192, 512) |
+| `icon-maskable.svg`, `icon-maskable-192.png`, `-512.png` | phones that cut icons to their own shape: the icon at 80% on a square of its colour |
+| `icon-wide.svg`, `icon-wide-480x270.png`, `-960x540.png` | wide (16:9) cards, as Kolibri shows resources and channels: the icon on a band a little lighter (or darker) than its square |
+
+PNG files need `rsvg-convert` (librsvg: `apt install librsvg2-bin`, `brew install librsvg`); without it the command
+writes the SVG shapes only. ZIM files use the icon as their 48-pixel picture when `rsvg-convert` is installed, and a
+square of the game's colour otherwise.
+
+`edugame icons --check <folder>` only checks the icon, and fails when it doesn't follow this page; `edugame check`
+lists the same notes without failing. A game without an icon gets the first letter of its title on its colour.
+
+Tools and apps outside the kit (the Faya Spot's home page, the timetable tool) follow the same page and can run
+the same command on a folder with an `edugame.json`.

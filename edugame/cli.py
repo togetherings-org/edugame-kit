@@ -179,6 +179,9 @@ def cmd_check(args):
         if len(notes) > 12:
             print("        ... and %d more" % (len(notes) - 12))
         print("        It reads the CSS files only: check colours drawn in SVG or set by script by hand, in both themes.")
+    from . import icons
+    for note in icons.check(p):
+        print("  note: " + note)
     for code, keys in sorted(projects.title_case_words(p).items()):
         print("  note: lang/%s.json has words in Title Case, where players see sentence case (\"Play again\"): %s"
               % (code, ", ".join(keys[:8]) + (" ..." if len(keys) > 8 else "")))
@@ -446,6 +449,24 @@ def cmd_fonts(args):
     print("Link fonts/fonts.css from index.html, and put the font's licence (OFL.txt) in fonts/.")
 
 
+def cmd_icons(args):
+    from . import icons
+    p = _load(args.folder)
+    notes = icons.check(p)
+    for note in notes:
+        print("  note: " + note)
+    if args.check:
+        if notes:
+            sys.exit("The icon doesn't follow docs/ICONS.md yet (notes above).")
+        print("The icon follows docs/ICONS.md.")
+        return
+    written, pngs = icons.make(p, args.out_dir, pngs=not args.svg_only)
+    for path in written:
+        print(path)
+    if not pngs and not args.svg_only:
+        print("Only SVG files: PNG files need rsvg-convert (librsvg: apt install librsvg2-bin, brew install librsvg).")
+
+
 def cmd_changes(args):
     """Prints game=true or game=false: whether a change reaches learners (for GitHub's GITHUB_OUTPUT)."""
     from . import changes
@@ -580,6 +601,14 @@ def main(argv=None):
     p.add_argument("--check", action="store_true", help="fail when the text has characters made since the fonts were")
     p.add_argument("-v", "--verbose", action="store_true", help="also list the characters the font doesn't have")
     p.set_defaults(func=cmd_fonts)
+
+    p = sub.add_parser("icons", help="check the icon against docs/ICONS.md, and make its sizes and shapes (PNGs need "
+                                     "rsvg-convert)")
+    p.add_argument("folder")
+    p.add_argument("-o", "--out-dir", default="dist/icons")
+    p.add_argument("--check", action="store_true", help="only check the icon; fail when it doesn't follow docs/ICONS.md")
+    p.add_argument("--svg-only", action="store_true", help="only the SVG shapes, without PNG files")
+    p.set_defaults(func=cmd_icons)
 
     p = sub.add_parser("changes", help="for workflows: whether a change reaches learners (prints game=true or false)")
     p.add_argument("--files", required=True, help="a list of changed files, one per line (git diff --name-only)")

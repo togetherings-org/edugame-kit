@@ -222,7 +222,11 @@ def build_zim(project, out_dir):
         for key, value in meta.items():
             creator.add_metadata(key, value)
         try:
-            creator.add_illustration(48, platforms.solid_png(project.color))  # libzim up to 3.7
+            picture = None
+            if project.icon and project.icon.endswith(".svg"):
+                from . import icons
+                picture = icons.png_bytes(_read(project, project.icon), 48)  # when rsvg-convert is installed
+            creator.add_illustration(48, picture or platforms.solid_png(project.color))  # libzim up to 3.7
         except TypeError:
             pass  # newer libzim changed this call; the picture is only for Kiwix's library
     return path

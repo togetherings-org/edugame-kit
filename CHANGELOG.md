@@ -5,11 +5,21 @@
 ### What games need to do
 
 - Nothing. A game can describe how a games site lists it in a `catalogue` section of `edugame.json` (below).
+- `edugame check` may now note that a game's icon doesn't follow docs/ICONS.md (no background square, a square that's
+  hard to see on dark pages, letters as `<text>`). These are notes, not failures; fix them when you can.
 - **Togetherings' own games:** add `secrets: inherit` under `uses:` in `.github/workflows/pages.yml` (as the starter
   now has), so the Faya Games website is built again whenever the game's site is published (below).
 
 ### New
 
+- **Icons: a style guide and every size from one file.** docs/ICONS.md describes the house style, taken from the
+  icons already drawn for Edugame games: a coloured rounded square (`rx="14"` on 64) with a flat picture in a few
+  colours, often with a warm amber accent, that shows on light and dark pages (a lighter edge on very dark squares), and
+  letters drawn as shapes, never `<text>`. `edugame icons <folder>` makes the other shapes and sizes from `icon.svg`
+  (`edugame/icons.py`): a "maskable" square for phones that cut icons to their own shape, a wide 16:9 card for
+  Kolibri, and PNG files of each (32 to 512 pixels) when `rsvg-convert` is installed. `edugame icons --check` checks the
+  icon and fails when it doesn't follow the guide; `edugame check` lists the same notes without failing. ZIM files use
+  the icon as their picture when `rsvg-convert` is installed.
 - **`edugame check` checks the `catalogue` section** of `edugame.json` (`edugame/catalogue.py`): `category` (`lesson`,
   `game`, or `tool`), Kolibri's labels (`kolibri.categories`, `levels`, `activities`, `needs`, `accessibility`, from
   le-utils), `themes`, `players`, `minutes`, `try_next`, `shelves`, and `listed`. A mistake there now shows up in the
