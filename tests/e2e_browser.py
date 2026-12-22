@@ -495,6 +495,24 @@ def check_front_page(browser, shots):
     check_light_accent(browser, shots)
 
 
+def colour_of(page, sel, want="rgb(17, 17, 17)", wait=3000):
+    """The text colour of sel, once it's `want` (or after `wait` ms)."""
+    try:
+        page.wait_for_function("([s, w]) => { const e = document.querySelector(s); return e && getComputedStyle(e).color === w; }",
+                               arg=[sel, want], timeout=wait)
+    except Exception:
+        pass
+    return page.evaluate("s => getComputedStyle(document.querySelector(s)).color", sel)
+
+
+def colours(page, sel):
+    """What a failed colour check saw: the element's colour, background and class, and the kit's accent variables."""
+    return page.evaluate("s => { const e = document.querySelector(s), r = getComputedStyle(document.documentElement); "
+                         "return [getComputedStyle(e).color, getComputedStyle(e).backgroundColor, e.className, "
+                         "r.getPropertyValue('--eg-on-accent'), r.getPropertyValue('--eg-accent'), "
+                         "document.documentElement.getAttribute('style')]; }", sel)
+
+
 def check_light_accent(browser, shots):
     """(#56) A light accent (Bobo na Mi's pink, #ff7eb6): near-black text on it (white would be 2.4:1), on the front
     page's Play and the panels' main button, and the front page's header buttons edged in the text's colour (the pink
@@ -522,16 +540,14 @@ def check_light_accent(browser, shots):
             page.goto(base)
             page.locator(".eg-header .eg-options-button").wait_for()
             page.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--eg-on-accent')")
-            seen = page.evaluate("() => [getComputedStyle(document.querySelector('a.play')).color, "
-                                 "getComputedStyle(document.documentElement).getPropertyValue('--eg-on-accent'), "
-                                 "getComputedStyle(document.documentElement).getPropertyValue('--eg-accent'), "
-                                 "getComputedStyle(document.querySelector('a.play')).backgroundColor]")
-            assert seen[0] == "rgb(17, 17, 17)", (scheme, seen)
+            assert colour_of(page, "a.play") == "rgb(17, 17, 17)", (scheme, colours(page, "a.play"))
             edge = page.evaluate(css, [".eg-options-button", "borderTopColor"])
             text = page.evaluate(css, [".eg-options-button", "color"])
             assert edge == text, (scheme, edge, text)          # the text's colour, not the faint pink
             page.locator(".eg-options-button").click()
-            assert page.evaluate(css, [".eg-actions .eg-primary", "color"]) == "rgb(17, 17, 17)", scheme
+            page.locator(".eg-actions .eg-primary").wait_for()
+            assert colour_of(page, ".eg-actions .eg-primary") == "rgb(17, 17, 17)", \
+                (scheme, colours(page, ".eg-actions .eg-primary"))
             if shots:
                 page.screenshot(path=os.path.join(shots, "8-light-accent-%s.png" % scheme))
             page.close()
