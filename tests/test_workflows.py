@@ -1,4 +1,4 @@
-"""The workflows games use (game.yml, game-pages.yml) and the starter's calls to them."""
+"""The workflows games use (game.yml, game-pages.yml, game-quick.yml) and the starter's calls to them."""
 import os
 import re
 
@@ -17,12 +17,12 @@ def read(*parts):
 
 def test_the_game_workflows_install_this_release_of_the_kit():
     # A game calling game.yml@v0.3.0 must get kit 0.3.0: bump these with __version__.
-    for name in ("game.yml", "game-pages.yml"):
+    for name in ("game.yml", "game-pages.yml", "game-quick.yml"):
         assert re.search(r"^  KIT_REF: %s\b" % re.escape(RELEASE), read(WORKFLOWS, name), re.M), name
 
 
 def test_the_starter_calls_this_release():
-    for name, workflow in (("build.yml", "game.yml"), ("pages.yml", "game-pages.yml")):
+    for name, workflow in (("build.yml", "game.yml"), ("pages.yml", "game-pages.yml"), ("quick.yml", "game-quick.yml")):
         text = read(STARTER, name)
         refs = re.findall(r"togetherings-org/edugame-kit/\.github/workflows/([\w.-]+)@(\S+)", text)
         assert refs == [(workflow, RELEASE)], (name, refs)
@@ -58,3 +58,48 @@ def test_browser_jobs_split_the_browser_test():
     assert "EDUGAME_PART: ${{ inputs.browser-jobs > 1 && format('{0}/{1}', matrix.part, inputs.browser-jobs) || '' }}" in build
     assert "browser-screenshots${{ inputs.browser-jobs > 1" in build, "each job's screenshots under its own name"
     assert "browser-jobs: 3" in read(STARTER, "build.yml")
+
+
+def test_the_quick_checks_skip_documents_and_run_when_there_is_nothing_to_compare_with():
+    quick = read(WORKFLOWS, "game-quick.yml")
+    assert "edugame check" in quick and "inputs.tests" in quick
+    assert 'git diff --name-only "$BEFORE" HEAD' in quick and "edugame changes --files changed.txt" in quick
+    # A new branch (before is all zeros) or a force push whose old commit can't be fetched: the checks run.
+    assert '[ -z "${BEFORE//0/}" ]' in quick and 'if ! git fetch' in quick
+    # The same files count as documents as in game.yml.
+    default = re.compile(r'skip-for:.*?default: "([^"]*)"', re.S)
+    assert default.search(quick).group(1) == default.search(read(WORKFLOWS, "game.yml")).group(1)
+    starter = read(STARTER, "quick.yml")
+    assert "branches: [develop]" in starter and "cancel-in-progress: true" in starter
+
+
+def test_new_games_work_on_main_unless_asked(tmp_path):
+    plain, develop = str(tmp_path / "plain"), str(tmp_path / "develop")
+    cli.main(["new", plain, "--github"])
+    cli.main(["new", develop, "--github", "--develop"])
+    assert not os.path.exists(os.path.join(plain, ".github", "workflows", "quick.yml"))
+    for name in ("README.md", "CLAUDE.md"):
+        assert "develop" not in read(plain, name), name
+    assert read(develop, ".github", "workflows", "quick.yml") == read(STARTER, "quick.yml")
+    readme = read(develop, "README.md")
+    assert "## Working on it: the develop branch" in readme and "protect-develop.json" in readme
+    assert readme.index("## Working on it: the develop branch") < readme.index("## Releasing")
+    assert readme.index("protect-develop.json") < readme.index("- **Topics**")
+    claude = read(develop, "CLAUDE.md")
+    assert "first commit on `develop` after a release" in claude
+    assert "pull request in only" not in claude and "pull requests only" not in claude
+    assert "<!--" not in readme + claude and "{{" not in readme + claude
+
+
+def test_develop_needs_github(tmp_path):
+    import pytest
+    with pytest.raises(SystemExit):
+        cli.main(["new", str(tmp_path / "game"), "--develop"])
+    assert not os.path.exists(tmp_path / "game")
+
+
+def test_the_develop_ruleset_only_keeps_develop_from_being_deleted():
+    import json
+    ruleset = json.loads(read(ROOT, "docs", "rulesets", "protect-develop.json"))
+    assert ruleset["conditions"]["ref_name"]["include"] == ["refs/heads/develop"]
+    assert [r["type"] for r in ruleset["rules"]] == ["deletion"]

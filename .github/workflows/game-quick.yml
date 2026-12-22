@@ -1,0 +1,86 @@
+# Quick checks for a game that works on a develop branch (docs/DEVELOP.md): on each push there, the game's
+# own tests and edugame check, in about a minute, with no build, browser or Kolibri. The full checks
+# (game.yml) run on the pull request from develop into main. A game's .github/workflows/quick.yml calls it:
+#
+#   on:
+#     push:
+#       branches: [develop]
+#   concurrency:                  # a newer push stops the checks still running for the older one
+#     group: quick-${{ github.ref }}
+#     cancel-in-progress: true
+#   jobs:
+#     kit:
+#       uses: togetherings-org/edugame-kit/.github/workflows/game-quick.yml@vX.Y.Z
+#       with:
+#         tests: node tests/run-tests.js
+#
+# A push that changes only documents (the "skip-for" input) skips the checks: it's compared with the
+# commit the branch was on before the push. Where there's nothing to compare with (a new branch, a
+# force push whose old commit is gone, or a run started by hand), the checks run.
+name: Edugame Kit quick checks
+
+on:
+  workflow_call:
+    inputs:
+      folder:
+        description: The game's folder in the repository
+        type: string
+        default: "."
+      tests:
+        description: A command for the game's own tests (like "node tests/run-tests.js")
+        type: string
+        default: ""
+      skip-for:
+        description: Files that never reach learners, separated by spaces; a push that changes only these skips the checks ("" to never skip)
+        type: string
+        default: "*.md docs/* LICENSE LICENSE.* NOTICE NOTICE.* .github/dependabot.yml"
+      kit:
+        description: What to pip install instead of this release of the kit (the kit's own tests use ".")
+        type: string
+        default: ""
+
+env:
+  # This release of the kit, as in game.yml (a test checks; tools/bump_version.py changes it).
+  KIT_REF: v0.7.1
+  KIT: ${{ inputs.kit }}
+
+permissions:
+  contents: read
+
+jobs:
+  quick:
+    name: Quick checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Install Edugame Kit
+        run: pip install "${KIT:-edugame-kit @ git+https://github.com/togetherings-org/edugame-kit@$KIT_REF}" && edugame --version
+      - name: What this push changed
+        id: what
+        env:
+          BEFORE: ${{ github.event.before }}
+          SKIP_FOR: ${{ inputs.skip-for }}
+        run: |
+          # The files that differ between the branch before this push and now. Nothing to compare with
+          # (not a push, a new branch, or a force push whose old commit can't be fetched): run the checks.
+          if [ "${{ github.event_name }}" != "push" ] || [ -z "$BEFORE" ] || [ -z "${BEFORE//0/}" ]; then
+            echo "Nothing to compare with: the checks run."; echo "game=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! git fetch -q --no-tags --depth=1 origin "$BEFORE"; then
+            echo "The commit before this push ($BEFORE) can't be fetched: the checks run."; echo "game=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          git diff --name-only "$BEFORE" HEAD | tee changed.txt
+          edugame changes --files changed.txt --skip-for "$SKIP_FOR" >> "$GITHUB_OUTPUT"
+      - name: Documents only
+        if: steps.what.outputs.game != 'true'
+        run: echo "This push changes only documents, so the quick checks are skipped."
+      - name: The game's own tests
+        if: steps.what.outputs.game == 'true' && inputs.tests != ''
+        run: ${{ inputs.tests }}
+      - name: Check the game (missing words, mistakes in edugame.json)
+        if: steps.what.outputs.game == 'true' && (success() || failure())
+        run: edugame check "${{ inputs.folder }}"

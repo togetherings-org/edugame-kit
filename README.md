@@ -86,6 +86,7 @@ planned: see [docs/LTI.md](docs/LTI.md).
 - [docs/SCORING.md](docs/SCORING.md): scores, levels and which round counts
 - [docs/HELPER.md](docs/HELPER.md): the save helper's calls, and what it saves where
 - [docs/UPDATING.md](docs/UPDATING.md): how games get new kit releases (Dependabot pull requests)
+- [docs/DEVELOP.md](docs/DEVELOP.md): working on a `develop` branch, with quick checks on each push (optional)
 - [docs/LANGUAGES.md](docs/LANGUAGES.md): words, languages, the Options button, content and packages
 - [docs/ACCESSIBILITY.md](docs/ACCESSIBILITY.md): keyboard play, screen readers, colour-blind-friendly palettes
 - [CHANGELOG.md](CHANGELOG.md)
