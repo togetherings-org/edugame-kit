@@ -162,6 +162,23 @@ so a mistake shows up in the game's own pull request rather than when the site i
 The subtitle (what it is, in a few words: "Typing lessons") is a word like the title: `"subtitle"` in each
 `lang/<code>.json`.
 
+### `release`
+
+What a published release gets, made by `edugame release` (the Build workflow runs it and attaches the files):
+
+```json
+"release": {"zim": true, "icons": true, "bundles": true, "each_language": false}
+```
+
+| Key | The default | What the release gets |
+|---|---|---|
+| `zim` | `true` | one ZIM file for the whole game, `<game>-<version>.zim`, for Kiwix ([platforms/KIWIX.md](platforms/KIWIX.md)) |
+| `icons` | `true` | `<game>-<version>-icons.zip`, the icon's sizes for places you upload a picture to ([ICONS.md](ICONS.md)) |
+| `bundles` | `true` with packages | for a game with packages, a few bundles of the packages' zips instead of every zip, and with a menu page the standalone copy of the site ([LANGUAGES.md](LANGUAGES.md), "Bundles for releases") |
+| `each_language` | `false` | also one zip per language (without bundles; the bundles already have one per language) |
+
+Leave out the section, or any key, to keep the defaults. `edugame check` checks it.
+
 ### `scoring`
 
 One score is short: `{"order": "asc", "tiebreak": "seconds", "counts": "first"}`. Several scores,
@@ -176,9 +193,10 @@ edugame check my-game         # problems, and words a language is missing
 edugame preview my-game       # the test page; reload it after you change the game
 edugame build my-game         # dist/<name>-<version>.zip (one for each package)
 edugame build my-game --package lesson-01 --lang fr --each-language
-edugame build my-game --sugarizer [--sugar-lib path/to/lib] --zim
+edugame build my-game --sugarizer [--sugar-lib path/to/lib] --zim   # --zim: one ZIM file for the whole game
 edugame translate my-game es  # add Spanish: copies the English words to translate
 edugame pages my-game -o site # a GitHub Pages site (see platforms/GITHUB_PAGES.md)
+edugame release my-game       # release/: every file a release gets ("release" above)
 ```
 
 ### The test page

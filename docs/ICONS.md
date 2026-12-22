@@ -62,7 +62,7 @@ Pages, Faya Digital Skills, Smoke Signals, Wiki Blaze): follow them.
 **Automatically, in every build** (with `rsvg-convert` installed, as it is on GitHub):
 - **RACHEL:** each zip has `rachel-icon.png` (128 pixels), shown 96 pixels square beside the game's name on RACHEL's
   home page. Without `rsvg-convert`, the page shows `icon.svg` at the same size.
-- **Kiwix:** ZIM files use the icon as their 48-pixel picture (a square of the game's colour without `rsvg-convert`).
+- **Kiwix:** each release's ZIM file uses the icon as its picture, at 48 and 96 pixels (a square of the game's colour without `rsvg-convert`).
 - **The game's website** (`edugame pages`): a tab icon (`favicon.svg`, with `favicon-32.png`) and the icon phones keep
   when a visitor adds the site to their home screen (`apple-touch-icon.png`, 180 pixels), on every page.
 - **Edugame Hub's games page and Sugarizer** use `icon.svg` itself.

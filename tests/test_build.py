@@ -107,6 +107,88 @@ def test_zim_for_kiwix(tmp_path):
     assert bytes(zim.get_entry_by_path("edugame.js").get_item().content).startswith(b"/* Edugame")
     assert bytes(zim.get_metadata("Language")).decode() == "eng,fra"
     assert not zim.has_entry_by_path("imsmanifest.xml")
+    assert zim.has_illustration(48), "the 48-pixel picture Kiwix's library shows"
+
+
+def test_one_zim_for_a_game_with_packages(tmp_path):
+    # Its standalone copy: the menu first, every package and language behind one index.html, in one file.
+    pytest.importorskip("libzim.reader")
+    from tests.test_site import with_menu
+    p = projects.load(with_menu(tmp_path))
+    made = build.game_zim(p, str(tmp_path / "out"))
+    assert [os.path.basename(m) for m in made] == ["%s-%s.zim" % (p.slug, p.version)]
+    zim = pytest.importorskip("libzim.reader").Archive(made[0])
+    main = zim.main_entry
+    while main.is_redirect:
+        main = main.get_redirect_entry()
+    assert main.path == "index.html"
+    for name in ("index.html", "site/pages.js", "site/router.js", "edugame.js"):
+        assert zim.has_entry_by_path(name), name
+    pages_js = bytes(zim.get_entry_by_path("site/pages.js").get_item().content).decode()
+    assert "lesson-01" in pages_js and "lesson-02" in pages_js, "every package behind the one index.html"
+    assert not zim.has_entry_by_path("README.txt") and not zim.has_entry_by_path("imsmanifest.xml")
+    assert zim.has_illustration(48)
+
+
+def test_build_zim_makes_one_for_the_whole_game(tmp_path):
+    pytest.importorskip("libzim.writer")
+    from tests.test_site import with_menu
+    p = projects.load(with_menu(tmp_path))
+    made = build.build_all(p, str(tmp_path / "out"), zim=True)
+    assert [os.path.basename(m) for m in made if m.endswith(".zim")] == ["%s-%s.zim" % (p.slug, p.version)]
+    one = build.build_all(p, str(tmp_path / "one"), package="lesson-01", zim=True)
+    assert [os.path.basename(m) for m in one if m.endswith(".zim")] == ["%s-lesson-01-%s.zim" % (p.slug, p.version)]
+
+
+def test_release_settings(tmp_path):
+    from tests.test_languages import edit, packaged
+    assert number_hunt().release() == {"zim": True, "icons": True, "bundles": False, "each_language": False}
+    folder = packaged(tmp_path)
+    assert projects.load(folder).release()["bundles"], "bundles: on for a game with packages"
+    edit(folder, lambda d: d.update(release={"bundles": False, "zim": False}))
+    assert projects.load(folder).release() == {"zim": False, "icons": True, "bundles": False, "each_language": False}
+    for bad in ({"zim": "yes"}, {"pdf": True}, ["zim"]):
+        edit(folder, lambda d: d.update(release=bad))
+        assert any(x.startswith("release must be like") for x in problems(folder)), bad
+    game = copy_game("saved", tmp_path / "plain")
+    edit(game, lambda d: d.update(release={"bundles": True}))
+    assert any("release.bundles is only for a game with packages" in x for x in problems(game))
+
+
+def names_of(made):
+    return sorted(os.path.basename(m) for m in made)
+
+
+def test_a_release_without_packages(tmp_path):
+    pytest.importorskip("libzim.writer")
+    p = number_hunt()
+    made = build.build_release(p, str(tmp_path))
+    assert names_of(made) == ["number-hunt-1.0.0-icons.zip", "number-hunt-1.0.0.zim", "number-hunt-1.0.0.zip"]
+
+
+def test_a_release_with_packages_gets_bundles_and_one_zim(tmp_path):
+    pytest.importorskip("libzim.writer")
+    from tests.test_site import with_menu
+    p = projects.load(with_menu(tmp_path))
+    v, s = p.version, p.slug
+    made = build.build_release(p, str(tmp_path / "out"))
+    assert names_of(made) == sorted(["%s-all-languages-%s.zip" % (s, v), "%s-en-%s.zip" % (s, v), "%s-fr-%s.zip" % (s, v),
+                                     "%s-standalone-%s.zip" % (s, v), "%s-%s-icons.zip" % (s, v), "%s-%s.zim" % (s, v)])
+
+
+def test_a_release_takes_only_what_edugame_json_asks_for(tmp_path):
+    from tests.test_languages import edit
+    from tests.test_site import with_menu
+    folder = with_menu(tmp_path)
+    edit(folder, lambda d: d.update(release={"zim": False, "icons": False, "bundles": False}))
+    p = projects.load(folder)
+    made = build.build_release(p, str(tmp_path / "out"))
+    assert names_of(made) == sorted(["%s-lesson-01-%s.zip" % (p.slug, p.version), "%s-lesson-02-%s.zip" % (p.slug, p.version)])
+    # game.yml's old inputs still turn bundles and zips per language on
+    made = build.build_release(p, str(tmp_path / "old"), bundles=True)
+    assert "%s-all-languages-%s.zip" % (p.slug, p.version) in names_of(made)
+    made = build.build_release(p, str(tmp_path / "each"), each_language=True)
+    assert "%s-lesson-01-en-%s.zip" % (p.slug, p.version) in names_of(made)
 
 
 def test_edugame_hub_installs_the_zip(tmp_path):

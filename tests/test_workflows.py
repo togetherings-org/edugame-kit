@@ -58,3 +58,11 @@ def test_browser_jobs_split_the_browser_test():
     assert "EDUGAME_PART: ${{ inputs.browser-jobs > 1 && format('{0}/{1}', matrix.part, inputs.browser-jobs) || '' }}" in build
     assert "browser-screenshots${{ inputs.browser-jobs > 1" in build, "each job's screenshots under its own name"
     assert "browser-jobs: 3" in read(STARTER, "build.yml")
+
+
+def test_releases_are_made_by_edugame_release():
+    build = read(WORKFLOWS, "game.yml")
+    assert "edugame release" in build and "gh release upload \"$GITHUB_REF_NAME\" release/*" in build
+    assert "pip install libzim" in build
+    # rsvg-convert before the first zip, so every zip has rachel-icon.png
+    assert build.index("librsvg2-bin") < build.index('edugame build "${{ inputs.folder }}" -o dist')

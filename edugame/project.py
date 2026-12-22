@@ -159,6 +159,17 @@ class Project(object):
         """The game's packages ([] when it's built as one zip)."""
         return self.data.get("packages", [])
 
+    def release(self):
+        """What a published release gets (edugame.json's "release", with the defaults filled in):
+        zim, one ZIM file for the whole game (Kiwix); icons, <game>-<version>-icons.zip; bundles, for a game with
+        packages, a few bundles of the packages' zips instead of every zip (and the standalone copy of the site, with
+        a menu page); each_language, also one zip per language (inside the bundles, when there are bundles)."""
+        out = dict(RELEASE_DEFAULTS, bundles=bool(self.packages()))
+        given = self.data.get("release")
+        if isinstance(given, dict):
+            out.update({k: v for k, v in given.items() if k in out and isinstance(v, bool)})
+        return out
+
     def package_languages(self, pkg):
         """The languages a package is in: its own "languages", or every language of the game but the separate ones."""
         if pkg.get("languages"):
@@ -405,6 +416,7 @@ def load(folder):
             if script not in page:
                 problems.append('%s must load %s: <script src="%s"></script>' % (entry, script, script))
     _check_more(data, folder, problems, languages)
+    _check_release(data, problems)
     _check_pages(data, folder, problems)
     for name in GENERATED:
         if os.path.exists(os.path.join(folder, name)):
@@ -477,6 +489,22 @@ def _check_words(words, code):
         else:
             out.append("%s: %s must be text, a list of text, or plural forms." % (where, key))
     return out
+
+
+# What a release gets when edugame.json says nothing (bundles: on for a game with packages).
+RELEASE_DEFAULTS = {"zim": True, "icons": True, "bundles": False, "each_language": False}
+
+
+def _check_release(data, problems):
+    """The release section: which files a published release gets."""
+    if "release" not in data:
+        return
+    given = data["release"]
+    if not isinstance(given, dict) or any(k not in RELEASE_DEFAULTS or not isinstance(v, bool) for k, v in given.items()):
+        problems.append('release must be like {"zim": true, "icons": true, "bundles": true, "each_language": false} '
+                        "(each one true or false; leave out any to keep its default).")
+    elif given.get("bundles") and not data.get("packages"):
+        problems.append("release.bundles is only for a game with packages: a game without them is one zip already.")
 
 
 def _check_more(data, folder, problems, languages):
