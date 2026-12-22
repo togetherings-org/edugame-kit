@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.7.1
+
+### What games need to do
+
+- **Nothing.** Update the workflows to `@v0.7.1` (Dependabot does) and the next build has both changes.
+- **A game with a menu page** made before 0.7.1 can change `color: #fff` in `.eg-menu-tag` (its `menu/menu.css`) to
+  `color: var(--eg-on-accent, #fff)`, and `--m-accent-line: var(--m-accent)` to
+  `--m-accent-line: var(--eg-accent-edge, var(--m-accent))`, as the starter now does. Only a light accent needs it,
+  and every game's accent today is dark enough.
+- **A game's own text on its accent** (a filled button) can use `var(--eg-on-accent)`, which is white or near-black,
+  whichever can be read.
+
+### Changes
+
+- **About no longer lists "More games"** (togetherings' other games). The list was getting long, and it couldn't
+  stay complete. About keeps the game's words, its credits, version, licence and authors, and "Made with Edugame
+  Kit". `"about": {"more_games": ...}` in an older edugame.json is left alone, so it still builds. The game
+  descriptions the list used are gone from the kit's words; the agreed names of the games stay.
+- **Text on a light accent can be read** (#56): the kit writes white on the game's accent colour, or near-black
+  (`#111`) when white would be under 4.5:1, on the front page's Play buttons, the panels' main button (Apply), the
+  header's and panels' buttons when hovered or focused, and the starter menu's tags. It works this out for the
+  accent in use (edugame.json's `color`, or a game's own `--eg-accent` in each theme), again when the theme changes,
+  as `--eg-on-accent`. In the light theme, the header's buttons are edged in the text's colour when the accent is
+  under 3:1 against the page (`--eg-accent-edge`), as the dark theme already did. An accent that already passes
+  looks the same. Today only Bobo na Mi's pink (`#ff7eb6`) changes: near-black on its Play buttons and on Apply in
+  its dark theme, and dark edges on its front page's header buttons in the light theme.
+- **`edugame check`** agrees: it no longer notes white text or a faint edge on the accent, and notes an accent only
+  when neither white nor near-black text on it reaches 4.5:1. It reads a game's own `--eg-accent` in each theme.
+
 ## 0.7.0
 
 ### What games need to do

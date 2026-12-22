@@ -248,11 +248,6 @@ The About panel shows, in the learner's language:
 - `"credits"` in `lang/` (a list): the people, data and pictures the game uses, with their licences. This is where
   attribution goes that a licence asks for (CC BY data, OFL fonts), so it reaches learners in every zip.
 - the version, `license` and `authors` from edugame.json, and "Made with Edugame Kit".
-- **More games:** togetherings' other games, each with a line about it (the kit's list, `MORE_GAMES` in
-  edugame.js, with words in its languages). It's on for games whose id starts with `org.togetherings.`;
-  `"about": {"more_games": false}` in edugame.json turns it off, `true` turns it on for any game. On the website
-  and in the standalone copy they're links; in a zip the game runs offline in a frame that can't open links, so
-  the addresses are written out.
 
 ```json
 "about": ["Learn to read a clock with hands.", "Each level has its own scoreboard."],

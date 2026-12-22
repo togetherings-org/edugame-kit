@@ -128,8 +128,6 @@ class Project(object):
         self.color = data.get("color", "#3b6e8f")
         self.authors = data.get("authors", [])
         self.license = data.get("license", "")
-        about = data.get("about") if isinstance(data.get("about"), dict) else {}
-        self.more_games = bool(about.get("more_games", self.id.startswith("org.togetherings.")))
         self.separate_languages = [c for c in data.get("separate_languages", []) if c in self.languages]
 
     def text(self, key, language=None, default=""):
@@ -283,9 +281,9 @@ class Project(object):
             "options": self.data.get("options", {}),
             # The content files in this build, so the helper only asks for files that are there.
             "content": [rel for rel in files if self.is_content(rel)],
-            # The About panel (ⓘ): the licence and authors, and whether to list togetherings' other games (on for
-            # their games, by id; "about": {"more_games": false} turns it off, true turns it on for any game).
-            "about": {"license": self.license, "authors": self.authors, "more_games": self.more_games},
+            # The About panel (ⓘ): the licence and authors. ("about": {"more_games": ...} in an older edugame.json is
+            # left alone: About has no list of other games since 0.7.1.)
+            "about": {"license": self.license, "authors": self.authors},
         }
         if self.icon and self.icon in files:
             cfg["icon"] = self.icon   # beside the title in the kit's header

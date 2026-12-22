@@ -105,6 +105,8 @@ The kit's styles give every page these, to use or to change:
 | `--eg-good`, `--eg-retry`, `--eg-bad` | Okabe-Ito bluish green `#009E73`, yellow `#F0E442` and vermillion `#D55E00`: right first time, right later, wrong (fills, edges and marks) |
 | `--eg-good-text`, `--eg-bad-text` | the same for text: `#007A58` and `#B34E00` in the light theme, `#3CCF9F` and `#FF8A4C` in the dark, 4.5:1 on light and dark pages |
 | `--eg-accent-dark` | set it for the dark theme's header buttons; without it they're edged in the text's colour (a dark accent can't be seen on a dark page) |
+| `--eg-on-accent` | text on the game's accent (`--eg-accent`), set by the kit for the accent in use: white, or near-black `#111` when white is under 4.5:1 (a light accent, like a pink). Use it for your own text on the accent too |
+| `--eg-accent-edge` | the header buttons' edge in the light theme, set by the kit: the accent, or the text's colour when the accent is under 3:1 against the page |
 | `--eg-point`, `--eg-point-edge` | the pointing outline: white edged with black (dark theme: black edged with white) |
 | `.eg-point` | puts the pointing outline round an HTML element (a card, a tile) |
 | `.eg-point-edge`, `.eg-point-band` | the same for an SVG shape: draw two copies of its outline on top of everything, the edge (6 px) then the band (3 px) |
@@ -204,7 +206,9 @@ alone unless Quick Nav is on.
 - Give the dark theme its own colours rather than inverting the light ones, and check both.
 - **`edugame check` notes colours that may be hard to see**, in each theme: text under 4.5:1 against its own
   background (or the page's), things to press (buttons, inputs, choices) whose edge and fill are both under 3:1
-  against the page, and the game's `color` as the header buttons' edge (3:1) and under their white text (4.5:1).
+  against the page, and the accent (a game's own `--eg-accent` in each theme, or its `color`) when neither white nor near-black text on
+  it reaches 4.5:1. (The kit picks one of them for you, `--eg-on-accent`, and edges the header's buttons in the
+  text's colour when the accent is too faint on the page.)
   It reads the game's CSS files (and the menu's), resolving `var()` in each theme. Colours drawn in SVG or set by
   script (a map's countries, a clock's hands) it can't see: check those by hand. In Singe Maps, the countries to choose
   are the important part: their fill against the sea and their borders against each other.

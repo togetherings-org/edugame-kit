@@ -123,6 +123,18 @@ def test_contrast_notes():
     assert round(contrast.ratio((0, 0, 0), (255, 255, 255)), 1) == 21.0
 
 
+def test_text_on_the_accent_is_white_or_near_black():
+    # (#56) Bobo na Mi's pink: white is 2.4:1, so the kit writes near-black on it, and edges the header's buttons in
+    # the text's colour on a light page; neither is noted. A mid grey that neither can be read on is.
+    assert contrast.on_accent("#ff7eb6") == "#111" and contrast.on_accent("#3b6e8f") == "#fff"
+    assert contrast.on_accent("#b5541c") == "#fff"                    # Wick Clocks' orange stays white (4.9:1)
+    pink = ":root { --eg-accent: #ff7eb6; } body { background: #f6f7f8; }"
+    assert contrast.check_css(pink) == []
+    assert contrast.check_css("body { background: #fff; }", accent="#ff7eb6") == []
+    grey = [n for n in contrast.check_css("body { background: #fff; }", accent="#787878") if "accent" in n[1]]
+    assert grey and grey[0][2].startswith("text on #787878"), grey
+
+
 def test_a_dark_rule_for_a_picture_isnt_the_page():
     # Lit Typing: ":root[data-theme=dark] .side-image { background: #fff }" made the dark page white
     css = """
@@ -181,14 +193,14 @@ def test_the_symbol_font_is_in_the_helper():
 def test_about_settings_reach_the_helper(tmp_path):
     folder = copy_game("scored", tmp_path)
     p = projects.load(folder)
-    assert p.config()["about"] == {"license": "MIT", "authors": ["Your name"], "more_games": False}
+    assert p.config()["about"] == {"license": "MIT", "authors": ["Your name"]}
+    # An older edugame.json with "about": {"more_games": ...} still loads and builds; About lists no other games
     data = json.load(open(os.path.join(folder, "edugame.json")))
     data["id"] = "org.togetherings.new-game"
+    data["about"] = {"more_games": True}
     json.dump(data, open(os.path.join(folder, "edugame.json"), "w"))
-    assert projects.load(folder).config()["about"]["more_games"] is True
-    data["about"] = {"more_games": False}
-    json.dump(data, open(os.path.join(folder, "edugame.json"), "w"))
-    assert projects.load(folder).config()["about"]["more_games"] is False
+    assert projects.load(folder).config()["about"] == {"license": "MIT", "authors": ["Your name"]}
+    assert "MORE_GAMES" not in helper_text() and "kit.about_more" not in helper_text()
 
 
 def test_every_kit_word_is_in_every_kit_language():
