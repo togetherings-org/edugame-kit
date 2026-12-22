@@ -5,6 +5,10 @@
   },
   "title": "Memory Match",
   "description": "Turn over two cards at a time and find every matching pair.",
+  "how_to_play": [
+    "Turn over two cards at a time. If they match, they stay face up.",
+    "Find every pair in as few moves as you can."
+  ],
   "score_label": "Moves",
   "score_unit": "moves",
   "moves": "moves",

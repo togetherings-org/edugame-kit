@@ -47,9 +47,15 @@
  *   EduGame.language()          the current language code; EduGame.languages(): [{code, name, dir}]
  *   EduGame.setLanguage(code)   change it (and remember the learner's choice)
  *
- * Options. The helper puts a header at the top of the page, with the title and an
- * Options button (only the button on the Edugame Hub games page). The panel has
- * Appearance (light, dark or auto: <html data-theme>), Language and the game's own options.
+ * Options. The helper puts a header at the top of the page: the game's icon and title, then How to play (?, when
+ * the game has rules or keys), About and Options (only the buttons on the Edugame Hub games page).
+ * options.buttons in edugame.json picks the buttons, options.panel the parts of Options. The panel has
+ * Appearance (light, dark or auto: <html data-theme>), Text size, Language and the game's own options.
+ *
+ *   EduGame.setBack({label, run}) a Back button at the start of the header that runs the game's own action
+ *                               (setBack(null) takes it away); it takes the place of a site's link to the menu
+ *   EduGame.addHowToPlay(fn)    fn(box) adds examples under the rules (the "how_to_play" word) in How to play
+ *   EduGame.openHowToPlay()     open How to play (also openKeys(), and the ? and / keys)
  *
  *   EduGame.addOption({key, label, choices: [{value, label}], default, keep: "device"|"learner"})
  *   EduGame.option(key)         the chosen value
@@ -64,7 +70,9 @@
  *                               languages: [{code, name, url, packages, separate}], packages: [{id, title,
  *                               description, url, config, done}]} (done: after ready(), once that
  *                               package's page called complete()). links: {release, code, standalone}.
- *                               An element with data-eg="get" gets "Download {game}". The header gets a link to the menu
+ *                               An element with data-eg="get" gets "Download {game}", one with data-eg="footer" the
+ *                               kit's footer (on a game's own page on its website, the kit adds both at the bottom
+ *                               unless the page has them, or options.footer is false). The header gets a link to the menu
  *                               (the word kit.menu), and Options changes language by going to
  *                               the same package (or the menu) in that language.
  *
@@ -76,7 +84,7 @@
  *                               open (Tab stays inside, Escape and a click on its backdrop close it) and
  *                               gives it back to whatever had it
  *   EduGame.addKeys({id, title, when, hint, keys: [{keys, label, does, run, when}, {help: true}]})
- *                               a game's keys: a ⌨ button beside Options, the list of keys (also ? and /),
+ *                               a game's keys: in How to play (? in the header, and the ? and / keys),
  *                               keys the kit runs, and a first-key hint. EduGame.openKeys(), closeKeys(),
  *                               keysOpen(), showKeyHint(word)
  *   EduGame.arrowNav(container, selector, {numbers, start})
@@ -170,13 +178,13 @@
   }/* </names> */;
 
   var KIT_WORDS = {
-    en: { "kit.keys_button": "Keyboard keys", "kit.keys_title": "Keyboard", "kit.keys_help": "? /", "kit.keys_help_does": "This list", "kit.keys_close": "Close",
+    en: { "kit.how_to_play": "How to play", "kit.keys_title": "Keyboard", "kit.keys_help": "? /", "kit.keys_help_does": "This panel", "kit.keys_close": "Close",
           "kit.about": "About", "kit.about_title": "About {game}", "kit.about_credits": "Credits", "kit.about_version": "Version {version}", "kit.about_license": "License: {license}", "kit.about_authors": "Made by {authors}", "kit.about_kit": "Made with {link}.", "kit.about_more": "More games", "kit.about_more_where": "Each is on the web and can be added to Kolibri, Moodle, and RACHEL:", "kit.text_size": "Text size", "kit.text_normal": "Normal", "kit.text_larger": "Larger", "kit.text_largest": "Largest", "kit.game.lit": "Learn to touch type, one lesson at a time.", "kit.game.singe": "Find regions, capitals, and flags on maps.", "kit.game.wick": "Learn to read a clock with hands, one step at a time.", "kit.game.flame": "Learn to read music and play what you read.", "kit.game.sparkle": "Guess the hidden word from letter clues: a new word every day.", "kit.game.bobo-na-mi": "Push Krio words to change the rules, then reach the flag.", "kit.game.plenty-heaps": "Grow crops on heaps, sell your harvest, and get to know a seaside village.",
           "kit.help": "Help", "kit.help_auto": "Until I know it", "kit.help_on": "Always", "kit.help_off": "Never",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Appearance",
           "kit.theme_light": "Light", "kit.theme_dark": "Dark", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(follows this device's light or dark setting)", "kit.language": "Language",
-          "kit.apply": "Apply", "kit.back": "Back", "kit.menu": "Menu",
+          "kit.apply": "Apply", "kit.back": "Back", "kit.menu": "Menu", "kit.play": "Play", "kit.play_in": "Play in:", "kit.kept_saved": "Your progress is kept in this browser.", "kit.kept_scored": "Your results are kept in this browser.",
           "kit.get_title": "Download {game}",
           "kit.get_download": "Download {game} from the {link}. The same zip works in:", "kit.get_download_link": "latest release",
           "kit.get_kolibri": "**Kolibri**: upload it to a channel in Kolibri Studio",
@@ -190,13 +198,13 @@
           "kit.save_unreadable": "Your saved progress is damaged, so this game can't read it. It's kept as it is until you choose to start over.",
           "kit.save_newer": "Your progress was saved by a newer version of this game. Play it on a device that has the newer version, or ask whoever looks after this one to update it.",
           "kit.save_play_without": "Play without saving", "kit.save_start_over": "Start over" },
-    fr: { "kit.keys_button": "Touches du clavier", "kit.keys_title": "Clavier", "kit.keys_help": "? /", "kit.keys_help_does": "Cette liste", "kit.keys_close": "Fermer",
+    fr: { "kit.how_to_play": "Comment jouer", "kit.keys_title": "Clavier", "kit.keys_help": "? /", "kit.keys_help_does": "Ce panneau", "kit.keys_close": "Fermer",
           "kit.about": "À propos", "kit.about_title": "À propos de {game}", "kit.about_credits": "Crédits", "kit.about_version": "Version {version}", "kit.about_license": "Licence : {license}", "kit.about_authors": "Créé par {authors}", "kit.about_kit": "Fait avec {link}.", "kit.about_more": "D'autres jeux", "kit.about_more_where": "Chacun est sur le web et peut être ajouté à Kolibri, Moodle et RACHEL :", "kit.text_size": "Taille du texte", "kit.text_normal": "Normale", "kit.text_larger": "Plus grande", "kit.text_largest": "La plus grande", "kit.game.lit": "Apprends à taper sans regarder, une leçon à la fois.", "kit.game.singe": "Trouve des régions, des capitales et des drapeaux sur des cartes.", "kit.game.wick": "Apprends à lire l'heure sur une horloge à aiguilles, pas à pas.", "kit.game.flame": "Apprends à lire la musique et joue ce que tu lis.", "kit.game.sparkle": "Trouve le mot caché grâce aux indices des lettres : un nouveau mot chaque jour.", "kit.game.bobo-na-mi": "Pousse des mots en krio pour changer les règles, puis atteins le drapeau.", "kit.game.plenty-heaps": "Cultive sur des buttes, vends ta récolte et fais connaissance avec un village au bord de la mer.",
           "kit.help": "Aide", "kit.help_auto": "Tant que je ne le connais pas", "kit.help_on": "Toujours", "kit.help_off": "Jamais",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Apparence",
           "kit.theme_light": "Clair", "kit.theme_dark": "Sombre", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(suit le réglage clair ou sombre de cet appareil)", "kit.language": "Langue",
-          "kit.apply": "Appliquer", "kit.back": "Retour", "kit.menu": "Menu",
+          "kit.apply": "Appliquer", "kit.back": "Retour", "kit.menu": "Menu", "kit.play": "Jouer", "kit.play_in": "Jouer en :", "kit.kept_saved": "Ta progression est gardée dans ce navigateur.", "kit.kept_scored": "Tes résultats sont gardés dans ce navigateur.",
           "kit.get_title": "Télécharger {game}",
           "kit.get_download": "Téléchargez {game} depuis la {link}. Le même zip fonctionne dans :", "kit.get_download_link": "dernière version",
           "kit.get_kolibri": "**Kolibri** : importez-le dans une chaîne de Kolibri Studio",
@@ -210,13 +218,13 @@
           "kit.save_unreadable": "Ta progression enregistrée est abîmée, alors ce jeu ne peut pas la lire. Elle est gardée telle quelle jusqu'à ce que tu choisisses de recommencer.",
           "kit.save_newer": "Ta progression a été enregistrée par une version plus récente de ce jeu. Joue sur un appareil qui a la nouvelle version, ou demande à la personne qui s'occupe de celui-ci de le mettre à jour.",
           "kit.save_play_without": "Jouer sans enregistrer", "kit.save_start_over": "Recommencer" },
-    es: { "kit.keys_button": "Teclas del teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Cerrar",
+    es: { "kit.how_to_play": "Cómo jugar", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Este panel", "kit.keys_close": "Cerrar",
           "kit.about": "Acerca de", "kit.about_title": "Acerca de {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versión {version}", "kit.about_license": "Licencia: {license}", "kit.about_authors": "Hecho por {authors}", "kit.about_kit": "Hecho con {link}.", "kit.about_more": "Más juegos", "kit.about_more_where": "Cada uno está en la web y se puede agregar a Kolibri, Moodle y RACHEL:", "kit.text_size": "Tamaño del texto", "kit.text_normal": "Normal", "kit.text_larger": "Más grande", "kit.text_largest": "El más grande", "kit.game.lit": "Aprende a escribir sin mirar, una lección a la vez.", "kit.game.singe": "Encuentra regiones, capitales y banderas en mapas.", "kit.game.wick": "Aprende a leer un reloj de agujas, paso a paso.", "kit.game.flame": "Aprende a leer música y toca lo que lees.", "kit.game.sparkle": "Adivina la palabra oculta con pistas de letras: una palabra nueva cada día.", "kit.game.bobo-na-mi": "Empuja palabras en krio para cambiar las reglas y llega a la bandera.", "kit.game.plenty-heaps": "Cultiva en montículos, vende tu cosecha y conoce un pueblo junto al mar.",
           "kit.help": "Ayuda", "kit.help_auto": "Hasta que lo sepa", "kit.help_on": "Siempre", "kit.help_off": "Nunca",
           "kit.options": "Opciones", "kit.options_title": "Opciones", "kit.appearance": "Apariencia",
           "kit.theme_light": "Claro", "kit.theme_dark": "Oscuro", "kit.theme_auto": "Automático",
           "kit.theme_auto_hint": "(sigue el ajuste claro u oscuro de este dispositivo)", "kit.language": "Idioma",
-          "kit.apply": "Aplicar", "kit.back": "Volver", "kit.menu": "Menú",
+          "kit.apply": "Aplicar", "kit.back": "Volver", "kit.menu": "Menú", "kit.play": "Jugar", "kit.play_in": "Jugar en:", "kit.kept_saved": "Tu progreso se guarda en este navegador.", "kit.kept_scored": "Tus resultados se guardan en este navegador.",
           "kit.get_title": "Descargar {game}",
           "kit.get_download": "Descarga {game} desde la {link}. El mismo zip funciona en:", "kit.get_download_link": "versión más reciente",
           "kit.get_kolibri": "**Kolibri**: súbelo a un canal en Kolibri Studio",
@@ -227,9 +235,9 @@
           "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente", "kit.menu_optional": "Opcional", "kit.keys_menu_move": "Ir a la lección más cercana en esa dirección", "kit.keys_menu_ends": "La primera o la última lección", "kit.keys_menu_number": "Abrir la lección con ese número", "kit.keys_menu_number_card": "Abrir la lección con ese número, en este grupo", "kit.keys_menu_mark": "Abrir la lección con esa letra o signo",
           "kit.menu_more": "Hay más en: {names}. Elige un idioma en Opciones." },
     // Portuguese as Portugal and the African countries write it (the 1990 spelling agreement), addressed as tu.
-    pt: { "kit.keys_button": "Teclas do teclado", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Esta lista", "kit.keys_close": "Fechar", "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.about_more": "Mais jogos", "kit.about_more_where": "Cada um está na Internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.game.lit": "Aprende a escrever no teclado sem olhar, uma lição de cada vez.", "kit.game.singe": "Encontra regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprende a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprende a ler música e toca o que lês.", "kit.game.sparkle": "Descobre a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurra palavras em krio para mudar as regras e chega à bandeira.", "kit.game.plenty-heaps": "Cultiva em montes, vende a tua colheita e conhece uma aldeia à beira-mar.", "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca", "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aspeto", "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático", "kit.theme_auto_hint": "(segue a definição clara ou escura deste dispositivo)", "kit.language": "Idioma", "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu", "kit.get_title": "Transferir {game}", "kit.get_download": "Transfere {game} a partir da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente", "kit.get_kolibri": "**Kolibri**: carrega-o num canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adiciona-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descomprime-o na pasta de módulos", "kit.get_standalone": "Para o usares sem o Kolibri nem a Internet, transfere {file}, descomprime-o e abre index.html.", "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}", "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Seguinte", "kit.menu_optional": "Opcional", "kit.keys_menu_move": "Ir para a lição mais próxima nessa direção", "kit.keys_menu_ends": "A primeira ou a última lição", "kit.keys_menu_number": "Abrir a lição com esse número", "kit.keys_menu_number_card": "Abrir a lição com esse número, neste grupo", "kit.keys_menu_mark": "Abrir a lição com essa letra ou sinal", "kit.menu_more": "Há mais em: {names}. Escolhe um idioma nas Opções.", "kit.save_problem_title": "Não foi possível carregar o teu progresso", "kit.save_unreadable": "O teu progresso guardado está danificado, por isso este jogo não o consegue ler. Fica guardado como está até escolheres recomeçar.", "kit.save_newer": "O teu progresso foi guardado por uma versão mais recente deste jogo. Joga num dispositivo que tenha a versão nova, ou pede a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem guardar", "kit.save_start_over": "Recomeçar" },
+    pt: { "kit.how_to_play": "Como jogar", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Este painel", "kit.keys_close": "Fechar", "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.about_more": "Mais jogos", "kit.about_more_where": "Cada um está na Internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.game.lit": "Aprende a escrever no teclado sem olhar, uma lição de cada vez.", "kit.game.singe": "Encontra regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprende a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprende a ler música e toca o que lês.", "kit.game.sparkle": "Descobre a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurra palavras em krio para mudar as regras e chega à bandeira.", "kit.game.plenty-heaps": "Cultiva em montes, vende a tua colheita e conhece uma aldeia à beira-mar.", "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca", "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aspeto", "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático", "kit.theme_auto_hint": "(segue a definição clara ou escura deste dispositivo)", "kit.language": "Idioma", "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu", "kit.play": "Jogar", "kit.play_in": "Jogar em:", "kit.kept_saved": "O teu progresso fica guardado neste navegador.", "kit.kept_scored": "Os teus resultados ficam guardados neste navegador.", "kit.get_title": "Transferir {game}", "kit.get_download": "Transfere {game} a partir da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente", "kit.get_kolibri": "**Kolibri**: carrega-o num canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adiciona-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descomprime-o na pasta de módulos", "kit.get_standalone": "Para o usares sem o Kolibri nem a Internet, transfere {file}, descomprime-o e abre index.html.", "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}", "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Seguinte", "kit.menu_optional": "Opcional", "kit.keys_menu_move": "Ir para a lição mais próxima nessa direção", "kit.keys_menu_ends": "A primeira ou a última lição", "kit.keys_menu_number": "Abrir a lição com esse número", "kit.keys_menu_number_card": "Abrir a lição com esse número, neste grupo", "kit.keys_menu_mark": "Abrir a lição com essa letra ou sinal", "kit.menu_more": "Há mais em: {names}. Escolhe um idioma nas Opções.", "kit.save_problem_title": "Não foi possível carregar o teu progresso", "kit.save_unreadable": "O teu progresso guardado está danificado, por isso este jogo não o consegue ler. Fica guardado como está até escolheres recomeçar.", "kit.save_newer": "O teu progresso foi guardado por uma versão mais recente deste jogo. Joga num dispositivo que tenha a versão nova, ou pede a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem guardar", "kit.save_start_over": "Recomeçar" },
     // Brazilian Portuguese: only the words Brazil says differently (the rest come from pt), addressed as você.
-    "pt-BR": { "kit.about_more_where": "Cada um está na internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.game.lit": "Aprenda a digitar sem olhar, uma lição por vez.", "kit.game.singe": "Encontre regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprenda a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprenda a ler música e toque o que você lê.", "kit.game.sparkle": "Descubra a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurre palavras em krio para mudar as regras e chegue à bandeira.", "kit.game.plenty-heaps": "Cultive em montes, venda sua colheita e conheça uma vila à beira-mar.", "kit.appearance": "Aparência", "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.get_title": "Baixar {game}", "kit.get_download": "Baixe {game} da {link}. O mesmo zip funciona em:", "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descompacte-o na pasta de módulos", "kit.get_standalone": "Para usá-lo sem o Kolibri nem a internet, baixe {file}, descompacte-o e abra index.html.", "kit.menu_next": "Próxima", "kit.menu_more": "Há mais em: {names}. Escolha um idioma em Opções.", "kit.save_problem_title": "Não foi possível carregar seu progresso", "kit.save_unreadable": "Seu progresso salvo está danificado, por isso este jogo não consegue lê-lo. Ele fica guardado como está até você escolher recomeçar.", "kit.save_newer": "Seu progresso foi salvo por uma versão mais nova deste jogo. Jogue em um dispositivo que tenha a versão nova, ou peça a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem salvar" }
+    "pt-BR": { "kit.kept_saved": "Seu progresso fica salvo neste navegador.", "kit.kept_scored": "Seus resultados ficam salvos neste navegador.", "kit.about_more_where": "Cada um está na internet e pode ser adicionado ao Kolibri, ao Moodle e ao RACHEL:", "kit.game.lit": "Aprenda a digitar sem olhar, uma lição por vez.", "kit.game.singe": "Encontre regiões, capitais e bandeiras em mapas.", "kit.game.wick": "Aprenda a ler um relógio de ponteiros, passo a passo.", "kit.game.flame": "Aprenda a ler música e toque o que você lê.", "kit.game.sparkle": "Descubra a palavra escondida com pistas das letras: uma palavra nova por dia.", "kit.game.bobo-na-mi": "Empurre palavras em krio para mudar as regras e chegue à bandeira.", "kit.game.plenty-heaps": "Cultive em montes, venda sua colheita e conheça uma vila à beira-mar.", "kit.appearance": "Aparência", "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.get_title": "Baixar {game}", "kit.get_download": "Baixe {game} da {link}. O mesmo zip funciona em:", "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descompacte-o na pasta de módulos", "kit.get_standalone": "Para usá-lo sem o Kolibri nem a internet, baixe {file}, descompacte-o e abra index.html.", "kit.menu_next": "Próxima", "kit.menu_more": "Há mais em: {names}. Escolha um idioma em Opções.", "kit.save_problem_title": "Não foi possível carregar seu progresso", "kit.save_unreadable": "Seu progresso salvo está danificado, por isso este jogo não consegue lê-lo. Ele fica guardado como está até você escolher recomeçar.", "kit.save_newer": "Seu progresso foi salvo por uma versão mais nova deste jogo. Jogue em um dispositivo que tenha a versão nova, ou peça a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem salvar" }
   };
 
   function cleanLanguage(code) {
@@ -375,6 +383,7 @@
     if (title && title !== titleKey()) document.title = title;
     translatePage();
     fillGetSections();
+    fillFooters();
   }
 
   /** Change the language, and remember the learner's choice (in their save, so it can follow them). */
@@ -903,7 +912,7 @@
   function fillGetSections() {
     var boxes = document.querySelectorAll("[data-eg=get]");
     if (!boxes.length) return;
-    var links = (SITE && SITE.links) || {}, game = t("title");
+    var links = siteLinks(), game = t("title");
     function linked(key, url, vars) {
       var p = document.createElement("p"), parts = t(key, vars).split("{link}");
       p.appendChild(document.createTextNode(parts[0]));
@@ -936,6 +945,38 @@
       if (links.standalone) box.appendChild(make("p", { text: t("kit.get_standalone", { file: links.standalone }) }));
       if (links.code) box.appendChild(linked("kit.get_code", links.code, { game: game }));
     }
+  }
+
+  /** Where to get the game, on its website: a site of pages' links, or config.links on a game's own page there. */
+  function siteLinks() { return (SITE && SITE.links) || config.links || {}; }
+
+  /** The kit's footer: any element with data-eg="footer" gets "Made with Edugame Kit." (a link on the web), and a
+   *  place for the website's own line (data-eg="views", which only the website fills in). */
+  function fillFooters() {
+    var boxes = document.querySelectorAll("[data-eg=footer]"), online = !!SITE || !!config.links;
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i], keep = box.querySelector("[data-eg=views]");
+      while (box.firstChild) box.removeChild(box.firstChild);
+      var made = t("kit.about_kit").split("{link}"), p = make("p", {});
+      p.appendChild(document.createTextNode(made[0]));
+      p.appendChild(online ? link("https://github.com/togetherings-org/edugame-kit", "Edugame Kit") : document.createTextNode("Edugame Kit"));
+      if (made.length > 1) p.appendChild(document.createTextNode(made[1]));
+      p.appendChild(document.createTextNode(" "));
+      p.appendChild(keep || make("span", { "data-eg": "views" }));
+      box.appendChild(p);
+    }
+  }
+
+  /** On the game's own page on its website (config.links, and no site of pages), the bottom of the page gets
+   *  "Download {game}" and the kit's footer, unless the page has its own places for them (data-eg="get",
+   *  data-eg="footer") or edugame.json has "options": {"footer": false} or {"header": false} (a full-screen game). */
+  function addPageParts() {
+    if (config.links && !SITE && OPTIONS.header !== false && OPTIONS.footer !== false && document.body) {
+      if (!document.querySelector("[data-eg=get]")) document.body.appendChild(make("section", { className: "eg-get", "data-eg": "get" }));
+      if (!document.querySelector("[data-eg=footer]")) document.body.appendChild(make("footer", { className: "eg-footer", "data-eg": "footer" }));
+    }
+    fillGetSections();
+    fillFooters();
   }
 
   /** On a site, a package is "done" once the game calls complete() on its page (kept in the shared save). */
@@ -1120,13 +1161,17 @@
     ".eg-symbol{font-family:'EduGame Symbols',system-ui,sans-serif;font-style:normal;font-weight:400;line-height:1}",
     ".eg-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;",
     "padding:.5rem 1rem;border-bottom:1px solid var(--eg-line,rgba(127,127,127,.3))}",
-    ".eg-header .eg-title{margin:0;font-size:1.25rem;line-height:1.3;font-weight:700}",
+    ".eg-header .eg-title{margin:0;font-size:1.25rem;line-height:1.3;font-weight:700;flex:1}",
+    // the game's icon beside its name (config.icon), as tall as the title
+    ".eg-header .eg-icon{width:auto;height:2rem;max-width:3rem;flex:none;border-radius:.4rem}",
+    ".eg-header.eg-no-title .eg-icon{display:none}",
     ".eg-header.eg-no-title{justify-content:flex-end;border-bottom:0;padding-bottom:0}",
     ".eg-header.eg-no-title .eg-title{display:none}",
-    ".eg-header .eg-buttons{display:flex;gap:.5rem;align-items:center}",
+    ".eg-header .eg-buttons{display:flex;gap:.5rem;align-items:center;margin-inline-start:auto}",
     ".eg-options-button,.eg-keys-button,.eg-about-button,.eg-menu-link{font:inherit;cursor:pointer;padding:.35rem .9rem;border-radius:8px;",
     "border:2px solid var(--eg-accent);background:transparent;color:inherit}",
     ".eg-menu-link{text-decoration:none;display:inline-block}",
+    ".eg-menu-link[hidden]{display:none}",
     ".eg-menu-link:before{content:'\\2039\\00a0'}",
     ".eg-header .eg-menu-link+.eg-title{flex:1}",
     ".eg-menu-link:focus-visible{outline:3px solid var(--eg-accent);outline-offset:2px}",
@@ -1188,6 +1233,15 @@
     ".eg-keys dd{margin:0}",
     ".eg-keys .eg-keys-part{grid-column:1/-1;font-size:1.05rem;margin-top:.6rem}",
     ".eg-keys .eg-keys-part:first-child{margin-top:0}",
+    // How to play (EduGame.openHowToPlay): the game's rules, then its keys
+    ".eg-how .eg-rules p{margin:.4rem 0}",
+    ".eg-how .eg-keys-heading{font-size:1.05rem;margin:1rem 0 .4rem}",
+    // the kit's footer and Download section, when the kit adds them to a game's page on its website
+    ".eg-footer{max-width:40rem;margin:2rem auto 1rem;padding:0 1rem;font-size:.9rem}",
+    ".eg-footer p{margin:.3rem 0}",
+    ".eg-footer a,.eg-get a{color:inherit;text-decoration:underline}",
+    ".eg-get{max-width:40rem;margin:2.5rem auto 0;padding:0 1rem}",
+    ".eg-get h2{font-size:1.15rem;margin:.25rem 0}",
     ".eg-key-hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147482000;width:max-content;",
     "max-width:calc(100vw - 24px);white-space:pre-wrap;text-align:center;padding:.4rem .9rem;border-radius:8px;",
     "background:#000;color:#fff;font:.95rem/1.4 system-ui,sans-serif;pointer-events:none}",
@@ -1231,26 +1285,65 @@
     return el;
   }
 
+  /** Whether the header shows a button: options.buttons in edugame.json lists the ones to show ("how_to_play",
+   *  "about", "options"); without it, all of them. */
+  function buttonOn(name) { return !Array.isArray(OPTIONS.buttons) || OPTIONS.buttons.indexOf(name) >= 0; }
+
   function addHeader() {
     addStyle();
+    if (config.front) applyLanguage(chooseLanguage(null));   // a front page has no ready(): its words now
+    addPageParts();
     if (OPTIONS.header === false || document.querySelector(".eg-header")) return;
     var menu = SITE && SITE.package ? make("a", { className: "eg-menu-link", href: SITE.home, "data-t": "kit.menu", text: t("kit.menu") }) : null;
+    var icon = config.icon ? make("img", { className: "eg-icon", src: config.icon, alt: "" }) : null;
+    if (icon) icon.onerror = function () { removeBox(icon); };
+    var buttons = [];
+    if (buttonOn("about")) {
+      buttons.push(make("button", { type: "button", className: "eg-about-button", "aria-haspopup": "dialog",
+                                    "data-t-attr": "title:kit.about,aria-label:kit.about", title: t("kit.about"), "aria-label": t("kit.about") },
+                        [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u24d8" })]));
+    }
+    if (buttonOn("options")) {
+      buttons.push(make("button", { type: "button", className: "eg-options-button", "data-edugame-options": "",
+                                    "data-t-attr": "title:kit.options,aria-label:kit.options", title: t("kit.options"),
+                                    "aria-label": t("kit.options") },
+                        [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u2699" })]));
+    }
     var header = make("header", { className: "eg-header" + (looksLikeHub() ? " eg-no-title" : "") }, [
       menu,
+      icon,
       make("h1", { className: "eg-title", "data-t": titleKey(), text: t(titleKey()) }),
-      make("div", { className: "eg-buttons" }, [
-        make("button", { type: "button", className: "eg-about-button", "aria-haspopup": "dialog",
-                         "data-t-attr": "title:kit.about,aria-label:kit.about", title: t("kit.about"), "aria-label": t("kit.about") },
-             [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u24d8" })]),
-        make("button", { type: "button", className: "eg-options-button", "data-edugame-options": "",
-                         "data-t-attr": "title:kit.options,aria-label:kit.options", title: t("kit.options"),
-                         "aria-label": t("kit.options") },
-             [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u2699" })])
-      ])
+      make("div", { className: "eg-buttons" }, buttons)
     ]);
     document.body.insertBefore(header, document.body.firstChild);
-    header.querySelector(".eg-about-button").addEventListener("click", openAbout);
-    if (keyParts.length) addKeysButton();
+    var aboutButton = header.querySelector(".eg-about-button");
+    if (aboutButton) aboutButton.addEventListener("click", openAbout);
+    updateHowButton();
+    showBack();
+  }
+
+  // ------------------------------------------------------------- a game's Back button
+  // EduGame.setBack({label: "back_to_games", run: fn}) puts a Back button at the start of the header, where the
+  // site's link to the menu goes and looking the same; pressing it runs fn. It works everywhere (Kolibri, the zips,
+  // the site), unlike the menu link, which is only on a site. While it shows, the menu link hides. setBack(null)
+  // takes it away again (the menu link comes back). label is a word in lang/ (default kit.back).
+  var backSpec = null;
+  function setBack(spec) {
+    backSpec = spec && typeof spec.run === "function" ? spec : null;
+    showBack();
+  }
+  function showBack() {
+    var header = document.querySelector(".eg-header");
+    if (!header) return;
+    var old = header.querySelector(".eg-back"), menu = header.querySelector(".eg-menu-link:not(.eg-back)");
+    removeBox(old);
+    if (menu) menu.hidden = !!backSpec;
+    if (!backSpec) return;
+    var word = backSpec.label || "kit.back";
+    var b = make("button", { type: "button", className: "eg-menu-link eg-back", "data-t": word, text: t(word) });
+    var run = backSpec.run;
+    b.addEventListener("click", function (e) { e.preventDefault(); run(e); });
+    header.insertBefore(b, header.firstChild);
   }
 
   document.addEventListener("click", function (e) {
@@ -1319,9 +1412,13 @@
 
     var apply = make("button", { type: "button", className: "eg-primary", text: t("kit.apply") });
     var back = make("button", { type: "button", text: t("kit.back") });
-    var card = make("div", { className: "eg-card" }, [
-      make("h2", { id: "eg-options-title", text: t("kit.options_title") }), appearance, sizes, language
-    ].concat(own).concat([make("div", { className: "eg-actions" }, [apply, back])]));
+    // options.panel in edugame.json lists the parts to show ("appearance", "text_size", "language", "game": the
+    // game's own options); without it, all of them. A front page shows only what reaches the game from there.
+    function partIn(name) { return !Array.isArray(OPTIONS.panel) || OPTIONS.panel.indexOf(name) >= 0; }
+    var card = make("div", { className: "eg-card" }, [make("h2", { id: "eg-options-title", text: t("kit.options_title") })]
+      .concat(partIn("appearance") ? [appearance] : []).concat(partIn("text_size") ? [sizes] : [])
+      .concat(partIn("language") ? [language] : []).concat(partIn("game") ? own : [])
+      .concat([make("div", { className: "eg-actions" }, [apply, back])]));
     panel = make("div", { className: "eg-overlay", role: "dialog", "aria-modal": "true", "aria-labelledby": "eg-options-title" }, [card]);
 
     function close() {
@@ -1786,29 +1883,39 @@
     keyParts = keyParts.filter(function (p) { return !part.id || p.id !== part.id; });
     keyParts.push(part);
     checkKeys();
-    if (document.querySelector(".eg-header")) addKeysButton();
+    updateHowButton();
   }
-  function addKeysButton() {
+
+  // ------------------------------------------------------------- How to play (? in the header)
+  // One panel for how to play: the game's rules (its "how_to_play" word: text or a list of paragraphs), anything the
+  // game adds under them (EduGame.addHowToPlay(fn): fn(box) puts in examples, like a few coloured letters), then its
+  // keys (EduGame.addKeys). It shows only the parts the game has; with neither rules nor keys there's no button.
+  // The ? and / keys open it too, and so does EduGame.openHowToPlay() (or openKeys(), its old name).
+  var howParts = [];
+  function addHowToPlay(fn) {
+    if (typeof fn !== "function") throw new Error("addHowToPlay() needs a function that fills the panel.");
+    howParts.push(fn);
+    updateHowButton();
+  }
+  function hasRules() { return hasWord("how_to_play") || howParts.length > 0; }
+  function hasHowToPlay() { return hasRules() || keyParts.length > 0; }
+  function updateHowButton() {
     var box = document.querySelector(".eg-header .eg-buttons");
-    if (!box || box.querySelector(".eg-keys-button")) return;
-    var b = make("button", { type: "button", className: "eg-keys-button", "aria-haspopup": "dialog",
-                             "data-t-attr": "title:kit.keys_button,aria-label:kit.keys_button",
-                             title: t("kit.keys_button"), "aria-label": t("kit.keys_button") },
-                 [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "\u2328" })]);
+    if (!box || box.querySelector(".eg-how-button") || !buttonOn("how_to_play") || !hasHowToPlay()) return;
+    // eg-keys-button too: games and their tests from before 0.7.0 look for it
+    var b = make("button", { type: "button", className: "eg-how-button eg-keys-button", "aria-haspopup": "dialog",
+                             "data-t-attr": "title:kit.how_to_play,aria-label:kit.how_to_play",
+                             title: t("kit.how_to_play"), "aria-label": t("kit.how_to_play") },
+                 [make("span", { className: "eg-symbol", "aria-hidden": "true", text: "?" })]);
     b.addEventListener("click", openKeys);
     box.insertBefore(b, box.firstChild);
   }
   function partOn(p) { return !p.when || p.when(); }
   function rowOn(r) { return !r.when || r.when(); }
-  function openKeys() {
-    addStyle();
-    if (keysPanel && keysPanel.isOpen()) return;
-    if (keysBox && keysBox.parentNode) keysBox.parentNode.removeChild(keysBox);   // made again: the parts in use change
-    keysBox = make("div", { className: "eg-overlay eg-keys", hidden: "" });
-    document.body.appendChild(keysBox);
+  function keysList() {
     var parts = keyParts.filter(partOn), list = make("dl", {}), help = false;
     parts.forEach(function (p) {
-      if (parts.length > 1 && p.title) list.appendChild(make("dt", { className: "eg-keys-part", role: "heading", "aria-level": "3", text: t(p.title) }));
+      if (parts.length > 1 && p.title) list.appendChild(make("dt", { className: "eg-keys-part", role: "heading", "aria-level": "4", text: t(p.title) }));
       var placed = false;
       (p.keys || []).forEach(function (r) {
         if (r.help) { placed = true; list.appendChild(make("dt", { text: t("kit.keys_help") })); list.appendChild(make("dd", { text: t("kit.keys_help_does") })); return; }
@@ -1820,9 +1927,28 @@
       if (!placed && p === parts[parts.length - 1] && !help) { list.appendChild(make("dt", { text: t("kit.keys_help") })); list.appendChild(make("dd", { text: t("kit.keys_help_does") })); }
       help = help || placed;
     });
+    return parts.length ? list : null;
+  }
+  function openKeys() {
+    addStyle();
+    if (keysPanel && keysPanel.isOpen()) return;
+    if (keysBox && keysBox.parentNode) keysBox.parentNode.removeChild(keysBox);   // made again: the parts in use change
+    keysBox = make("div", { className: "eg-overlay eg-keys eg-how", hidden: "" });
+    document.body.appendChild(keysBox);
     var close = make("button", { type: "button", className: "eg-keys-close", "aria-label": t("kit.keys_close"), text: "\u00d7" });
-    var card = make("div", { className: "eg-card", "aria-labelledby": "eg-keys-title" },
-                    [close, make("h2", { id: "eg-keys-title", text: t("kit.keys_title") }), list]);
+    var kids = [close, make("h2", { id: "eg-keys-title", text: t("kit.how_to_play") })];
+    if (hasRules()) {
+      var rules = make("div", { className: "eg-rules" }, hasWord("how_to_play") ? paragraphs("how_to_play") : []);
+      howParts.forEach(function (fn) { try { fn(rules); } catch (e) { console.error(e); } });
+      kids.push(rules);
+    }
+    var list = keysList();
+    if (list) {
+      // With rules above, the keys get a heading of their own
+      if (hasRules()) kids.push(make("h3", { className: "eg-keys-heading", text: t("kit.keys_title") }));
+      kids.push(list);
+    }
+    var card = make("div", { className: "eg-card", "aria-labelledby": "eg-keys-title" }, kids);
     keysBox.appendChild(card);
     keysPanel = dialog(keysBox, { card: card, close: close, onClose: function () { removeBox(keysBox); } });
     keysPanel.open();
@@ -1861,7 +1987,7 @@
     if (aboutPanel && aboutPanel.isOpen()) return;
     if (aboutBox && aboutBox.parentNode) aboutBox.parentNode.removeChild(aboutBox);   // made again: the language may change
     // The game's own title, not a package's ("About Flame Music", not "About Half notes"): it's about the whole game
-    var info = config.about || {}, game = t("title"), online = !!SITE;
+    var info = config.about || {}, game = t("title"), online = !!SITE || !!config.links;
     aboutBox = make("div", { className: "eg-overlay eg-about", hidden: "" });
     document.body.appendChild(aboutBox);
     var close = make("button", { type: "button", className: "eg-about-close", "aria-label": t("kit.keys_close"), text: "\u00d7" });
@@ -1976,7 +2102,7 @@
     hintTimer = setTimeout(function () { el.hidden = true; }, 8000);
   }
   document.addEventListener("keydown", function (e) {
-    if (!keyParts.length || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+    if ((!keyParts.length && !hasRules()) || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     checkKeys();
     var tg = e.target;
     if (tg && /^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)) return;
@@ -2037,6 +2163,9 @@
     arrowNav: arrowNav,
     addKeys: addKeys,
     openKeys: openKeys,
+    openHowToPlay: openKeys,
+    addHowToPlay: addHowToPlay,
+    setBack: setBack,
     closeKeys: closeKeys,
     keysOpen: function () { return !!(keysPanel && keysPanel.isOpen()); },
     showKeyHint: showKeyHint,

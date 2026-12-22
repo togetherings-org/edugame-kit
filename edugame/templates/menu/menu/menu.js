@@ -16,7 +16,7 @@
   in the card you're in (the one with the keyboard's focus, or else the one with "Next"). "number_keys": false in
   pages.menu turns them off. "mark_keys": true makes a package's mark a key too, when it's one letter or sign ("A" opens
   the package marked A, in either case; not ★, and not ? or /, the kit's list of keys). The menu's keys are in the
-  kit's list of keys (⌨, ? and /).
+  kit's How to play (?, and the ? and / keys).
 
   A package's config can change how it shows here:
     "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
@@ -287,7 +287,7 @@
     if (item) { item.click(); }
   }
 
-  // The menu's keys in the kit's list of keys (⌨, ? and /): only those this menu has, so EduGame.addKeys can warn
+  // The menu's keys in the kit's How to play (?, and the ? and / keys): only those this menu has, so EduGame.addKeys can warn
   // when a game's own keys would clash with them
   function listKeys() {
     var holder = el("egMenuCards"), numbers = [], marks = [];

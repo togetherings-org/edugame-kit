@@ -7,15 +7,45 @@ browser, and download it for their school. `edugame pages` builds the site:
 edugame pages my-game -o site --repo your-name/my-game
 ```
 
+What the site's address opens depends on the game:
+
+- **Most games open straight into the game.** The bare address is the game itself, and the kit adds
+  "Download {game}" and its footer at the bottom of the game's page (or fills the page's own
+  `<section data-eg="get">` and `<footer data-eg="footer">`: [HELPER.md](../HELPER.md#the-footer)).
+  Old links to `play/` go to the game.
+- **A game with packages and a menu page** opens on its menu: see
+  [A site with a menu](#a-site-with-a-menu-games-with-packages).
+- **A full-screen game** gets a front page (below), and the game is at `play/`.
+
 ```
 site/
-  index.html   the front page: title, description, Play, the languages, where to get the game
-  play/        the game itself (saves stay in the visitor's browser)
+  index.html   the game (a full-screen game: the front page; a game with a menu: its menu)
+  play/        old links (a full-screen game: the game itself)
 ```
 
-A game with `packages` in its `edugame.json` gets each package at `play/<package id>/`, and the
-front page lists them, each with its own Play button. A game with packages can have a menu page of
-its own instead: see [A site with a menu](#a-site-with-a-menu-games-with-packages).
+### A full-screen game's front page
+
+A game that fills the whole screen, with no kit header and no room for a footer (`"options": {"header": false}`,
+like Bobo na Mi and Plenty Heaps), can have a front page: the kit's header with the game's icon and title, a Play
+button for each language, "Download {game}" and the kit's footer. It's in the visitor's language, and its How to
+play, About and Options are the game's own (they come from `play/`), so a choice in Options there reaches the game.
+
+```json
+"pages": { "front": {
+  "buttons": ["how_to_play", "about", "options"],
+  "options": ["appearance", "text_size"],
+  "keys": [{ "title": "keys.playing", "keys": [{ "keys": ["ArrowUp", "w"], "does": "keys.up" }] }]
+} }
+```
+
+- `buttons`: the header's buttons (`how_to_play`, `about`, `options`). Without it, How to play and About.
+- `options`: the parts of Options to show: only those that change the game (`appearance`, `text_size`,
+  `language`). Without it, all three. Each language already has its own Play button.
+- `keys`: the keys How to play lists, as for `EduGame.addKeys` but without `run` or `when` (the game isn't on the
+  front page). Its rules are the game's `"how_to_play"` words.
+
+A game with packages but no menu page still gets the front page of before 0.7.0, listing its packages; give it a
+menu page instead (below).
 
 The kit publishes one of its own examples this way: Number Hunt, at
 `https://faya.togetherings.org/edugame-kit/` (see `.github/workflows/pages.yml`, which calls
@@ -166,7 +196,7 @@ in either case, in the card you're in or the whole menu, as for numbers. ★, �
 never keys. `edugame check` says when two packages would share a mark's key, or a mark is a digit the number keys
 already use. It's off by default: screen readers take single letters for themselves (ACCESSIBILITY.md).
 
-The menu's keys are in the kit's list of keys (⌨, `?` and `/`), only those the menu has.
+The menu's keys are in the kit's How to play (?, and the `?` and `/` keys), only those the menu has.
 
 "Next" is the first package not done after the last one done, in `edugame.json`'s order (or, when there's none
 after it, the first one not done). A review can be "Next"; a package with `"count": false`, a `mark` or a `picture`
@@ -237,13 +267,19 @@ it, and a test checks.
    **New repository variable**.
 2. Name: `GOATCOUNTER_CODE`. Value: your code, like `togetherings`. (It isn't a secret: it ends up
    in the page anyway.)
-3. Run the workflow again. The front page's footer then says visits are counted, and shows
-   **Views for this page: 1,234 · stats by GoatCounter**, read from GoatCounter's public counter,
-   with the last part linking to the page on the dashboard. It needs two GoatCounter settings: the
-   one that lets anyone view the dashboard without signing in, and **Allow adding visitor counts on
-   your website**. Until the count loads (or if it can't, for example with an ad blocker) the line
-   stays hidden. Counts are cached by GoatCounter for up to four hours. A site with a menu page has
-   no kit footer, so it shows no count.
+3. Run the workflow again. Every page of the site is then counted, and every place on a page marked
+   `data-eg="views"` shows **Views for this page: 1,234 · stats by GoatCounter**, read from GoatCounter's public
+   counter, with the last part linking to the page on the dashboard. The kit's footer has one (a game's own page,
+   a front page, the starter menu); a game can put `<span data-eg="views"></span>` wherever a line of its own fits,
+   like beside a map's credits, but never over a full-screen game. It needs two GoatCounter settings: the one that
+   lets anyone view the dashboard without signing in, and **Allow adding visitor counts on your website**. Until
+   the count loads (or if it can't, for example with an ad blocker) the place stays empty. Counts are cached by
+   GoatCounter for up to four hours.
+
+The counting script and the views line are added by `edugame pages` alone. **No release file has them**: not the
+zips for Kolibri, learning systems and RACHEL, not the Sugarizer and Kiwix files, not the standalone copy. The
+helper only leaves the empty `data-eg="views"` place. `edugame build` refuses to write a release file that has
+GoatCounter's code or address in it, so a game's own files can't bring it in either.
 
 Personal GitHub accounts have no account-wide variables, so each repository needs its own. (An
 organization can set it once, as an organization variable.) Instead of the variable, you can also
@@ -257,9 +293,9 @@ or pass `--goatcounter togetherings` to `edugame pages`.
 
 ### What's counted
 
-- **Page views:** the front page (`/my-game/`) and the game (`/my-game/play/`); on a site with a
-  menu, each menu and package page (`/my-game/en/`, `/my-game/en/lesson-03/`), but not the bare
-  address, which only goes to a menu.
+- **Page views:** every page: the game (`/my-game/`), or a front page and its game (`/my-game/play/`); on a site
+  with a menu, each menu and package page (`/my-game/en/`, `/my-game/en/lesson-03/`), but not the bare address,
+  which only goes to a menu.
 - **Rounds**, as events: the save helper announces when a round starts and finishes, and the
   site counts `round-started` and `round-finished` under the game's path. Use `--no-events` to
   count page views only.

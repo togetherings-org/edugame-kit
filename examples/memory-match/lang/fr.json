@@ -5,6 +5,10 @@
   },
   "title": "Paires de cartes",
   "description": "Retourne deux cartes à la fois et trouve toutes les paires.",
+  "how_to_play": [
+    "Retourne deux cartes à la fois. Si elles vont ensemble, elles restent visibles.",
+    "Trouve toutes les paires en aussi peu de coups que possible."
+  ],
   "score_label": "Coups",
   "score_unit": "coups",
   "moves": "coups",

@@ -1,5 +1,62 @@
 # Changelog
 
+## 0.7.0
+
+### What games need to do
+
+- **A full-screen game** (Bobo na Mi, Plenty Heaps): add `"pages": {"front": {...}}` to edugame.json to keep a front
+  page on its website, choosing its buttons and the parts of Options that reach the game (below). Without it, the
+  site now opens straight into the game, with no Download section. Its keys for the front page's How to play go in
+  `pages.front.keys`.
+- **Any other game without a menu page** (Sparkle, Wick Clocks until it has packages, the starters): its website now
+  opens straight into the game, and the kit adds "Download {game}" and its footer at the bottom of the game's page.
+  Check how it looks; put `<section data-eg="get"></section>` and `<footer data-eg="footer"></footer>` where they fit
+  better, or turn them off with `"options": {"footer": false}`. Browser tests that clicked Play on the front page
+  start at the bare address instead (old links to `play/` still work).
+- **A game with packages but no menu page** (Talking Pages) keeps the front page listing its packages; give it a menu
+  page (`edugame menu`) so it opens on that, like Lit Typing.
+- **A game with a menu page** (Lit Typing, Flame Music, Singe Maps, Faya Digital Skills): add
+  `<footer class="eg-footer" data-eg="footer"></footer>` to the menu page (the starter menu now has it) for the kit's
+  footer and the page's views, and `<span data-eg="views"></span>` beside any line of its own on a lesson page where
+  the views fit, like Singe Maps' credits under a map.
+- **Every game with keys**: the header's ⌨ button is now ? How to play. Add `"how_to_play"` to `lang/` to give it the
+  game's rules too. Browser tests that look for the row "? / This list" find "? / This panel" now (Singe Maps' does),
+  and the button's name is How to play. The header shows the game's icon beside its title by itself.
+- A game with its own Back and How to play buttons (Sparkle) can move them into the header: `EduGame.setBack(...)` and
+  `"how_to_play"` (below).
+- `edugame build` now refuses to write a release file that has GoatCounter's code or address in it. If a game's own
+  files have it, take it out: counting belongs to the website, which `edugame pages` adds.
+
+### New
+
+- **The game's icon in the header**, beside its title (edugame.json's `icon`), in every build: Kolibri, the zips and
+  the website. Hidden on the Edugame Hub games page, which shows it already, like the title.
+- **How to play** (? in the header): one panel with the game's rules (`"how_to_play"` in `lang/`, text or a list of
+  paragraphs), anything `EduGame.addHowToPlay(fn)` adds under them (examples, like Sparkle's coloured letters), then
+  its keys, under the heading Keyboard. It shows only the parts a game has, and with neither there's no button. It
+  takes the place of the ⌨ button and the list of keys; the `?` and `/` keys open it, and so do
+  `EduGame.openHowToPlay()` and `EduGame.openKeys()`. The header is now How to play, About, Options. New kit words:
+  `kit.how_to_play`, `kit.play`, `kit.play_in`, `kit.kept_saved`, `kit.kept_scored` (`kit.keys_button` is gone, and
+  `kit.keys_help_does` is now "This panel").
+- **A game's Back button in the header:** `EduGame.setBack({label, run})` puts it at the start of the header, looking
+  like the site's link to the menu, and runs the game's own action; `EduGame.setBack(null)` takes it away. It works
+  on every platform, and on a site page it takes the menu link's place while it shows.
+- **Choosing the header's buttons and the parts of Options:** `"options": {"buttons": [...], "panel": [...]}`
+  (`how_to_play`, `about`, `options`; `appearance`, `text_size`, `language`, `game`). `edugame check` checks them.
+- **Most games' websites open straight into the game**, with "Download {game}" and the kit's footer at the bottom of
+  the page (`data-eg="get"`, `data-eg="footer"`; the About panel's games are links there too). Only a full-screen
+  game (`pages.front`) has a front page: the kit's header with the icon, title and the buttons it names, a Play
+  button for each language, Download and the footer, all in the visitor's language, with the game's own How to play,
+  About and Options, so a choice there reaches the game. docs/platforms/GITHUB_PAGES.md.
+- **The page's views wherever there's a place for them:** with counting on, every page of a website is counted, and
+  every `data-eg="views"` place shows "Views for this page: 1,234 · stats by GoatCounter": the kit's footer has one,
+  and a game can add more (beside a map's credits). Places that appear later get it too. Never over a full-screen
+  game.
+- **No visit counting in any release file:** the counting script and the views line are added by `edugame pages`
+  alone, and the zips, the Sugarizer and Kiwix files and the standalone copy are refused if they'd have GoatCounter's
+  code or address (`build.check_no_counting`).
+- The starter menu has the kit's footer. Memory Match has How to play words in English and French.
+
 ## 0.6.8
 
 ### What games need to do

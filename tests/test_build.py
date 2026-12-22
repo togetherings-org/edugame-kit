@@ -8,6 +8,7 @@ import pytest
 
 from edugame import build, platforms, project as projects
 from tests.helpers import EXAMPLES, GAMES, copy_game
+from tests.test_languages import problems
 
 
 def number_hunt():
@@ -171,29 +172,101 @@ def test_github_pages_site_counts_visits_but_the_zips_never_do(tmp_path):
     p = number_hunt()
     site = str(tmp_path / "site")
     assert pages.build_pages(p, site, goatcounter="togetherings", repo="togetherings-org/edugame-kit") == "togetherings"
-    front = open(os.path.join(site, "index.html")).read()
-    game = open(os.path.join(site, "play", "index.html")).read()
-    for page in (front, game):
-        assert 'data-goatcounter="https://togetherings.goatcounter.com/count"' in page
-        assert page.index("goatcounter") < page.lower().index("</head>")
-    assert "edugame:finish" in game and "https://github.com/togetherings-org/edugame-kit/releases/latest" in front
-    assert ('without cookies. <span id="gc-views" style="display:none">Views for this page: <span class="gc-views-n"></span> '
-            '&middot; <a href="https://togetherings.goatcounter.com/">stats by GoatCounter</a></span></footer>') in front
-    assert 'base + "counter/" + encodeURIComponent(path) + ".json"' in front
-    assert front.index('id="gc-views"') < front.index('getElementById("gc-views")') < front.index("</body>")
-    assert "gc-views" not in game
-    assert 'lang="fr">Français</a>' in front and os.path.exists(os.path.join(site, ".nojekyll"))
-    assert not os.path.exists(os.path.join(site, "play", "imsmanifest.xml"))
+    # Not a full-screen game: the bare address is the game itself; old links to play/ go there.
+    game = open(os.path.join(site, "index.html")).read()
+    assert 'data-goatcounter="https://togetherings.goatcounter.com/count"' in game
+    assert game.index("goatcounter") < game.lower().index("</head>")
+    assert "edugame:finish" in game and 'base + "counter/" + encodeURIComponent(path) + ".json"' in game
+    assert 'querySelectorAll("[data-eg=views]")' in game
+    config = config_of(open(os.path.join(site, "edugame-config.js")).read())
+    assert config["links"]["release"] == "https://github.com/togetherings-org/edugame-kit/releases/latest"
+    assert config["icon"] == "icon.svg"
+    assert "location.replace('../'" in open(os.path.join(site, "play", "index.html")).read()
+    assert os.path.exists(os.path.join(site, ".nojekyll"))
+    assert not os.path.exists(os.path.join(site, "imsmanifest.xml"))
+    assert json.load(open(os.path.join(site, "site.json")))["kind"] == "game"
     # Built again without a code: no counting at all.
     assert pages.build_pages(p, site) is None
-    assert "goatcounter" not in open(os.path.join(site, "play", "index.html")).read()
-    assert "goatcounter" not in open(os.path.join(site, "index.html")).read()
+    assert "goatcounter" not in open(os.path.join(site, "index.html")).read().lower()
     with pytest.raises(ValueError):
         pages.build_pages(p, site, goatcounter="https://x.goatcounter.com")
-    # The zips for every platform never count anything.
+    # The zips for every platform never count anything, and the helper itself has no counting in it.
     for path in (build.build_zip(p, str(tmp_path)), build.build_sugarizer(p, str(tmp_path))):
         with zipfile.ZipFile(path) as z:
-            assert not any(b"goatcounter" in z.read(n) or b"zgo.at" in z.read(n) for n in z.namelist()), path
+            assert not any(build.COUNTING.search(z.read(n)) for n in z.namelist()), path
+    assert not build.COUNTING.search(build.helper_js().encode("utf-8"))
+
+
+def test_a_release_file_with_visit_counting_is_refused(tmp_path):
+    folder = copy_game("number-hunt", tmp_path)
+    with open(os.path.join(folder, "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html.replace("</head>", '<script data-goatcounter="https://x.goatcounter.com/count" '
+                                        'async src="//gc.zgo.at/count.js"></script>\n</head>'))
+    p = projects.load(folder)
+    for make in (build.build_zip, build.build_sugarizer):
+        with pytest.raises(ValueError, match="only the game's website"):
+            make(p, str(tmp_path / "out"))
+    assert not os.listdir(str(tmp_path / "out")) if os.path.isdir(str(tmp_path / "out")) else True
+    with pytest.raises(ValueError, match="index.html"):
+        build.check_no_counting([("index.html", b"<script src='//GC.ZGO.AT/count.js'></script>")])
+    build.check_no_counting([("index.html", b"<p>Views</p>")])
+
+
+def test_a_full_screen_game_gets_a_front_page(tmp_path):
+    from edugame import pages
+
+    folder = copy_game("number-hunt", tmp_path)
+    with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    data["options"] = dict(data.get("options", {}), header=False)
+    data["pages"] = {"front": {"buttons": ["how_to_play", "about", "options"], "options": ["appearance", "text_size"],
+                               "keys": [{"keys": [{"keys": ["Enter"], "does": "description"}]}]}}
+    with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    assert not problems(folder)
+    p = projects.load(folder)
+    site = str(tmp_path / "site")
+    pages.build_pages(p, site, goatcounter="togetherings", repo="owner/game")
+    front = open(os.path.join(site, "index.html")).read()
+    assert 'href="play/" data-t="kit.play">Play</a>' in front and 'lang="fr">Français</a>' in front
+    assert '<script src="play/edugame-config.js"></script>' in front and '<script src="play/edugame.js"></script>' in front
+    assert front.index("play/edugame-config.js") < front.index("c.front = true") < front.index("play/edugame.js")
+    assert '"buttons": ["how_to_play", "about", "options"]' in front and '"panel": ["appearance", "text_size"]' in front
+    assert '"header": true' in front and '"release": "https://github.com/owner/game/releases/latest"' in front
+    assert 'EduGame.addKeys({"keys": [{"keys": ["Enter"], "does": "description"}], "id": "front-0"})' in front
+    assert '<section class="get" data-eg="get" hidden></section>' in front
+    assert '<footer data-eg="footer">' in front and '<span data-eg="views"></span>' in front
+    assert front.count("data-goatcounter=") == 1 and front.count('querySelectorAll("[data-eg=views]")') == 1
+    game = open(os.path.join(site, "play", "index.html")).read()
+    assert "data-goatcounter=" in game and 'querySelectorAll("[data-eg=views]")' in game
+    assert "links" not in config_of(open(os.path.join(site, "play", "edugame-config.js")).read())
+    assert json.load(open(os.path.join(site, "site.json")))["kind"] == "front"
+
+
+def test_front_page_and_header_settings_are_checked(tmp_path):
+    folder = copy_game("number-hunt", tmp_path)
+    path = os.path.join(folder, "edugame.json")
+    with open(path, encoding="utf-8") as f:
+        base = json.load(f)
+
+    def problems_with(**changes):
+        data = dict(base, **changes)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        return problems(folder)
+
+    assert not problems_with(options={"buttons": ["about"], "panel": ["appearance", "game"], "footer": False})
+    assert any("options.buttons" in x for x in problems_with(options={"buttons": ["keys"]}))
+    assert any("options.panel" in x for x in problems_with(options={"panel": "appearance"}))
+    assert any("footer" in x for x in problems_with(options={"footer": "no"}))
+    assert not problems_with(pages={"front": {}})
+    assert any("pages.front.options" in x for x in problems_with(pages={"front": {"options": ["game"]}}))
+    assert any("pages.front.keys" in x for x in problems_with(pages={"front": {"keys": [{"keys": [{"keys": ["a"]}]}]}}))
+    assert any("pages.front must be" in x for x in problems_with(pages={"front": {"play": True}}))
+    assert any("needs the word keys.up" in x
+               for x in problems_with(pages={"front": {"keys": [{"keys": [{"keys": ["w"], "does": "keys.up"}]}]}}))
 
 
 def test_new_game_with_a_github_pages_workflow(tmp_path):

@@ -1,4 +1,4 @@
-# Publishes this game to GitHub Pages: a front page, and the game to play in the browser.
+# Publishes this game to GitHub Pages: the game to play in the browser, with where to download it.
 # Made by "edugame new --github". The steps are Edugame Kit's (its game-pages.yml workflow), at
 # the kit release named after "@", which Dependabot keeps up to date (see build.yml).
 #
@@ -27,5 +27,5 @@ concurrency:
 jobs:
   pages:
     name: Pages
-    uses: togetherings-org/edugame-kit/.github/workflows/game-pages.yml@v0.6.8
+    uses: togetherings-org/edugame-kit/.github/workflows/game-pages.yml@v0.7.0
     secrets: inherit       # only used in Togetherings' own repositories, to tell the Faya Games website

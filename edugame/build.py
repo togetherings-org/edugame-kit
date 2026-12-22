@@ -65,8 +65,22 @@ def generated(project, **extra):
     return out
 
 
+#: Visit counting belongs to the game's website alone (pages.py): no release file may carry it, not even hidden.
+COUNTING = re.compile(rb"goatcounter|gc\.zgo\.at", re.IGNORECASE)
+
+
+def check_no_counting(entries, what="This build"):
+    """Raises ValueError if any file in ``entries`` ([(name, bytes)]) has visit counting in it (GoatCounter's code or
+    address), which only the website may have. Every zip, the standalone copy and the ZIM file go through here."""
+    found = [name for name, data in entries if COUNTING.search(data)]
+    if found:
+        raise ValueError("%s would carry visit counting (GoatCounter), which only the game's website may have: %s. "
+                         "Take it out of the game's own files." % (what, ", ".join(found[:5])))
+
+
 def _write_zip(path, entries):
-    """entries: [(name in zip, bytes)]."""
+    """entries: [(name in zip, bytes)]. Never with visit counting in them (check_no_counting)."""
+    check_no_counting(entries, os.path.basename(path))
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = path + ".part"
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
@@ -216,6 +230,7 @@ def build_zim(project, out_dir):
             return {Hint.FRONT_ARTICLE: self.path == project.entry}
 
     path = os.path.join(out_dir, file_name(project, ext=".zim"))
+    check_no_counting(entries(project), os.path.basename(path))
     os.makedirs(out_dir, exist_ok=True)
     if os.path.exists(path):
         os.remove(path)
