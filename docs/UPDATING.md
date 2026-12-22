@@ -51,7 +51,8 @@ kit's `kit.get_title`, and draft languages marked only with `"_draft"`.
 3. `games-page: true`, to play the game on the Edugame Hub games page too (its play steps may need
    `game.where == "games-page"`: see [platforms/KOLIBRI.md](platforms/KOLIBRI.md)).
 4. A game with many packages: `kolibri-jobs: N` to play them in N jobs at once. Pull requests that change only
-   some packages already play only those.
+   some packages already play only those. A long browser test: `browser-jobs: N`, with `edugame.testing.part`
+   in the test to run each job's share of its parts (see [MAKING_GAMES.md](MAKING_GAMES.md), Browser tests).
 5. A browser test of its own job: use the `browser-tests:` input instead, and `edugame.testing` (`open_game`
    waits for the test page to settle: tests that clicked straight after changing its controls could fail now and
    then).

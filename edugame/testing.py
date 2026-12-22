@@ -10,6 +10,7 @@
     rows = testing.check_keys_list(page, where=frame)           # ? and /: the list of keys (and no key in two places)
     assert not testing.key_conflicts(frame)                     # no key in two parts of EduGame.addKeys at once
     testing.check_panel(page, lambda: frame.click("#helpButton"), "#helpBack", where=frame)
+    mine = testing.part([("menu", 3), ("lessons", 240)])      # this job's parts, with game.yml's browser-jobs
 
 `page` is the Playwright page (it has the keyboard); `where` is the frame the game is in, if it's in one (the kit's
 test page and Kolibri run games in a frame), otherwise the page. Each check raises AssertionError with what went
@@ -18,6 +19,31 @@ wrong. See docs/ACCESSIBILITY.md. `edugame new` makes a starter tests/e2e_browse
 import json
 import os
 import threading
+
+def part(parts, which=None):
+    """The parts of a browser test that this job runs, when game.yml's `browser-jobs` splits the test between
+    several jobs that run at the same time. `parts` lists the test's parts by name, or as (name, seconds) so the
+    jobs come out about the same length: each part goes, longest first, to the job with the least so far. `which`
+    is like "2/3" (the second of three jobs): game.yml sets the EDUGAME_PART environment variable to it, and with
+    neither every part runs. Returns the names, in the order given. On your own computer:
+    `EDUGAME_PART=2/3 python -m tests.e2e_browser` runs what the second of three jobs would."""
+    which = which if which is not None else os.environ.get("EDUGAME_PART", "")
+    named = [(p, 1) if isinstance(p, str) else (p[0], p[1]) for p in parts]
+    if not which:
+        return [name for name, _ in named]
+    try:
+        i, n = [int(x) for x in str(which).split("/")]
+    except ValueError:
+        i = n = 0
+    if not 1 <= i <= n:
+        raise ValueError('A part is like "2/3" (the second of three jobs), not %r.' % (which,))
+    jobs, load = [[] for _ in range(n)], [0] * n
+    for index, (name, seconds) in sorted(enumerate(named), key=lambda x: (-x[1][1], x[0])):
+        least = load.index(min(load))
+        jobs[least].append(index)
+        load[least] += seconds
+    return [named[k][0] for k in sorted(jobs[i - 1])]
+
 
 # The kit's test page sandboxes the game's frame as Kolibri does ("allow-scripts allow-same-origin"), and
 # Chromium warns about that pairing on every page. It's the page, not the game: watch() ignores only that warning.

@@ -31,7 +31,7 @@ permissions:
 jobs:
   kit:
     name: Kit
-    uses: togetherings-org/edugame-kit/.github/workflows/game.yml@v0.6.7
+    uses: togetherings-org/edugame-kit/.github/workflows/game.yml@v0.6.8
     with:
       browser-tests: python -m tests.e2e_browser --screenshots screenshots   # the game's browser test (Playwright)
       games-page: true                     # also play it on the Edugame Hub games page
@@ -41,6 +41,7 @@ jobs:
     #   kolibri: false                     # to skip playing it in a real Kolibri
     #   kolibri-packages: 1                # for a game with packages: play only the first in Kolibri (default all)
     #   kolibri-jobs: 3                    # ... split between 3 jobs that run at the same time
+    #   browser-jobs: 3                    # a long browser test in 3 jobs at once (each runs its share: edugame.testing.part)
     #   skip-for: "*.md docs/*"            # files that never reach learners (changing only these skips the slow checks)
 
   # The name the "Protect main" ruleset asks for (see docs/platforms/GITHUB_PAGES.md in the

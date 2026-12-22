@@ -212,6 +212,24 @@ Every control on the test page reopens the game, and "Delete the save" only afte
 test that clicks straight after changing them can click in a page on its way out. The page says when the game
 it opened last is ready (`<body data-game="open">`), and `testing.open_game` waits for it.
 
+**A long test, in several jobs at once.** A browser test that plays a lot in real time (every lesson's check,
+like Flame Music's) can take 20 minutes or more as one job. Give it parts, and let game.yml run them in several
+jobs at the same time: `browser-jobs: 3` in the game's build.yml makes three Browser jobs, each with the
+`EDUGAME_PART` environment variable set ("1/3", "2/3", "3/3"), and `testing.part` picks that job's share. With
+each part's usual seconds, the jobs come out about the same length:
+
+```python
+parts = [("languages", 2, lambda: check_languages(page, base)),
+         ("every check", 240, lambda: check_lessons(page, base))]
+mine = testing.part([(name, seconds) for name, seconds, _ in parts])   # every part without EDUGAME_PART
+for name, _, run in parts:
+    if name in mine:
+        run()
+```
+
+On your own computer, `python -m tests.e2e_browser` still runs every part, and
+`EDUGAME_PART=2/3 python -m tests.e2e_browser` runs the second job's.
+
 ## Making an existing game a kit game
 
 1. Add `edugame.json` and `lang/en.json` (at least a `title`). Move every word the game shows
