@@ -113,10 +113,8 @@ def test_site_favicons(tmp_path):
     p = projects.load(os.path.join(ROOT, "examples/number-hunt"))
     site = tmp_path / "site"
     pages.build_pages(p, str(site))
-    front = (site / "index.html").read_text()
+    front = (site / "index.html").read_text()   # the game itself (not a full-screen game)
     assert '<link rel="icon" href="favicon.svg" type="image/svg+xml">' in front
     assert (site / "favicon.svg").is_file()
-    game = (site / "play" / "index.html").read_text()
-    assert '<link rel="icon" href="../favicon.svg"' in game
     if shutil.which("rsvg-convert"):
         assert (site / "apple-touch-icon.png").is_file() and 'rel="apple-touch-icon" href="apple-touch-icon.png"' in front

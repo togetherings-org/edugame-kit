@@ -66,17 +66,20 @@ EduGame.config.package;                          // {id, title, config} in a pac
 EduGame.site();                 // {language, package, home, next, links, languages: [...], packages: [...]}
 EduGame.goTo(EduGame.site().next);   // another page of the site (also in its one-page standalone copy)
 // <section data-eg="get"></section> on a site's page: the helper fills in "Download {game}"
+// <footer data-eg="footer"></footer>: the kit's footer, where the website adds the page's views
 
 // Accessibility (see ACCESSIBILITY.md)
 EduGame.say("Right.");                           // screen readers read it out ({urgent: true} interrupts)
 EduGame.prompt(questionEl, { controls: board, urgent: true });   // a new question: read first, tied to the board
-if (EduGame.panelOpen(e)) return;                // a panel (Options, keys, About, a dialog) has this key or click
+if (EduGame.panelOpen(e)) return;                // a panel (Options, How to play, About, a dialog) has this key or click
 var help = EduGame.dialog(panel, { close: closeButton });   // help.open(): holds the keyboard; Escape closes
 EduGame.arrowNav(levelList, "button");           // arrow keys between buttons; Home, End; {numbers: true}: 1-9, 0 (10)
 EduGame.addKeys({ id: "board", title: "keys.on_board", hint: "keys.hint", keys: [
   { keys: [".", ">"], label: "keys.k_skip", does: "keys.t_skip", run: skip }, { help: true }] });
-                                                 // a ⌨ button beside Options, the list of keys (? and /)
-EduGame.openKeys();                              // open the list of keys from your own button
+                                                 // in How to play (? in the header, and the ? and / keys)
+EduGame.addHowToPlay(function (box) { box.appendChild(examples()); });   // examples under the rules
+EduGame.openHowToPlay();                         // open How to play from your own button (openKeys() too)
+EduGame.setBack({ label: "back_to_games", run: showHome });   // a Back button in the header; setBack(null) hides it
 EduGame.keyConflicts();                          // [{key: "1", parts: ["eg-menu", "levels"]}]: keys in two places
 
 // Only do something on the Edugame Hub games page (safe to call anywhere):
@@ -192,13 +195,50 @@ EduGame.on("optionchange", function (e) { if (e.key === "help") redraw(); });
 The Scored Game starter shows a hint under each sum until the learner's best on that level has 9 right. Wick Clocks
 colours the clock's hands and numbers the minutes until then.
 
-## The header: keys, About and Options
+## The header: How to play, About and Options
 
-The kit's header has the game's title and three buttons, drawn with the kit's symbol font so they look the same on
-every device: **⌨** (the list of keys, when the game has keys: `EduGame.addKeys`), **ⓘ About** and **⚙ Options**.
-They show only their symbols; each has its name in the learner's language for screen readers and as a tooltip.
-Games without the header (`"header": false`) open the panels from their own buttons: `EduGame.openAbout()`,
-`EduGame.openKeys()`, and any element with `data-edugame-options`.
+The kit's header has the game's icon (edugame.json's `icon`) and title, and up to three buttons, drawn with the kit's
+symbol font so they look the same on every device: **? How to play**, **ⓘ About** and **⚙ Options**. They show only
+their symbols; each has its name in the learner's language for screen readers and as a tooltip. On the Edugame Hub
+games page, which shows the title and icon already, the header has only the buttons.
+
+- `"options": {"buttons": ["about", "options"]}` in edugame.json picks the buttons (`how_to_play`, `about`,
+  `options`); without it, all of them. `"options": {"panel": ["appearance", "text_size"]}` picks the parts of
+  Options (`appearance`, `text_size`, `language`, `game`: the game's own options).
+- Games without the header (`"header": false`, a full-screen game) open the panels from their own buttons:
+  `EduGame.openAbout()`, `EduGame.openHowToPlay()`, and any element with `data-edugame-options`.
+
+### How to play
+
+**?** opens How to play: the game's rules, then its keys. It shows only the parts the game has, and with neither
+there's no button.
+
+- **The rules:** `"how_to_play"` in `lang/` (text, or a list of paragraphs).
+- **Examples under them:** `EduGame.addHowToPlay(function (box) { ... })` puts anything into the panel under the
+  rules, like Sparkle's three coloured letters. It runs each time the panel opens, so it's in the current language.
+- **The keys:** `EduGame.addKeys(...)` ([ACCESSIBILITY.md](ACCESSIBILITY.md)). With rules above them, they have the
+  heading Keyboard.
+
+The `?` and `/` keys open it too (as long as the game has rules or keys), and so does `EduGame.openHowToPlay()`.
+`EduGame.openKeys()`, its name before 0.7.0, still works.
+
+### Back
+
+`EduGame.setBack({label: "back_to_games", run: fn})` puts a Back button at the start of the header, looking like the
+site's link to the menu: pressing it runs `fn`, the game's own way back (to its home screen, its list of levels).
+`label` is a word in `lang/` (without it, the kit's Back). `EduGame.setBack(null)` takes it away. Call it as the
+game's screen changes: set it on a screen with somewhere to go back to, clear it on the home screen. It works on
+every platform, Kolibri and the zips too. On a site page, it takes the place of the link to the menu while it
+shows.
+
+### The footer
+
+An element with `data-eg="footer"` gets the kit's footer: "Made with Edugame Kit." (a link on the website), and an
+empty place, `data-eg="views"`, where the website shows the page's views ([platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)).
+A game can put another `<span data-eg="views"></span>` wherever a line of its own fits, like beside a map's credits.
+On a game's own page on its website, the kit adds "Download {game}" and the footer at the bottom of the page by
+itself, unless the page has its own `data-eg="get"` and `data-eg="footer"`, or edugame.json has
+`"options": {"footer": false}` (or `"header": false`).
 
 ### About
 

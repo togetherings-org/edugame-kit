@@ -546,7 +546,7 @@ def main(argv=None):
     p.add_argument("--lang", help="only these languages, like fr or fr,en")
     p.set_defaults(func=cmd_preview)
 
-    p = sub.add_parser("pages", help="make a GitHub Pages site: a front page and the game")
+    p = sub.add_parser("pages", help="make a GitHub Pages site: the game (a full-screen game: a front page too)")
     p.add_argument("folder")
     p.add_argument("-o", "--out-dir", default="site")
     p.add_argument("--goatcounter", help="count visits with this GoatCounter code (or set GOATCOUNTER_CODE)")

@@ -142,6 +142,12 @@ class Project(object):
         return default
 
     @property
+    def front(self):
+        """pages.front from edugame.json (a full-screen game's front page on its site), or None."""
+        front = (self.data.get("pages") or {}).get("front")
+        return front if isinstance(front, dict) else None
+
+    @property
     def menu(self):
         """pages.menu from edugame.json (the site's menu page), or None."""
         return (self.data.get("pages") or {}).get("menu")
@@ -266,6 +272,7 @@ class Project(object):
 
     def config(self):
         """What edugame.js needs, written to edugame-config.js."""
+        files = self.files()
         cfg = {
             "id": self.id,
             "type": self.type,
@@ -275,11 +282,13 @@ class Project(object):
             "color": self.color,
             "options": self.data.get("options", {}),
             # The content files in this build, so the helper only asks for files that are there.
-            "content": [rel for rel in self.files() if self.is_content(rel)],
+            "content": [rel for rel in files if self.is_content(rel)],
             # The About panel (ⓘ): the licence and authors, and whether to list togetherings' other games (on for
             # their games, by id; "about": {"more_games": false} turns it off, true turns it on for any game).
             "about": {"license": self.license, "authors": self.authors, "more_games": self.more_games},
         }
+        if self.icon and self.icon in files:
+            cfg["icon"] = self.icon   # beside the title in the kit's header
         if self.package:
             cfg["package"] = {"id": self.package["id"], "title": self.package.get("title") or "title",
                               "config": self.package.get("config", {})}
@@ -429,7 +438,7 @@ def load(folder):
             if key not in default:
                 problems.append("lang/%s.json needs the word %s: the title of a menu card (pages.menu.groups, or a "
                                 "package's menu group)." % (languages[0], key))
-        for key, what in menu_words(data):
+        for key, what in menu_words(data) + front_words(data):
             if key not in default:
                 problems.append("lang/%s.json needs the word %s: %s." % (languages[0], key, what))
     if problems:
@@ -476,8 +485,11 @@ def _check_more(data, folder, problems, languages):
     """The options, content and packages sections."""
     options = data.get("options", {})
     if not isinstance(options, dict) or options.get("theme", "auto") not in ("auto", "light", "dark") \
-            or not isinstance(options.get("header", True), bool):
-        problems.append('options must be like {"theme": "auto" (or "light", "dark"), "header": true}.')
+            or not isinstance(options.get("header", True), bool) or not isinstance(options.get("footer", True), bool):
+        problems.append('options must be like {"theme": "auto" (or "light", "dark"), "header": true, "footer": true}.')
+    else:
+        _check_choice_list(options, "buttons", BUTTONS, "options", problems)
+        _check_choice_list(options, "panel", PANEL_PARTS, "options", problems)
     content = data.get("content", [])
     if not isinstance(content, list) or not all(isinstance(d, str) and d and ".." not in d.split("/") for d in content):
         problems.append('content must list folders inside the game, like ["words", "maps"].')
@@ -530,6 +542,22 @@ def menu_title_words(data):
         if isinstance(g, str) and g and g not in ids:
             ids.add(g)
             out.append("menu.%s_heading" % g)
+    return out
+
+
+def front_words(data):
+    """The words a full-screen game's front page shows in How to play: [(word, what it is)] (pages.front.keys)."""
+    front = (data.get("pages") or {}).get("front") if isinstance(data.get("pages"), dict) else None
+    out = []
+    for part in (front.get("keys") if isinstance(front, dict) and isinstance(front.get("keys"), list) else []):
+        if not isinstance(part, dict):
+            continue
+        if isinstance(part.get("title"), str) and part["title"]:
+            out.append((part["title"], "a heading in the front page's keys (pages.front.keys)"))
+        for row in part.get("keys", []) if isinstance(part.get("keys"), list) else []:
+            for key in ("label", "does"):
+                if isinstance(row, dict) and isinstance(row.get(key), str) and row[key]:
+                    out.append((row[key], "a key's %s on the front page (pages.front.keys)" % key))
     return out
 
 
@@ -596,14 +624,54 @@ def _check_menu_keys(data, menu, problems):
                                 'Give it another mark.' % (ids[0], key, 10 if key == "0" else key, where(scope)))
 
 
+#: The header's buttons (options.buttons, pages.front.buttons) and the Options panel's parts (options.panel,
+#: pages.front.options).
+BUTTONS = ("how_to_play", "about", "options")
+PANEL_PARTS = ("appearance", "text_size", "language", "game")
+
+
+def _check_choice_list(cfg, key, allowed, where, problems):
+    value = cfg.get(key)
+    if value is None:
+        return
+    if not isinstance(value, list) or not all(v in allowed for v in value) or len(set(value)) != len(value):
+        problems.append('%s.%s must list some of %s, once each.' % (where, key, ", ".join('"%s"' % a for a in allowed)))
+
+
+def _check_front(data, front, problems):
+    """pages.front: a full-screen game's front page."""
+    if not isinstance(front, dict) or [k for k in front if k not in ("buttons", "options", "keys")]:
+        problems.append('pages.front must be like {"buttons": ["how_to_play", "about", "options"], '
+                        '"options": ["appearance", "text_size"], "keys": [...]} (a full-screen game\'s front page).')
+        return
+    _check_choice_list(front, "buttons", BUTTONS, "pages.front", problems)
+    _check_choice_list(front, "options", [p for p in PANEL_PARTS if p != "game"], "pages.front", problems)
+    keys = front.get("keys", [])
+    good = isinstance(keys, list) and all(
+        isinstance(part, dict) and isinstance(part.get("keys", []), list) and all(
+            isinstance(r, dict) and isinstance(r.get("does"), str) and isinstance(r.get("keys", []), list)
+            and all(isinstance(k, str) and k for k in r.get("keys", [])) and isinstance(r.get("label", ""), str)
+            and (r.get("keys") or r.get("label"))
+            for r in part.get("keys", [])) and isinstance(part.get("title", ""), str)
+        for part in keys)
+    if not good:
+        problems.append('pages.front.keys lists the keys the front page\'s How to play shows, like [{"title": '
+                        '"keys.playing", "keys": [{"keys": ["ArrowUp", "w"], "does": "keys.up"}]}] (words in lang/).')
+    if (data.get("pages") or {}).get("menu"):
+        problems.append('pages.front is for a full-screen game without a menu page: a game with pages.menu opens on its menu.')
+
+
 def _check_pages(data, folder, problems):
     """The pages section: {"goatcounter": "code", "menu": {"page": "menu.html", "files": [...]}}. (pages.menu.offline,
     which named the standalone copy before 0.3.12, is still allowed: the copy is always <game>-standalone-<version>.zip.)"""
     cfg = data.get("pages", {})
     if not isinstance(cfg, dict) or not isinstance(cfg.get("goatcounter", ""), str) \
-            or [k for k in cfg if k not in ("goatcounter", "menu")]:
-        problems.append('pages must be like {"goatcounter": "your-code", "menu": {"page": "menu.html"}} (for the site only).')
+            or [k for k in cfg if k not in ("goatcounter", "menu", "front")]:
+        problems.append('pages must be like {"goatcounter": "your-code", "menu": {"page": "menu.html"}} or '
+                        '{"front": {...}} (for the site only).')
         return
+    if "front" in cfg:
+        _check_front(data, cfg["front"], problems)
     menu = cfg.get("menu")
     if menu is None:
         return

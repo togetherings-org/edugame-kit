@@ -12,8 +12,8 @@ These come with the kit, in every game:
 - **Text size**: Normal, Larger, and Largest, in Options.
 - **High contrast** on the kit's header and panels: text 4.5:1 against its background, and 3:1 for the edges of
   things to press, in both themes.
-- **A list of keys** (⌨, or the `?` key) for the game's keyboard controls.
-- **Screen reader names** for the header's buttons (⌨ ⓘ ⚙), in the player's language, and panels that keep the
+- **How to play** (?, or the `?` key): the game's rules and its keyboard controls.
+- **Screen reader names** for the header's buttons (? ⓘ ⚙), in the player's language, and panels that keep the
   keyboard inside while they're open (Escape closes them).
 - **The player's language**, chosen in Options, with the words for the keys of that language's usual keyboard.
 

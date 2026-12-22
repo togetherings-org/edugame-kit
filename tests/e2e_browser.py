@@ -258,6 +258,31 @@ def check_options(browser, base, shots):
         page.screenshot(path=os.path.join(shots, "6-about.png"))
     page.keyboard.press("Escape")
     assert panel.is_hidden() and frame.locator(":focus").get_attribute("class") == "eg-about-button"
+    # The header: the icon beside the name, then How to play (?), About and Options
+    assert frame.locator(".eg-header .eg-icon").get_attribute("src") == "icon.svg"
+    assert [b.get_attribute("aria-label") for b in frame.locator(".eg-header .eg-buttons button").all()] == \
+        ["How to play", "About", "Options"]
+    frame.locator(".eg-how-button").click()
+    how = frame.locator(".eg-how .eg-card")
+    how.wait_for()
+    assert how.locator("h2").inner_text() == "How to play" and "Turn over two cards" in how.inner_text()
+    if shots:
+        page.screenshot(path=os.path.join(shots, "6-how-to-play.png"))
+    page.keyboard.press("Escape")
+    assert frame.locator(".eg-how").count() == 0
+    frame.locator("body").press("?")                                       # the ? key opens it too
+    how.wait_for()
+    page.keyboard.press("Escape")
+    # A game's Back button: at the start of the header, running the game's own action
+    frame.locator("body").evaluate("() => EduGame.setBack({run: function () { window.backed = true; }})")
+    back = frame.locator(".eg-header > .eg-back")
+    assert back.inner_text() == "Back" and frame.locator(".eg-header > :first-child").get_attribute("class") == "eg-menu-link eg-back"
+    if shots:
+        page.screenshot(path=os.path.join(shots, "6-back.png"))
+    back.click()
+    assert frame.locator("body").evaluate("() => window.backed") is True
+    frame.locator("body").evaluate("() => EduGame.setBack(null)")
+    assert back.count() == 0
     assert frame.locator(".eg-about").count() == 0, "a closed About leaves the page"
     assert frame.locator("body").evaluate("() => EduGame.keyName('Enter') + '|' + EduGame.keyName('PageUp')") == "Enter|Page Up"
     frame.locator(".eg-options-button").click()
@@ -332,43 +357,140 @@ def check_lessons(page, base):
     page.locator("#as-kolibri").uncheck()
 
 
-def check_pages_counting(browser, shots):
-    """The GitHub Pages site counts page views and rounds with GoatCounter (stubbed here: no network)."""
+def _serve_site(site):
     import functools
     from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-    from edugame import pages
-
-    site = tempfile.mkdtemp(prefix="edugame-site-")
-    pages.build_pages(projects.load(NUMBER_HUNT), site, goatcounter="example", repo="togetherings-org/edugame-kit")
     class Quiet(SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
 
-    handler = functools.partial(Quiet, directory=site)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=site))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    base = "http://127.0.0.1:%d/" % server.server_address[1]
+    return server, "http://127.0.0.1:%d/" % server.server_address[1]
+
+
+def _stub_counting(page, views=1234):
+    """Instead of GoatCounter's script, a stand-in that remembers what it was asked to count; and its counter."""
+    page.route("**/gc.zgo.at/count.js", lambda route: route.fulfill(
+        content_type="text/javascript",
+        body="window.counted = []; window.goatcounter = { count: function (v) { window.counted.push(v); },"
+             " get_data: function () { return { p: location.pathname }; } };"))
+    page.route("**/example.goatcounter.com/counter/**", lambda route: route.fulfill(
+        content_type="application/json", headers={"Access-Control-Allow-Origin": "*"},
+        body=json.dumps({"count": "{:,}".format(views)})))
+
+
+def check_pages_counting(browser, shots):
+    """A game's website (not full screen): the bare address is the game, with Download and the kit's footer at the
+    bottom of its page, and GoatCounter (stubbed here: no network) counts page views and rounds, and shows the views."""
+    from edugame import pages
+
+    site = tempfile.mkdtemp(prefix="edugame-site-")
+    pages.build_pages(projects.load(NUMBER_HUNT), site, goatcounter="example", repo="togetherings-org/edugame-kit")
+    server, base = _serve_site(site)
     try:
-        page = browser.new_page(viewport={"width": 1000, "height": 760})
-        # Instead of GoatCounter's script, a stand-in that remembers what it was asked to count.
-        page.route("**/gc.zgo.at/count.js", lambda route: route.fulfill(
-            content_type="text/javascript",
-            body="window.counted = []; window.goatcounter = { count: function (v) { window.counted.push(v); } };"))
-        page.goto(base)
-        page.locator("a.play").wait_for()
+        for scheme in ("light", "dark"):
+            page = browser.new_page(viewport={"width": 1000, "height": 760}, color_scheme=scheme)
+            _stub_counting(page)
+            page.goto(base)
+            page.locator(".eg-header .eg-icon").wait_for()
+            assert page.locator(".eg-header .eg-icon").get_attribute("src") == "icon.svg"
+            page.locator("[data-eg=get] h2:has-text('Download Number Hunt')").wait_for()
+            page.locator("[data-eg=footer] [data-eg=views]:has-text('Views for this page: 1,234')").wait_for()
+            assert page.locator("[data-eg=views] a").inner_text() == "stats by GoatCounter"
+            if shots:
+                page.screenshot(path=os.path.join(shots, "5-github-pages-%s.png" % scheme), full_page=True)
+            if scheme == "light":
+                page.locator("#btn-start").click()
+                binary_search(page)
+                page.locator("#done:not([hidden])").wait_for()
+                page.wait_for_function("window.counted && window.counted.length >= 2")
+                paths = page.evaluate("window.counted.map(function (c) { return c.path + (c.event ? ' (event)' : ''); })")
+                assert paths == ["/round-started (event)", "/round-finished (event)"], paths
+                page.goto(base + "play/?lang=fr")                   # an old link: to the game, in French
+                page.wait_for_url(base + "?lang=fr")
+                page.locator("html[lang=fr]").wait_for()
+            page.close()
+        phone = browser.new_page(viewport={"width": 390, "height": 800}, is_mobile=True)
+        _stub_counting(phone)
+        phone.goto(base)
+        phone.locator("[data-eg=views]:has-text('1,234')").wait_for()
+        assert phone.evaluate("document.documentElement.scrollWidth") <= 390
         if shots:
-            page.screenshot(path=os.path.join(shots, "5-github-pages.png"), full_page=True)
-        page.locator("a.play").click()
-        page.locator("#btn-start").click()
-        binary_search(page)
-        page.locator("#done:not([hidden])").wait_for()
-        page.wait_for_function("window.counted && window.counted.length >= 2")
-        paths = page.evaluate("window.counted.map(function (c) { return c.path + (c.event ? ' (event)' : ''); })")
-        assert paths == ["/play/round-started (event)", "/play/round-finished (event)"], paths
-        page.close()
+            phone.screenshot(path=os.path.join(shots, "5-github-pages-phone.png"), full_page=True)
+        phone.close()
     finally:
         server.shutdown()
+
+
+def check_front_page(browser, shots):
+    """A full-screen game (pages.front): its front page has the kit's header with the buttons it names, Play for each
+    language, Download and the footer; Options there has only what reaches the game, and the choice does."""
+    import shutil
+
+    from edugame import pages
+
+    work = tempfile.mkdtemp(prefix="edugame-front-")
+    folder = os.path.join(work, "memory-match")
+    shutil.copytree(MEMORY, folder)
+    with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    data["options"] = dict(data.get("options", {}), header=False)
+    data["pages"] = {"front": {"buttons": ["how_to_play", "about", "options"], "options": ["appearance", "text_size"],
+                               "keys": [{"keys": [{"keys": ["Enter"], "does": "again"}]}]}}
+    with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    site = os.path.join(work, "site")
+    pages.build_pages(projects.load(folder), site, goatcounter="example", repo="owner/game")
+    server, base = _serve_site(site)
+    try:
+        for scheme in ("light", "dark"):
+            page = browser.new_page(viewport={"width": 1000, "height": 760}, color_scheme=scheme)
+            _stub_counting(page, 42)
+            page.goto(base)
+            header = page.locator(".eg-header")
+            header.locator(".eg-title:has-text('Memory Match')").wait_for()
+            assert header.locator(".eg-icon").get_attribute("src") == "play/icon.svg"
+            assert [b.get_attribute("aria-label") for b in header.locator(".eg-buttons button").all()] == \
+                ["How to play", "About", "Options"]
+            page.locator("[data-eg=get] h2:has-text('Download Memory Match')").wait_for()
+            page.locator("footer [data-eg=views]:has-text('Views for this page: 42')").wait_for()
+            if shots:
+                page.screenshot(path=os.path.join(shots, "8-front-page-%s.png" % scheme), full_page=True)
+            page.close()
+        page = browser.new_page(viewport={"width": 1000, "height": 760}, color_scheme="light")
+        _stub_counting(page)
+        page.goto(base)
+        page.locator(".eg-how-button").click()
+        panel = page.locator(".eg-how .eg-card")
+        panel.wait_for()
+        assert "Turn over two cards" in panel.locator(".eg-rules").inner_text()
+        assert panel.locator(".eg-keys-heading").inner_text() == "Keyboard" and "Play again" in panel.locator("dl").inner_text()
+        if shots:
+            page.screenshot(path=os.path.join(shots, "8-front-page-how-to-play.png"))
+        page.keyboard.press("Escape")
+        page.locator(".eg-options-button").click()
+        card = page.locator(".eg-card")
+        assert card.locator("legend").all_inner_texts() == ["Appearance", "Text size"]
+        card.locator("input[name=eg-theme][value=dark]").check()
+        page.locator(".eg-actions .eg-primary").click()
+        page.locator("a.play").click()                          # the choice reaches the game
+        page.wait_for_url(base + "play/")
+        page.locator("html[data-theme=dark]").wait_for()
+        assert page.locator(".eg-header").count() == 0          # the game itself stays full screen
+        page.close()
+        phone = browser.new_page(viewport={"width": 390, "height": 800}, is_mobile=True)
+        _stub_counting(phone)
+        phone.goto(base)
+        phone.locator(".eg-header .eg-title").wait_for()
+        assert phone.evaluate("document.documentElement.scrollWidth") <= 390
+        if shots:
+            phone.screenshot(path=os.path.join(shots, "8-front-page-phone.png"), full_page=True)
+        phone.close()
+    finally:
+        server.shutdown()
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def check_site(browser, shots):
@@ -423,6 +545,9 @@ def check_site(browser, shots):
         page.locator("input[name=eg-language][value=fr]").check()
         page.locator(".eg-actions .eg-primary").click()
         page.wait_for_url("**/game/fr/lesson-01/")
+        page.evaluate("EduGame.setBack({run: function () {}})")    # a game's Back takes the menu link's place
+        assert page.locator(".eg-menu-link:visible").count() == 1 and page.locator(".eg-back").is_visible()
+        page.evaluate("EduGame.setBack(null)")
         page.locator(".eg-menu-link").click()
         page.wait_for_url("**/game/fr/")
         page.goto(base + "play/lesson-01/?lang=en")            # an old address, with an old link's language
@@ -746,7 +871,7 @@ def check_starter_menu(browser, shots):
         page.keyboard.press("Escape")
         assert page.evaluate("dlg.isOpen()") is False and page.evaluate("document.getElementById('dlg').hidden")
         assert "next" in focused(), focused()                                   # the keyboard goes back
-        # EduGame.addKeys: a ⌨ button beside Options, the list of keys (? and /), keys the kit runs, the hint
+        # EduGame.addKeys: How to play (?) beside About and Options, with the keys (? and /), keys the kit runs, the hint
         page.evaluate("""() => {
             window.ran = 0;
             EduGame.addKeys({ id: 'menu', title: 'kit.menu', hint: 'kit.menu_next', keys: [
@@ -759,13 +884,13 @@ def check_starter_menu(browser, shots):
                 { keys: ['k'], label: 'kit.theme_auto', does: 'kit.theme_auto_hint' } ] });
         }""")
         assert page.locator(".eg-header .eg-buttons .eg-keys-button + .eg-about-button + .eg-options-button").count() == 1
-        assert page.get_attribute(".eg-keys-button", "aria-label") == "Touches du clavier"
+        assert page.get_attribute(".eg-keys-button", "aria-label") == "Comment jouer"
         rows = testing.check_keys_list(page)
         assert rows == [("Menu", None), ("← / → / ↑ / ↓", "Aller à la leçon la plus proche dans ce sens"),     # the menu's
                         ("Début / Fin", "La première ou la dernière leçon"),                                 # own keys
                         ("1", "Ouvrir la leçon qui porte ce numéro, dans ce groupe"),
                         ("Menu", None), ("Menu", "Leçons"), ("Appliquer", "Retour"), ("Langue", "Apparence"),
-                        ("? /", "Cette liste")], rows
+                        ("? /", "Ce panneau")], rows
         page.evaluate("window.otherOn = true")
         rows = testing.check_keys_list(page, keys=("?",))
         assert rows[0] == ("Menu", None) and rows[-2:] == [("Options", None), ("Auto", "(suit le réglage clair ou sombre de cet appareil)")], rows
@@ -971,6 +1096,7 @@ def main():
             for folder in (SAVED, os.path.join(TEMPLATES, "scored"), NUMBER_HUNT):
                 check_play_steps(browser, folder, None)
             check_pages_counting(browser, shots)
+            check_front_page(browser, shots)
             check_site(browser, shots)
             check_starter_menu(browser, shots)
             check_menu_sections(browser, shots)

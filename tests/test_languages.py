@@ -210,6 +210,7 @@ def test_a_site_names_each_language_in_itself(tmp_path):
             words = json.load(f)
         words["title"] = "Bobo na Mi"
         write(folder, "lang/%s.json" % code, json.dumps(words, ensure_ascii=False))
+    edit(folder, lambda d: d.update(pages={"front": {}}))   # a full-screen game, with a front page
     site = str(tmp_path / "site")
     pages.build_pages(projects.load(folder), site)
     with open(os.path.join(site, "index.html"), encoding="utf-8") as f:

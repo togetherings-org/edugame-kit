@@ -1,42 +1,47 @@
 """
-A GitHub Pages site for a game: a front page, and the game itself to play in
-the browser. Standard library only.
+A GitHub Pages site for a game. Standard library only. What the site's bare address shows depends on the game:
+
+* **A game with packages and a menu page** (``"pages": {"menu": {"page": "menu.html"}}``) gets a site of pages
+  (build_site, docs/platforms/GITHUB_PAGES.md): each package in each language at its own address, and the game's
+  menu for each language.
+* **A full-screen game** (``"pages": {"front": {...}}``, like Bobo na Mi and Plenty Heaps) gets a front page: the
+  kit's header (icon, title and the buttons pages.front.buttons names), a Play button for each language, "Download
+  {game}" and the kit's footer. The game is at play/.
+* **Any other game** opens straight into the game at the bare address. The kit adds "Download {game}" and its
+  footer at the bottom of the game's page (or fills the page's own data-eg="get" and data-eg="footer"). Old links
+  to play/ go there too.
+
+(A game with packages but no menu page still gets the front page of before, listing them: give it a menu.)
 
     site/
-      index.html         the front page: title, description, Play, languages, where to get the game
-      play/              the game, built as for any other platform (saves stay in the browser)
+      index.html         the game (or the front page, or the menu in the visitor's language)
+      play/              old links: go to the game (a full-screen game: the game itself)
       .nojekyll          tells GitHub Pages to serve the files as they are
 
-Visits can be counted with GoatCounter (goatcounter.com), which uses no
-cookies. Its script is added **only here**: never to the zips for Kolibri,
-learning systems, RACHEL, Sugarizer or Kiwix (build.py doesn't know about it).
-The GoatCounter code comes from ``--goatcounter``, the GOATCOUNTER_CODE
-environment variable (the workflow sets it from a repository variable), or
+Visits can be counted with GoatCounter (goatcounter.com), which uses no cookies. Its script is added **only here**,
+on every page of the site: never to the zips for Kolibri, learning systems, RACHEL, Sugarizer or Kiwix, nor to the
+standalone copy (build.py refuses to write a release file that has it). The GoatCounter code comes from
+``--goatcounter``, the GOATCOUNTER_CODE environment variable (the workflow sets it from a repository variable), or
 ``"pages": {"goatcounter": "..."}`` in edugame.json.
 
-With counting on, each page view is counted (GoatCounter sees the path, like
-/my-game/play/), and so are rounds: the save helper announces "edugame:start"
-and "edugame:finish" on the page, and the script here counts them as events.
-The front page's footer then shows "Views for this page: 1,234 · stats by
-GoatCounter", read from GoatCounter's public counter, with the last part
-linking to the page on the dashboard. It stays hidden until the count loads,
-and needs GoatCounter's settings for a public dashboard and for visitor counts.
+With counting on, each page view is counted (GoatCounter sees the path, like /my-game/), and so are rounds: the
+save helper announces "edugame:start" and "edugame:finish" on the page, and the script here counts them as events.
+Every place on a page marked data-eg="views" (the kit's footer has one; a game can put one beside a credits line)
+then shows "Views for this page: 1,234 · stats by GoatCounter", read from GoatCounter's public counter, with the last
+part linking to the page on the dashboard. It stays empty until the count loads, and needs GoatCounter's settings
+for a public dashboard and for visitor counts. The helper only leaves the empty place: the words and the script
+are this file's, so no release file has them.
 
-A game with packages and a menu page (``"pages": {"menu": {"page": "menu.html"}}``)
-gets a site of its own instead (docs/platforms/GITHUB_PAGES.md): each package in each language at
-its own address, and the game's menu for each language.
+The site of pages also comes as one standalone copy (``standalone_zip``, <game>-standalone-<version>.zip): a single
+index.html that shows each page at #en/lesson-03, to use without Kolibri or the internet, since pages opened from a
+folder (file://) can't share a save in every browser.
 
-    site/
+    site/                   (a game with a menu)
       index.html            goes to the menu in the visitor's language
       en/index.html         the menu in English (the game's menu page)
       en/lesson-03/         a package in English
       en-gb/lesson-03/      the same package in British English
       play/lesson-03/       old addresses: go to the new one
-
-The same pages also come as one standalone copy (``standalone_zip``,
-<game>-standalone-<version>.zip): a single index.html that shows each page at
-#en/lesson-03, to use without Kolibri or the internet, since pages opened from
-a folder (file://) can't share a save in every browser.
 """
 import json
 import os
@@ -81,17 +86,34 @@ def tracker(code, events=True):
 
 
 def views(code):
-    """The footer's line with the page's views, filled in and shown by VIEWS_SCRIPT once GoatCounter answers."""
-    return (' <span id="gc-views" style="display:none">Views for this page: <span class="gc-views-n"></span> &middot; '
-            '<a href=%s>stats by GoatCounter</a></span>' % quoteattr("https://%s.goatcounter.com/" % code))
+    """The front page footer's place for the page's views, filled in by VIEWS_SCRIPT once GoatCounter answers."""
+    return ' <span data-eg="views"></span>'
 
 
+#: Fills every data-eg="views" place on the page (the kit's footer has one; a game can put others, like beside a map's
+#: credits) with "Views for this page: 1,234 · stats by GoatCounter", from GoatCounter's public counter, the last part
+#: linking to this page on the dashboard. Places that appear later (a footer the helper fills, a map opened) get it too.
+#: Stays empty if the counter can't be read (no script, an ad blocker, or a page with no views yet). The website's
+#: alone: it's added to each page here, never to a release file.
 VIEWS_SCRIPT = """<script>
-  // Shows this page's views from GoatCounter's public counter, with a link to this page on the dashboard.
-  // Stays hidden if the counter can't be read (no script, an ad blocker, or a page with no views yet).
   (function () {
-    var box = document.getElementById("gc-views"), tries = 0;
-    if (!box || !window.XMLHttpRequest) return;
+    var tries = 0, line = null;
+    if (!window.XMLHttpRequest || !document.querySelectorAll) return;
+    function fill() {
+      if (!line) return;
+      var places = document.querySelectorAll("[data-eg=views]");
+      for (var i = 0; i < places.length; i++) {
+        var p = places[i];
+        if (p.getAttribute("data-views") === line.n) continue;
+        p.setAttribute("data-views", line.n);
+        while (p.firstChild) p.removeChild(p.firstChild);
+        p.appendChild(document.createTextNode("Views for this page: " + line.text + " \\u00b7 "));
+        var a = document.createElement("a");
+        a.href = line.href;
+        a.textContent = "stats by GoatCounter";
+        p.appendChild(a);
+      }
+    }
     function show() {
       var gc = window.goatcounter, tag = document.querySelector("script[data-goatcounter]");
       if (!gc || !gc.get_data || !tag) {
@@ -106,9 +128,10 @@ VIEWS_SCRIPT = """<script>
         try { n = String(JSON.parse(x.responseText).count).replace(/[^0-9]/g, ""); } catch (e) { return; }
         if (x.status !== 200 || !n) return;
         var lang = document.documentElement.lang || "en";
-        box.querySelector(".gc-views-n").textContent = Number(n).toLocaleString(lang);
-        box.querySelector("a").href = base + "?filter=" + encodeURIComponent("at:start at:end in:path " + path);
-        box.style.display = "";
+        line = { n: n, text: Number(n).toLocaleString(lang),
+                 href: base + "?filter=" + encodeURIComponent("at:start at:end in:path " + path) };
+        fill();
+        if (window.MutationObserver) new MutationObserver(fill).observe(document.body, { childList: true, subtree: true });
       };
       x.send();
     }
@@ -160,41 +183,66 @@ def _language_name(project, code):
     return name or code
 
 
-def _play_links(project, href):
+def _play_links(project, href, key=None):
     """The Play button, and (with several languages) a link to play in each, named in that
     language ("English · Français"). Not the game's title in each language: many games keep
-    one name in every language (Bobo na Mi, Plenty Heaps), and the links would all look alike."""
-    out = '<a class="play" href="%s">Play</a>\n' % escape(href)
+    one name in every language (Bobo na Mi, Plenty Heaps), and the links would all look alike.
+    The helper puts "Play" and "Play in:" in the visitor's language (kit.play, kit.play_in)."""
+    out = '<a class="play" href="%s" data-t="kit.play">Play</a>\n' % escape(href)
     if len(project.languages) > 1:
-        out += '<p class="langs">Play in: ' + " · ".join(
+        out += '<p class="langs"><span data-t="kit.play_in">Play in:</span> ' + " · ".join(
             '<a href="%s?lang=%s" lang="%s">%s</a>' % (escape(href), escape(code), escape(code), escape(_language_name(project, code)))
             for code in project.languages) + "</p>\n"
     return out
 
 
+def _front_config(project, play, repo):
+    """The script, run before the helper on the front page, that makes the game's config (from play/) the front
+    page's: its header, buttons and Options (pages.front), the icon from play/, and where to download the game."""
+    front = project.front or {}
+    options = {"theme": (project.data.get("options") or {}).get("theme", "auto"), "header": True,
+               "buttons": front.get("buttons", ["how_to_play", "about"]),
+               "panel": front.get("options", ["appearance", "text_size", "language"])}
+    return ("<script>\n"
+            "  (function (c) {\n"
+            "    if (!c) return;\n"
+            "    c.front = true;\n"
+            "    c.options = %s;\n"
+            "    c.links = %s;\n"
+            "    if (c.icon) c.icon = %s + c.icon;\n"
+            "    delete c.package; delete c.site;\n"
+            "  })(window.EDUGAME_CONFIG);\n"
+            "</script>\n" % (json.dumps(options), json.dumps(site_links(project, repo)), json.dumps(play)))
+
+
+def _front_keys(project):
+    """The front page's keys (pages.front.keys) for its How to play: shown, never run (the game isn't here)."""
+    parts = (project.front or {}).get("keys", [])
+    if not parts:
+        return ""
+    calls = "".join("  EduGame.addKeys(%s);\n" % json.dumps(dict(part, id="front-%d" % i), ensure_ascii=False)
+                    for i, part in enumerate(parts))
+    return "<script>\n" + calls + "</script>\n"
+
+
 def front_page(project, repo=None, counter="", packages=None, links="", code=None):
-    """The site's index.html. ``packages``: [(package's project, its folder)] for a game with packages.
-    ``code``: the GoatCounter code, for the footer's line with the page's views."""
+    """The front page (index.html) of a full-screen game, or of a game with packages and no menu.
+    ``packages``: [(package's project, its folder)] for a game with packages. ``code``: the GoatCounter code, for
+    the footer's views. The helper (from play/) draws the header and fills Download and the footer, in the
+    visitor's language."""
     if packages:
         lang_links = "".join(
-            '<section class="package">\n<h2>%s</h2>\n<p>%s</p>\n%s</section>\n' % (
-                escape(v.title), escape(v.description), _play_links(v, "play/%s/" % folder))
+            '<section class="package">\n<h2%s>%s</h2>\n<p%s>%s</p>\n%s</section>\n' % (
+                ' data-t="%s"' % escape(v.package["title"]) if v.package.get("title") else "", escape(v.title),
+                ' data-t="%s"' % escape(v.package["description"]) if v.package.get("description") else "",
+                escape(v.description), _play_links(v, "play/%s/" % folder))
             for v, folder in packages)
+        play = "play/%s/" % packages[0][1]
     else:
         lang_links = _play_links(project, "play/")
-    icon_dir = "play/%s/" % packages[0][1] if packages else "play/"
-    icon = '<img class="icon" src="%s%s" alt="">' % (icon_dir, escape(project.icon)) if project.icon else ""
-    get = ""
-    if repo:
-        base = "https://github.com/%s" % repo
-        get = ('<section class="get">\n<h2>Download %s</h2>\n' % escape(project.title) +
-               '<p>Download the game from the <a href="%s/releases/latest">latest release</a>. The same zip works in:</p>\n'
-               '<ul>\n<li><b>Kolibri</b>: upload it to a channel in Kolibri Studio</li>\n'
-               '<li><b>Moodle</b> and other learning systems: add it as a SCORM package</li>\n'
-               '<li><b>RACHEL</b>: unzip it into the modules folder</li>\n</ul>\n'
-               '<p>There are also files for Sugarizer and Kiwix. <a href="%s">The game\'s code</a> is on GitHub.</p>\n'
-               '</section>\n' % (base, base))
-    kind = "Your progress is kept in this browser." if project.type == "saved" else \
+        play = "play/"
+    kind = "kit.kept_saved" if project.type == "saved" else "kit.kept_scored"
+    kind_text = "Your progress is kept in this browser." if project.type == "saved" else \
         "Your results are kept in this browser."
     return """<!doctype html>
 <html lang="%(lang)s">
@@ -204,17 +252,14 @@ def front_page(project, repo=None, counter="", packages=None, links="", code=Non
 <title>%(title)s</title>
 <meta name="description" content=%(desc_attr)s>
 %(links)s<style>
-  :root { --accent: %(color)s; --bg: #f6f7f8; --panel: #fff; --text: #1d232b; --muted: #5a6470; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #14171b; --panel: #1d2127; --text: #e9edf1; --muted: #a5afba; } }
+  :root { --bg: #f6f7f8; --panel: #fff; --text: #1d232b; --muted: #5a6470; --eg-panel: #fff; --eg-text: #1d232b; }
+  [data-theme=dark] { --bg: #14171b; --panel: #1d2127; --text: #e9edf1; --muted: #a5afba; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 17px/1.55 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  main { max-width: 40rem; margin: 0 auto; padding: 2.5rem 16px 3rem; }
-  header { display: flex; gap: 1rem; align-items: center; }
-  .icon { width: 72px; height: 72px; border-radius: 16px; }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 0; }
-  .desc { font-size: 1.15rem; color: var(--muted); }
+  body { margin: 0; font: 1.0625rem/1.55 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 16px 1rem; }
+  .desc { font-size: 1.15rem; color: var(--muted); margin-top: 0; }
   .play { display: inline-block; margin: .75rem 0 .5rem; padding: .75rem 1.6rem; border-radius: 12px;
-          background: var(--accent); color: #fff; font-weight: 600; font-size: 1.1rem; text-decoration: none; }
+          background: var(--eg-accent); color: #fff; font-weight: 600; font-size: 1.1rem; text-decoration: none; }
   .play:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
   .note, .langs { color: var(--muted); font-size: .95rem; }
   a { color: inherit; }
@@ -223,55 +268,57 @@ def front_page(project, repo=None, counter="", packages=None, links="", code=Non
   .package p { margin: .25rem 0; }
   .get { margin-top: 2.5rem; padding: 1rem 1.25rem; background: var(--panel); border-radius: 12px; }
   .get h2 { font-size: 1.15rem; margin: .25rem 0; }
-  footer { margin-top: 2rem; color: var(--muted); font-size: .85rem; }
+  .get[hidden] { display: none; }
+  footer { max-width: 40rem; margin: 1rem auto 2rem; padding: 0 16px; color: var(--muted); font-size: .85rem; }
 </style>
 %(counter)s</head>
 <body>
 <main>
-<header>%(icon)s<h1>%(title)s</h1></header>
-<p class="desc">%(desc)s</p>
+<p class="desc" data-t="description">%(desc)s</p>
 %(langs)s
-<p class="note">%(kind)s Nothing is sent to a teacher from this page.</p>
-%(get)s
-<footer>Made with <a href="https://github.com/togetherings-org/edugame-kit">Edugame Kit</a>.%(counted)s</footer>
+<p class="note" data-t="%(kind)s">%(kind_text)s</p>
+<section class="get" data-eg="get" hidden></section>
 </main>
-%(views_script)s</body>
+<footer data-eg="footer">Made with <a href="https://github.com/togetherings-org/edugame-kit">Edugame Kit</a>.%(views)s</footer>
+<script src="%(play)sedugame-config.js"></script>
+%(config)s<script src="%(play)sedugame.js"></script>
+%(keys)s%(views_script)s</body>
 </html>
 """ % {
         "lang": escape(project.language), "title": escape(project.title), "desc": escape(project.description),
-        "desc_attr": quoteattr(project.description), "color": project.color, "icon": icon, "langs": lang_links,
-        "links": links,
-        "kind": kind, "get": get, "counter": counter,
-        "counted": (" Visits are counted with GoatCounter, without cookies." if counter else "") +
-                   (views(code) if counter and code else ""),
+        "desc_attr": quoteattr(project.description), "langs": lang_links, "links": links, "play": escape(play),
+        "kind": kind, "kind_text": kind_text, "counter": counter,
+        "views": views(code) if counter and code else "",
+        "config": _front_config(project, play, repo), "keys": _front_keys(project),
         "views_script": VIEWS_SCRIPT if counter and code else "",
     }
 
 
-def _site_game(project, folder, counter, links=""):
-    """One playable copy of the game, for the web only."""
-    build.build_folder(project, folder)
-    # The platform files would just confuse visitors.
-    for extra in ("imsmanifest.xml", "rachel-index.php", "rachel-icon.png", "edugame-hub.json"):
-        path = os.path.join(folder, extra)
-        if os.path.exists(path):
-            os.remove(path)
-    if counter or links:
+def _site_game(project, folder, counter, head="", **extra):
+    """One playable copy of the game, for the web only: ``head`` and ``counter`` go into its page's head, ``extra``
+    into its config (like links)."""
+    os.makedirs(folder, exist_ok=True)
+    for name, data in build.entries(project, **extra):
+        # The platform files would just confuse visitors.
+        if name in PLATFORM_FILES:
+            continue
+        _write(os.path.join(folder, *name.split("/")), data)
+    if counter or head:
         entry = os.path.join(folder, *project.entry.split("/"))
         with open(entry, encoding="utf-8") as f:
             html = f.read()
         with open(entry, "w", encoding="utf-8") as f:
-            f.write(_inject(html, links + counter))
+            f.write(_inject(html, head + counter))
 
 
 def build_pages(project, target, goatcounter=None, repo=None, events=True):
     """Write the site into ``target`` (emptied first). Returns the GoatCounter code used, or None.
 
-    A game with packages gets each one at play/<package id>/, listed on the front page; with a menu
-    page (pages.menu), a site of pages instead (build_site).
+    A game with a menu page (pages.menu) gets a site of pages (build_site); a full-screen game (pages.front), or a
+    game with packages and no menu, a front page with the game at play/; any other game opens straight into the game.
     """
     code = goatcounter_code(project, goatcounter)
-    counter = tracker(code, events) if code else ""
+    counter = tracker(code, events) + VIEWS_SCRIPT if code else ""
     if os.path.isdir(target):
         shutil.rmtree(target)
     # Built in a folder of its own, then moved into place: the target is often inside the game's folder
@@ -291,21 +338,44 @@ def _build_pages(project, target, code, counter, repo):
     if project.menu and project.packages():
         build_site(project, target, counter, repo=repo)
         return
-    links = site_icons(project, target)
     play = os.path.join(target, "play")
     packages = []
-    if project.packages():
-        for pkg in project.packages():
-            v = project.variant(pkg["id"])
-            _site_game(v, os.path.join(play, pkg["id"]), counter, icon_links(links, "../../"))
-            packages.append((v, pkg["id"]))
+    if project.packages() or project.front is not None:
+        if project.packages():
+            for pkg in project.packages():
+                packages.append((project.variant(pkg["id"]), pkg["id"]))
+        links = site_icons(project, target)
+        for v, folder in packages:
+            _site_game(v, os.path.join(play, folder), counter, icon_links(links, "../../"))
+        if not packages:
+            _site_game(project, play, counter, icon_links(links, "../"))
+        # The front page has its own views script (after its footer); the tracker alone here
+        front_counter = tracker(code) if code else ""
+        with open(os.path.join(target, "index.html"), "w", encoding="utf-8") as f:
+            f.write(front_page(project, repo, front_counter, packages, icon_links(links), code))
+        kind = "front"
     else:
-        _site_game(project, play, counter, icon_links(links, "../"))
-    with open(os.path.join(target, "index.html"), "w", encoding="utf-8") as f:
-        f.write(front_page(project, repo, counter, packages, icon_links(links), code))
+        # The game itself at the bare address, with where to download it (config.links)
+        _site_game(project, target, "", links=site_links(project, repo))
+        links = site_icons(project, target)
+        entry = os.path.join(target, *project.entry.split("/"))
+        prefix = os.path.relpath(target, os.path.dirname(entry)).replace(os.sep, "/") + "/"
+        prefix = "" if prefix == "./" else prefix
+        with open(entry, encoding="utf-8") as f:
+            html = f.read()
+        with open(entry, "w", encoding="utf-8") as f:
+            f.write(_inject(html, icon_links(links, prefix) + counter))
+        if project.entry != "index.html":
+            _write(os.path.join(target, "index.html"),
+                   _redirect_page(project.title, "location.replace(%s + location.search + location.hash);"
+                                  % json.dumps(project.entry), project.entry).encode("utf-8"))
+        # Old links to play/ (with ?lang=): to the game
+        _write(os.path.join(play, "index.html"), _redirect_page(
+            project.title, "location.replace('../' + location.search + location.hash);", "../").encode("utf-8"))
+        kind = "game"
     open(os.path.join(target, ".nojekyll"), "w").close()
     with open(os.path.join(target, "site.json"), "w", encoding="utf-8") as f:
-        json.dump({"game": project.id, "version": project.version, "goatcounter": bool(code),
+        json.dump({"game": project.id, "version": project.version, "goatcounter": bool(code), "kind": kind,
                    "packages": [folder for _, folder in packages]}, f)
 
 

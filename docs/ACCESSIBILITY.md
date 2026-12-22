@@ -16,7 +16,7 @@ makes one; a game made before 0.6.6 can copy `edugame/templates/repo/ACCESSIBILI
 - **High contrast where it matters, by default:** the kit's panels and header, the starters and the starter menu
   reach 4.5:1 for text and 3:1 for the edges of things to press, in both themes. **`edugame check` notes** a
   game's colours that may not (below).
-- **The header's symbols** (⌨ ⓘ ⚙) and other common ones (✓ ✗ ★ arrows) come from the kit's own small font,
+- **The header's symbols** (? ⓘ ⚙) and other common ones (✓ ✗ ★ arrows) come from the kit's own small font,
   inside the helper: old phones show them, newer ones don't turn them into coloured emoji, and they take the
   text's colour. `class="eg-symbol"` uses it in a game.
 - **The Options panel** holds the keyboard while it's open: Tab stays inside it, Escape cancels, Enter on a choice
@@ -25,8 +25,9 @@ makes one; a game made before 0.6.6 can copy `edugame/templates/repo/ACCESSIBILI
   (from nowhere, to "Next"), Home and End to the first and last, 1-9 for the package with that number and 0 for
   10 (in the card you're in, with `"numbers": "card"`), and a mark's key with `"mark_keys": true`. They're in the
   list of keys like a game's own (platforms/GITHUB_PAGES.md).
-- **Your list of keys** (`EduGame.addKeys`, below): a ⌨ button beside Options in the header, the list of keys
-  (also `?` and `/`), keys the kit runs for you, digits matched by their place on the keyboard, and a line of help
+- **How to play** (? in the header, and the `?` and `/` keys): the game's rules (`"how_to_play"` in `lang/`), then
+  its keys (HELPER.md), in a panel that holds the keyboard like Options.
+- **Your list of keys** (`EduGame.addKeys`, below): in How to play, keys the kit runs for you, digits matched by their place on the keyboard, and a line of help
   the first time a key is pressed. It warns about a key used in two places at once (below).
 - **Colour starting points**: Okabe-Ito answer colours, a pointing outline that shows on any colour, text only
   screen readers read, and a flash that stops when the device asks for less motion (below). Hover and the keyboard
@@ -52,8 +53,8 @@ EduGame.say(EduGame.t("find", { name: "Ghana" }));
 ```
 
 ### Your list of keys: `EduGame.addKeys`
-A game describes its keys in parts (a menu, a board), once, as the page starts. The kit then shows a ⌨ button
-beside Options, and opens the list of keys with it and with `?` and `/` (as an `EduGame.dialog`). A part is shown
+A game describes its keys in parts (a menu, a board), once, as the page starts. The kit then lists them in How to
+play, under the game's rules: ? in the header opens it, and so do the `?` and `/` keys (as an `EduGame.dialog`). A part is shown
 while its `when()` is true; headings show only when more than one part is in use, and each part's rows line up in
 the same two columns. Words are word keys from `lang/`, like any other words.
 
@@ -66,7 +67,7 @@ EduGame.addKeys({ id: "board", title: "keys.on_board", when: function () { retur
     { keys: ["0", "Home"], label: "keys.k_full", does: "keys.t_full", run: showAll },  // 0 by its place too
     { keys: ["f", "d"], label: "keys.k_flag", does: "keys.t_flag", run: bigFlag,
       when: function () { return mode === "flags"; } },                      // listed and run only in Flags mode
-    { help: true },                                                          // "? /  This list" goes here
+    { help: true },                                                          // "? /  This panel" goes here
     { keys: ["Escape"], label: "keys.k_menu", does: "keys.t_menu", run: leave, hint: false }
   ] });
 ```
