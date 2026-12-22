@@ -160,13 +160,23 @@ jobs:
       release-bundles: true
       games-page: true
 
+  # game-quick.yml, the workflow a game on a develop branch calls on each push there (docs/DEVELOP.md), on
+  # Number Hunt (with the kit from this commit). Here it has no push to compare with, so its checks all run.
+  quick-workflow:
+    name: Quick checks workflow
+    uses: ./.github/workflows/game-quick.yml
+    with:
+      folder: examples/number-hunt
+      kit: "."
+      tests: pip install -q pytest && python -m pytest -q tests/test_workflows.py
+
   # The one check the "Protect main" ruleset requires in every togetherings repository: it passes only when
   # every job above passed, so tests can be added or renamed without changing the ruleset. A job may be
   # skipped only when What changed says the pull request changes documents only.
   checks-passed:
     name: Checks passed
     if: always()
-    needs: [changes, unit, without-edugame-hub, browser, kolibri, game-workflow]
+    needs: [changes, unit, without-edugame-hub, browser, kolibri, game-workflow, quick-workflow]
     runs-on: ubuntu-latest
     steps:
       - name: Every check passed

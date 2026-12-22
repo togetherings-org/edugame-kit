@@ -4,7 +4,7 @@ Moves the kit to a new version everywhere it's named:
     python tools/bump_version.py 0.3.1
 
 __version__ in edugame/__init__.py, KIT_REF in the workflows games call (game.yml,
-game-pages.yml), and the "@v..." in the starter's workflows. Then add the CHANGELOG entry
+game-pages.yml, game-quick.yml), and the "@v..." in the starter's workflows. Then add the CHANGELOG entry
 (## 0.3.1) and publish the release with the tag v0.3.1. Standard library only.
 """
 import os
@@ -16,8 +16,10 @@ FILES = [
     ("edugame/__init__.py", r'(__version__ = ")[^"]+(")', r"\g<1>{v}\g<2>"),
     (".github/workflows/game.yml", r"(^  KIT_REF: v)\S+", r"\g<1>{v}"),
     (".github/workflows/game-pages.yml", r"(^  KIT_REF: v)\S+", r"\g<1>{v}"),
+    (".github/workflows/game-quick.yml", r"(^  KIT_REF: v)\S+", r"\g<1>{v}"),
     ("edugame/templates/github/build.yml", r"(edugame-kit/\.github/workflows/game\.yml@v)\S+", r"\g<1>{v}"),
     ("edugame/templates/github/pages.yml", r"(edugame-kit/\.github/workflows/game-pages\.yml@v)\S+", r"\g<1>{v}"),
+    ("edugame/templates/github/quick.yml", r"(edugame-kit/\.github/workflows/game-quick\.yml@v)\S+", r"\g<1>{v}"),
 ]
 
 

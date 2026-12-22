@@ -5,6 +5,14 @@
 ### What games need to do
 
 - **Nothing.** Update the workflows to `@v0.7.1` (Dependabot does) and the next build has these changes.
+- **A game with a menu page** made before 0.7.1 can change `color: #fff` in `.eg-menu-tag` (its `menu/menu.css`) to
+  `color: var(--eg-on-accent, #fff)`, and `--m-accent-line: var(--m-accent)` to
+  `--m-accent-line: var(--eg-accent-edge, var(--m-accent))`, as the starter now does. Only a light accent needs it,
+  and every game's accent today is dark enough.
+- **A game's own text on its accent** (a filled button) can use `var(--eg-on-accent)`, which is white or near-black,
+  whichever can be read.
+- **A game that wants a `develop` branch** (optional, #47) can follow docs/DEVELOP.md: a `quick.yml` that calls
+  `game-quick.yml`, a ruleset, and merge commits into `main`. Games that don't want one change nothing.
 - **Releases get a ZIM file** (Kiwix) of the whole game, from the next release on. To leave it out, list the files
   you want without it: `"release": {"files": ["game", "languages", "standalone", "icons"]}`.
 - **Every game with packages gets bundles,** as Lit Typing, Singe Maps, Flame Music, and Faya Digital Skills chose with
@@ -48,6 +56,17 @@
   its dark theme, and dark edges on its front page's header buttons in the light theme.
 - **`edugame check`** agrees: it no longer notes white text or a faint edge on the accent, and notes an accent only
   when neither white nor near-black text on it reaches 4.5:1. It reads a game's own `--eg-accent` in each theme.
+- **A game can work on a `develop` branch** (optional, #47): changes are pushed straight to `develop`, and a pull
+  request brings an update into `main`. docs/DEVELOP.md explains the setup, the two repository settings, merging
+  `main` back into `develop` after Dependabot's kit updates, and the version rule.
+  - **`game-quick.yml`**, a new workflow for each push to `develop`: the game's own tests and `edugame check`, in about
+    a minute. A newer push stops the older run (in the game's `quick.yml`). A push that changes only documents skips
+    the checks, by comparing with the commit before the push. A new branch or a force push, with nothing to compare
+    with, runs them.
+  - **`edugame new --github --develop`** adds the starter's `quick.yml` and the README and CLAUDE.md sections for
+    this way of working. Without `--develop`, new games are made as before.
+  - **`docs/rulesets/protect-develop.json`** keeps `develop` from being deleted, since "Automatically delete head
+    branches" would otherwise delete it when its pull request into `main` merges.
 
 ## 0.7.0
 

@@ -40,6 +40,8 @@ def _load(folder):
 
 
 def cmd_new(args):
+    if args.develop and not args.github:
+        sys.exit("--develop adds to the GitHub files: use it with --github.")
     if os.path.exists(args.folder) and os.listdir(args.folder):
         sys.exit("%s already exists and isn't empty." % args.folder)
     shutil.copytree(os.path.join(TEMPLATES, args.type), args.folder, dirs_exist_ok=True)
@@ -67,6 +69,8 @@ def cmd_new(args):
         for name in ("pages.yml", "build.yml", "plans.yml"):
             shutil.copy(os.path.join(TEMPLATES, "github", name), os.path.join(workflows, name))
         shutil.copy(os.path.join(TEMPLATES, "github", "dependabot.yml"), os.path.join(args.folder, ".github", "dependabot.yml"))
+        if args.develop:
+            shutil.copy(os.path.join(TEMPLATES, "github", "quick.yml"), os.path.join(workflows, "quick.yml"))
     print("Made %s, a %s Game. Next:" % (args.folder, "Saved" if args.type == "saved" else "Scored"))
     print("  edugame preview %s    try it" % args.folder)
     print("  edugame build %s      make the zip" % args.folder)
@@ -75,11 +79,14 @@ def cmd_new(args):
         print("On GitHub: make the folder a repository and push it. The Build workflow checks the game, makes the zips")
         print("(and attaches them to each release), and Dependabot opens a pull request when there's a new kit release.")
         print("Set up the repository once (README.md says the same):")
-        for step in SETUP_STEPS:
+        for step in SETUP_STEPS + (DEVELOP_STEPS if args.develop else ()):
             print("  - " + step)
         print("  - Topics, so people find it on GitHub (with GitHub's gh tool, or the gear by About on the repository's page):")
         print("      gh repo edit --add-topic " + ",".join(TOPICS))
         print("    plus a few about what it teaches (Togetherings' own games also add faya-games).")
+    if args.develop:
+        print("Then make the develop branch (git switch -c develop, then git push -u origin develop): changes go there")
+        print("first. Edugame Kit's docs/DEVELOP.md explains this way of working.")
     if not args.repo:
         print("README.md links to https://OWNER.github.io/REPOSITORY/: put in yours (or use --repo owner/name).")
 
@@ -91,6 +98,13 @@ SETUP_STEPS = (
     "Settings > Pages > Source: GitHub Actions (the game's web page)",
     "Settings > General > Pull Requests: tick Automatically delete head branches",
     "Settings > Rules > Rulesets > New ruleset > Import a ruleset: protect-main.json from Edugame Kit's docs/rulesets",
+)
+
+# The extra steps for a game that works on a develop branch (--develop; docs/DEVELOP.md).
+DEVELOP_STEPS = (
+    "Settings > Rules > Rulesets > New ruleset > Import a ruleset: protect-develop.json from the same folder, so that"
+    " merging develop into main doesn't delete it",
+    "Settings > General > Pull Requests: keep Allow merge commits ticked (develop is merged into main with a merge commit)",
 )
 
 
@@ -109,14 +123,45 @@ def _repository_files(args, words, data):
         "authors": ", ".join(data.get("authors") or ["the authors"]),
     }
     src = os.path.join(TEMPLATES, "repo")
+    develop = {}
+    if getattr(args, "develop", False):
+        with open(os.path.join(src, "develop.md"), encoding="utf-8") as f:
+            develop = _sections(f.read())
     for name, dest in (("README.md", "README.md"), ("CHANGELOG.md", "CHANGELOG.md"), ("CLAUDE.md", "CLAUDE.md"),
                        ("ACCESSIBILITY.md", "ACCESSIBILITY.md"), ("gitignore", ".gitignore"), ("LICENSE", "LICENSE")):
         with open(os.path.join(src, name), encoding="utf-8") as f:
             text = f.read()
         for key, value in fill.items():
             text = text.replace("{{%s}}" % key, value)
+        text = _develop(name, text, develop)
         with open(os.path.join(args.folder, dest), "w", encoding="utf-8") as f:
             f.write(text)
+
+
+def _sections(text):
+    """templates/repo/develop.md's parts: each starts with a line "<!-- name -->"."""
+    parts, name = {}, None
+    for line in text.splitlines(keepends=True):
+        m = re.match(r"<!-- (\S+) -->\s*$", line)
+        if m:
+            name = m.group(1)
+            parts[name] = ""
+        elif name:
+            parts[name] += line
+    return {k: v.strip("\n") + "\n" for k, v in parts.items()}
+
+
+def _develop(name, text, develop):
+    """With --develop, the README and CLAUDE.md say how the develop branch works (templates/repo/develop.md)."""
+    if not develop:
+        return text
+    if name == "README.md":
+        text = text.replace("\n## Releasing\n", "\n" + develop["readme"] + "\n## Releasing\n", 1)
+        text = text.replace("\n- **Topics**", "\n" + develop["readme-setup"] + "- **Topics**", 1)
+    elif name == "CLAUDE.md":
+        start = text.index("- **The version changes only")
+        text = text[:start] + develop["claude"]
+    return text
 
 
 def _language_name(folder, code):
@@ -522,6 +567,8 @@ def main(argv=None):
     p.add_argument("--title")
     p.add_argument("--github", action="store_true", help="also add workflows that build the zips and publish the game to GitHub Pages")
     p.add_argument("--repo", help="the game's repository on GitHub, like owner/name: README.md links to its page and releases")
+    p.add_argument("--develop", action="store_true", help="with --github: work on a develop branch, with quick checks on each push"
+                   " and a pull request into main for each update (docs/DEVELOP.md)")
     p.set_defaults(func=cmd_new)
 
     p = sub.add_parser("check", help="find problems and missing translations")

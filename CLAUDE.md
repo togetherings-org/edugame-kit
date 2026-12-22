@@ -29,7 +29,8 @@
   `tools/make_template_repo.py` and pushed by the `Template repository` workflow: change the starter here, not there.
 - Tests: `python -m pytest`; `python -m tests.e2e_browser` (Playwright; plays on the Edugame Hub
   games page too when edugame-hub is installed).
-- Games call the kit's `.github/workflows/game.yml` and `game-pages.yml` at a release (`@vX.Y.Z`), and
+- Games call the kit's `.github/workflows/game.yml` and `game-pages.yml` (and `game-quick.yml` on a `develop`
+  branch, docs/DEVELOP.md) at a release (`@vX.Y.Z`), and
   Dependabot moves them on (docs/UPDATING.md). Those workflows' `KIT_REF` and the starter's `@v...` must
   equal `v` + `__version__` (a test checks): change all of them with `python tools/bump_version.py X.Y.Z`.
   Each CHANGELOG release says under **What games need to do** what games must change themselves.

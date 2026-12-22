@@ -1,0 +1,29 @@
+# Quick checks for the develop branch (Edugame Kit's docs/DEVELOP.md). Made by "edugame new --github --develop".
+#
+#   * Each push to develop runs the game's own tests and edugame check, in about a minute (no build,
+#     browser or Kolibri). A newer push stops the older run, and a push that changes only documents
+#     skips them.
+#   * The full checks (Build) run on the pull request from develop into main. To run them on develop
+#     before that: Actions > Build > Run workflow, on develop.
+name: Quick checks
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+# A newer push to develop stops the quick checks still running for the older one.
+concurrency:
+  group: quick-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    name: Kit
+    uses: togetherings-org/edugame-kit/.github/workflows/game-quick.yml@v0.7.1
+    # with:
+    #   tests: node tests/run-tests.js     # the game's own tests, if it has any
+    #   skip-for: "*.md docs/*"            # files that never reach learners (changing only these skips the checks)
