@@ -243,7 +243,7 @@ def check_options(browser, base, shots):
     page.keyboard.press("Escape")
     assert html.get_attribute("data-theme") == "light" and card.count() == 0  # Back puts it back
     assert html.evaluate("h => h.style.fontSize") == ""
-    # About (ⓘ): the game, its version and licence, and togetherings' other games, written out (no links in a zip)
+    # About (ⓘ): the game, its version and licence, and no list of other games
     about = frame.locator(".eg-about-button")
     assert about.get_attribute("aria-label") == "About"
     about.click()
@@ -251,9 +251,8 @@ def check_options(browser, base, shots):
     panel.wait_for()
     assert panel.locator("h2").inner_text() == "About Memory Match"
     assert "Version " in panel.inner_text() and "License: MIT" in panel.inner_text()
-    assert panel.locator(".eg-games li").count() >= 5 and panel.locator(".eg-games a").count() == 0
-    assert "faya.togetherings.org/lit/" in panel.locator(".eg-games").inner_text()
-    assert "Memory Match" not in panel.locator(".eg-games").inner_text()
+    assert panel.locator("h3:has-text('More games')").count() == 0
+    assert "faya.togetherings.org" not in panel.inner_text() and panel.locator("a").count() == 0
     if shots:
         page.screenshot(path=os.path.join(shots, "6-about.png"))
     page.keyboard.press("Escape")
@@ -456,6 +455,8 @@ def check_front_page(browser, shots):
                 ["How to play", "About", "Options"]
             page.locator("[data-eg=get] h2:has-text('Download Memory Match')").wait_for()
             page.locator("footer [data-eg=views]:has-text('Views for this page: 42')").wait_for()
+            # (#56) Memory Match's blue already passes: white Play text, and the header's buttons edged in the blue
+            assert page.evaluate("getComputedStyle(document.querySelector('a.play')).color") == "rgb(255, 255, 255)"
             if shots:
                 page.screenshot(path=os.path.join(shots, "8-front-page-%s.png" % scheme), full_page=True)
             page.close()
@@ -488,6 +489,61 @@ def check_front_page(browser, shots):
         if shots:
             phone.screenshot(path=os.path.join(shots, "8-front-page-phone.png"), full_page=True)
         phone.close()
+    finally:
+        server.shutdown()
+        shutil.rmtree(work, ignore_errors=True)
+    check_light_accent(browser, shots)
+
+
+def check_light_accent(browser, shots):
+    """(#56) A light accent (Bobo na Mi's pink, #ff7eb6): near-black text on it (white would be 2.4:1), on the front
+    page's Play and the panels' main button, and the front page's header buttons edged in the text's colour (the pink
+    is 2.2:1 on the light page). A game's own --eg-accent in a theme is followed when the theme changes."""
+    import shutil
+
+    from edugame import pages
+
+    work = tempfile.mkdtemp(prefix="edugame-accent-")
+    folder = os.path.join(work, "memory-match")
+    shutil.copytree(MEMORY, folder)
+    with open(os.path.join(folder, "edugame.json"), encoding="utf-8") as f:
+        data = json.load(f)
+    data["color"] = "#ff7eb6"
+    data["pages"] = {"front": {"buttons": ["about", "options"]}}
+    with open(os.path.join(folder, "edugame.json"), "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    site = os.path.join(work, "site")
+    pages.build_pages(projects.load(folder), site, repo="owner/game")
+    server, base = _serve_site(site)
+    css = "(sel, prop) => getComputedStyle(document.querySelector(sel))[prop]"
+    try:
+        for scheme in ("light", "dark"):
+            page = browser.new_page(viewport={"width": 1000, "height": 760}, color_scheme=scheme)
+            page.goto(base)
+            page.locator(".eg-header .eg-options-button").wait_for()
+            page.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--eg-on-accent')")
+            assert page.evaluate(css, ["a.play", "color"]) == "rgb(17, 17, 17)", scheme
+            edge = page.evaluate(css, [".eg-options-button", "borderTopColor"])
+            text = page.evaluate(css, [".eg-options-button", "color"])
+            assert edge == text, (scheme, edge, text)          # the text's colour, not the faint pink
+            page.locator(".eg-options-button").click()
+            assert page.evaluate(css, [".eg-actions .eg-primary", "color"]) == "rgb(17, 17, 17)", scheme
+            if shots:
+                page.screenshot(path=os.path.join(shots, "8-light-accent-%s.png" % scheme))
+            page.close()
+        # In the game: a game that sets its own, darker --eg-accent for a theme gets white text on it again
+        page = browser.new_page(viewport={"width": 1000, "height": 760}, color_scheme="light")
+        page.goto(base + "play/")
+        page.wait_for_function("window.EduGame && getComputedStyle(document.documentElement).getPropertyValue('--eg-on-accent')")
+        on = "() => getComputedStyle(document.documentElement).getPropertyValue('--eg-on-accent').trim()"
+        assert page.evaluate(on) == "#111"
+        page.evaluate("() => { const s = document.createElement('style'); "
+                      "s.textContent = ':root[data-theme=dark] { --eg-accent: #c2347a; }'; document.head.appendChild(s); "
+                      "EduGame.setTheme('dark', false); }")
+        assert page.evaluate(on) == "#fff"
+        page.evaluate("() => EduGame.setTheme('light', false)")
+        assert page.evaluate(on) == "#111"
+        page.close()
     finally:
         server.shutdown()
         shutil.rmtree(work, ignore_errors=True)

@@ -225,19 +225,30 @@ def check_css(css, accent=None, default_page=("#ffffff", "#1d232b")):
                     parts.append(ratio(behind, page))
                 if parts and max(parts) < EDGE:
                     notes.append((theme.name, sel, "edge or fill against the page %s" % hexed(page), max(parts), EDGE))
-        if accent:
-            a = parse_colour(accent)
-            if a:
-                r = ratio(a, page)
-                if r < EDGE and not dark:          # (the dark theme edges them in the text's colour)
-                    notes.append((theme.name, "edugame.json color", "the header buttons' edge %s on the page %s"
-                                  % (hexed(a), hexed(page)), r, EDGE))
-                if i == 0:
-                    w = ratio(a, (255, 255, 255, 1.0))
-                    if w < TEXT:
-                        notes.append(("both", "edugame.json color", "white text on %s (pressed and hovered buttons)"
-                                      % hexed(a), w, TEXT))
+        # The accent in this theme: the game's own --eg-accent if its CSS sets one (Bobo na Mi does, in each theme),
+        # else edugame.json's colour. The kit writes white on it, or near-black (#111) when white is under 4.5:1
+        # (--eg-on-accent), and edges the header's buttons in the text's colour when the accent is under 3:1 against
+        # the page, so only an accent that neither white nor near-black can be read on is noted.
+        own = theme.resolve("var(--eg-accent)")
+        a = own if own and own[3] > 0 else (parse_colour(accent) if accent else None)
+        if a:
+            a = blend(a, page) if a[3] < 1 else a
+            on = max(ratio(a, (255, 255, 255, 1.0)) if ratio(a, (255, 255, 255, 1.0)) >= TEXT else 0,
+                     ratio(a, ON_LIGHT_ACCENT))
+            if on < TEXT:
+                notes.append((theme.name, "the accent (--eg-accent)", "text on %s, white or near-black"
+                              % hexed(a), on, TEXT))
     return notes
+
+
+ON_LIGHT_ACCENT = (17, 17, 17, 1.0)   # #111, the kit's text on a light accent (edugame.js, fitAccent)
+
+
+def on_accent(colour):
+    """The text the kit writes on an accent colour (edugame.js, fitAccent): "#fff", or "#111" when white is under
+    4.5:1."""
+    a = parse_colour(colour)
+    return "#fff" if not a or ratio(a, (255, 255, 255, 1.0)) >= TEXT else "#111"
 
 
 def check_project(project):

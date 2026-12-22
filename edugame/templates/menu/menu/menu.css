@@ -1,7 +1,7 @@
 /* The menu (menu.html). Light and dark themes: the kit puts data-theme on <html>. Change it to match the game. */
 /* High contrast where it matters: text 4.5:1 or more, and each package's edge (--m-edge) 3:1 against its card. */
 :root { --m-bg: #eef2f6; --m-card: #fff; --m-ink: #1f2a36; --m-muted: #4f5b67; --m-line: #c9d3dc; --m-edge: #6f7c88;
-        --m-accent: var(--eg-accent, #3b6e8f); --m-done: #2e7d4f; --m-on-done: #fff; --m-next: #fff3c4; --m-link: var(--m-accent); --m-accent-line: var(--m-accent); }
+        --m-accent: var(--eg-accent, #3b6e8f); --m-done: #2e7d4f; --m-on-done: #fff; --m-next: #fff3c4; --m-link: var(--m-accent); --m-accent-line: var(--eg-accent-edge, var(--m-accent)); }
 :root[data-theme="dark"] { --m-bg: #12171d; --m-card: #1d242c; --m-ink: #e9edf1; --m-muted: #b4bfca; --m-line: #3a4652;
                            --m-edge: #8794a1; --m-done: #7fd19b; --m-on-done: #12171d; --m-next: #3d3518; --m-link: #9cc9e6;
                            --m-accent-line: var(--eg-accent-dark, var(--m-ink)); }  /* a dark accent can't be seen on a dark card */
@@ -28,7 +28,7 @@ body { margin: 0; background: var(--m-bg); color: var(--m-ink); font-family: sys
 .eg-menu-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .eg-menu-name { font-weight: bold; }
 .eg-menu-about { font-size: .88rem; color: var(--m-muted); }
-.eg-menu-tag { display: inline-block; padding: 0 .5rem; border-radius: 999px; font-size: .75rem; background: var(--m-accent); color: #fff; }
+.eg-menu-tag { display: inline-block; padding: 0 .5rem; border-radius: 999px; font-size: .75rem; background: var(--m-accent); color: var(--eg-on-accent, #fff); }  /* the kit picks white or near-black */
 #egMenuMore { margin: .9rem 0 0; color: var(--m-muted); }
 .eg-menu-get p, .eg-menu-get li { margin: .3rem 0; }
 .eg-menu-get a { color: var(--m-link); font-weight: bold; }

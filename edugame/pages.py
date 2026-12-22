@@ -259,7 +259,7 @@ def front_page(project, repo=None, counter="", packages=None, links="", code=Non
   main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 16px 1rem; }
   .desc { font-size: 1.15rem; color: var(--muted); margin-top: 0; }
   .play { display: inline-block; margin: .75rem 0 .5rem; padding: .75rem 1.6rem; border-radius: 12px;
-          background: var(--eg-accent); color: #fff; font-weight: 600; font-size: 1.1rem; text-decoration: none; }
+          background: var(--eg-accent); color: var(--eg-on-accent, #fff); font-weight: 600; font-size: 1.1rem; text-decoration: none; }
   .play:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
   .note, .langs { color: var(--muted); font-size: .95rem; }
   a { color: inherit; }
