@@ -2,8 +2,8 @@
 
 Kiwix opens **ZIM files**: one compressed file that the Kiwix apps (desktop, Android) open with no server, and that
 kiwix-serve (on Internet-in-a-Box too) puts on a network. Every published release of a game gets one, for the whole
-game: `<game>-<version>.zim` ([MAKING_GAMES.md](../MAKING_GAMES.md), "release"; `"release": {"zim": false}` leaves
-it out). To make one yourself, install Python's libzim package:
+game: `<game>-<version>.zim` ([MAKING_GAMES.md](../MAKING_GAMES.md), "release": leave `"zim"` out of its `"files"` to
+leave it out). To make one yourself, install Python's libzim package:
 
 ```bash
 pip install libzim

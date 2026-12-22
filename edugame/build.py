@@ -333,7 +333,7 @@ def variants(project, package=None, languages=None, each_language=False, togethe
     return out
 
 
-def build_bundles(project, out_dir, languages=None):
+def build_bundles(project, out_dir, languages=None, everything=True, each=None):
     """Release bundles for a game with packages (one zip per lesson, map or level pack): zips of zips, so a
     release has a few files however many packages there are. A learning system still needs each package's own
     zip, so a bundle holds them as they are (stored, not compressed again):
@@ -343,15 +343,19 @@ def build_bundles(project, out_dir, languages=None):
 
 (and cli's bundle adds <game>-standalone-<version>.zip, the site's standalone copy, when there's a menu page).
 
-    Each bundle has a README.txt listing its zips. Returns the paths made."""
+    Each bundle has a README.txt listing its zips. everything: make the all-languages bundle; each: the languages
+    that get a bundle of their own, in that order (every language when not given). Returns the paths made."""
     import tempfile
     work = tempfile.mkdtemp(prefix="edugame-bundle-")
     try:
-        groups = [("all-languages", "every language", variants(project, languages=languages, together=True))]
+        groups = [("all-languages", "every language", variants(project, languages=languages, together=True))] \
+            if everything else []
         by_language = {}
         for v in variants(project, languages=languages, each_language=True):
             by_language.setdefault(v.language, []).append(v)
         order = project.variant(None, languages).languages if languages else project.languages
+        if each is not None:
+            order = [c for c in each if c in order]
         for code in order:
             if code in by_language:
                 groups.append((code, code, by_language[code]))
@@ -403,27 +407,36 @@ def build_all(project, out_dir, package=None, languages=None, each_language=Fals
 
 
 def build_release(project, out_dir, repo=None, bundles=False, each_language=False):
-    """Every file a published release gets, as edugame.json's "release" says (bundles and each_language also when
-    given here, as game.yml's old inputs did). Returns the paths made; raises ImportError when the release has a
-    ZIM and libzim isn't installed."""
+    """Every file a published release gets, as edugame.json's "release" says (Project.release: "files" and
+    "languages"). A game with packages gets bundles (zips of its packages' zips); a game without, plain zips.
+    bundles and each_language are game.yml's old inputs: bundles changes nothing now (games with packages always get
+    them), and each_language adds "languages". Returns the paths made; raises ImportError when the release has a
+    ZIM file and libzim isn't installed."""
     settings = project.release()
-    if bundles and project.packages():
-        settings["bundles"] = True
-    if each_language:
-        settings["each_language"] = True
-    if settings["zim"]:
-        import libzim.writer  # noqa: F401  (before any work: a release asked for a ZIM)
+    files, codes = settings["files"], settings["languages"]
+    if each_language and "languages" not in files and len(project.languages) > 1:
+        files = files + ["languages"]
+    if "zim" in files:
+        import libzim.writer  # noqa: F401  (before any work: the release has a ZIM file)
     made = []
-    if settings["bundles"] and project.packages():
-        made += build_bundles(project, out_dir)
-        if project.menu:
+    if project.packages():
+        if "game" in files or "languages" in files:
+            made += build_bundles(project, out_dir, everything="game" in files,
+                                  each=codes if "languages" in files else [])
+        if "packages" in files:
+            made += build_all(project, out_dir)
+        if "standalone" in files:
             from . import pages
             made.append(pages.standalone_zip(project, out_dir, repo=repo))
     else:
-        made += build_all(project, out_dir)
-        if settings["each_language"]:
-            made += build_all(project, out_dir, each_language=True)
-    if settings["icons"]:
+        if "game" in files:
+            made += build_all(project, out_dir)
+        if "languages" in files:
+            for code in codes:
+                one = project.variant(None, [code])
+                one.one_language = True
+                made.append(build_zip(one, out_dir))
+    if "icons" in files:
         from . import icons
         import tempfile
         work = tempfile.mkdtemp(prefix="edugame-icons-")
@@ -432,6 +445,6 @@ def build_release(project, out_dir, repo=None, bundles=False, each_language=Fals
             made.append(icons.write_zip(project, written, out_dir))
         finally:
             shutil.rmtree(work, ignore_errors=True)
-    if settings["zim"]:
+    if "zim" in files:
         made += game_zim(project, out_dir, repo=repo)
     return made

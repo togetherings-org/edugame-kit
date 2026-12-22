@@ -164,20 +164,32 @@ The subtitle (what it is, in a few words: "Typing lessons") is a word like the t
 
 ### `release`
 
-What a published release gets, made by `edugame release` (the Build workflow runs it and attaches the files):
+Which files a published release gets, made by `edugame release` (the Build workflow runs it and attaches the files).
+Leave out the section and a release gets every kind of file that applies to the game:
 
 ```json
-"release": {"zim": true, "icons": true, "bundles": true, "each_language": false}
+"release": {
+  "files": ["game", "languages", "standalone", "icons", "zim"],
+  "languages": ["en", "fr"]
+}
 ```
 
-| Key | The default | What the release gets |
+| File | A game with packages | A game without packages |
 |---|---|---|
-| `zim` | `true` | one ZIM file for the whole game, `<game>-<version>.zim`, for Kiwix ([platforms/KIWIX.md](platforms/KIWIX.md)) |
-| `icons` | `true` | `<game>-<version>-icons.zip`, the icon's sizes for places you upload a picture to ([ICONS.md](ICONS.md)) |
-| `bundles` | `true` with packages | for a game with packages, a few bundles of the packages' zips instead of every zip, and with a menu page the standalone copy of the site ([LANGUAGES.md](LANGUAGES.md), "Bundles for releases") |
-| `each_language` | `false` | also one zip per language (without bundles; the bundles already have one per language) |
+| `game` | everything in every language: a bundle of every package's zip, `<game>-all-languages-<version>.zip` | its zip, `<game>-<version>.zip` |
+| `languages` | for each language in `languages`, a bundle of every package's zip in that language only, `<game>-fr-<version>.zip` | its zip in that language only, `<game>-fr-<version>.zip` |
+| `packages` | every package's zip on its own (not in the defaults: a release with dozens of zips is hard to use) | (doesn't apply) |
+| `standalone` | the website's standalone copy, with a menu page ([platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)) | (doesn't apply) |
+| `icons` | `<game>-<version>-icons.zip`, the icon's sizes for places you upload a picture to ([ICONS.md](ICONS.md)) | the same |
+| `zim` | one ZIM file for the whole game, `<game>-<version>.zim`, for Kiwix ([platforms/KIWIX.md](platforms/KIWIX.md)) | the same |
 
-Leave out the section, or any key, to keep the defaults. `edugame check` checks it.
+`languages` says which languages get a file of their own, in that order (every language, when left out). A game in
+one language gets no `languages` file, since `game` is the same thing. A bundle holds each package's zip as it is,
+since a learning system needs each one on its own, with a README.txt listing them ([LANGUAGES.md](LANGUAGES.md),
+"Bundles for releases"). `edugame check` checks the section.
+
+For example, `"release": {"files": ["game", "zim"]}` is one download with everything, and a ZIM file for Kiwix; and
+`"release": {"languages": ["en", "fr"]}` keeps the defaults, with files of their own for English and French only.
 
 ### `scoring`
 

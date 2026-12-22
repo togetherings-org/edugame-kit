@@ -5,18 +5,16 @@
 ### What games need to do
 
 - **Nothing.** Update the workflows to `@v0.7.1` (Dependabot does) and the next build has these changes.
-- **Releases get a ZIM file** (Kiwix) of the whole game, from the next release on. To leave it out, add
-  `"release": {"zim": false}` to edugame.json.
-- **A game with packages gets bundles by default** (as Lit Typing, Singe Maps, Flame Music, and Faya Digital Skills
-  chose with `release-bundles: true`). Today only Wick Clocks has packages without it: its releases go from one zip
-  per level to the bundles. To keep one zip per package, add `"release": {"bundles": false}`. The workflow's
-  `release-bundles` and `each-language` inputs still work, and can come out of build.yml.
-- **A game with a menu page** made before 0.7.1 can change `color: #fff` in `.eg-menu-tag` (its `menu/menu.css`) to
-  `color: var(--eg-on-accent, #fff)`, and `--m-accent-line: var(--m-accent)` to
-  `--m-accent-line: var(--eg-accent-edge, var(--m-accent))`, as the starter now does. Only a light accent needs it,
-  and every game's accent today is dark enough.
-- **A game's own text on its accent** (a filled button) can use `var(--eg-on-accent)`, which is white or near-black,
-  whichever can be read.
+- **Releases get a ZIM file** (Kiwix) of the whole game, from the next release on. To leave it out, list the files
+  you want without it: `"release": {"files": ["game", "languages", "standalone", "icons"]}`.
+- **Every game with packages gets bundles,** as Lit Typing, Singe Maps, Flame Music, and Faya Digital Skills chose with
+  `release-bundles: true`. Today only Wick Clocks has packages without it: its releases go from one zip per level to
+  the bundles (all languages, English, French, and the standalone copy). To keep one zip per level, add `"packages"`
+  to its `"files"`.
+- **A game without packages in several languages** (Bobo na Mi, Sparkle) also gets a zip in each language, beside the
+  one with every language. To leave them out: `"release": {"files": ["game", "icons", "zim"]}`.
+- The workflow's `release-bundles` and `each-language` inputs still work but aren't needed: `release-bundles`
+  changes nothing now, and `each-language` adds a file for each language. They can come out of build.yml.
 
 ### Changes
 
@@ -27,9 +25,11 @@
   `--lang` still make a ZIM of just what they ask for.
 - **The ZIM's picture is the game's icon again,** at 48 pixels and 96 for sharper screens. Since libzim 4 changed
   its call, ZIM files had no picture at all, without saying so.
-- **`"release"` in edugame.json** says what a published release gets: `zim`, `icons`, `bundles` (for a game with
-  packages), and `each_language`, each true or false (docs/MAKING_GAMES.md). `edugame release` makes those files,
-  and `edugame check` checks the section.
+- **`"release"` in edugame.json** says which files a published release gets: `"files"` lists the kinds (`game`,
+  `languages`, `packages`, `standalone`, `icons`, `zim`), the same for a game with packages (bundles) or without
+  (zips), and `"languages"` says which languages get a file of their own (docs/MAKING_GAMES.md). Left out, a release
+  gets every kind that applies, but `packages`. `edugame release` makes those files, and `edugame check` checks the
+  section.
 - **The game workflow** makes a release's files with `edugame release` (they're in each run's Artifacts,
   release-files) and attaches them to a published release. It installs rsvg-convert before building the zips, so
   every zip now really has `rachel-icon.png` (since 0.6.7 only the icons zip had its PNGs), and libzim for the ZIM.

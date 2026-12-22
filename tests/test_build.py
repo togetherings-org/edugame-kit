@@ -142,17 +142,20 @@ def test_build_zim_makes_one_for_the_whole_game(tmp_path):
 
 def test_release_settings(tmp_path):
     from tests.test_languages import edit, packaged
-    assert number_hunt().release() == {"zim": True, "icons": True, "bundles": False, "each_language": False}
+    every = ["game", "languages", "icons", "zim"]
+    assert number_hunt().release() == {"files": every, "languages": ["en", "fr"]}
     folder = packaged(tmp_path)
-    assert projects.load(folder).release()["bundles"], "bundles: on for a game with packages"
-    edit(folder, lambda d: d.update(release={"bundles": False, "zim": False}))
-    assert projects.load(folder).release() == {"zim": False, "icons": True, "bundles": False, "each_language": False}
-    for bad in ({"zim": "yes"}, {"pdf": True}, ["zim"]):
+    assert projects.load(folder).release()["files"] == every, "no menu page, so no standalone copy"
+    edit(folder, lambda d: d.update(release={"files": ["game", "packages", "zim"], "languages": ["fr"]}))
+    assert projects.load(folder).release() == {"files": ["game", "packages", "zim"], "languages": ["fr"]}
+    for bad, says in (({"zim": False}, "release must be like"), ({"files": ["pdf"]}, "release.files must list"),
+                      ({"files": ["game", "game"]}, "release.files must list"), ({"languages": ["de"]}, "release.languages"),
+                      ({"files": ["standalone"]}, '"standalone" needs a menu page'), (["zim"], "release must be like")):
         edit(folder, lambda d: d.update(release=bad))
-        assert any(x.startswith("release must be like") for x in problems(folder)), bad
+        assert any(x.startswith(says) or says in x for x in problems(folder)), (bad, problems(folder))
     game = copy_game("saved", tmp_path / "plain")
-    edit(game, lambda d: d.update(release={"bundles": True}))
-    assert any("release.bundles is only for a game with packages" in x for x in problems(game))
+    edit(game, lambda d: d.update(release={"files": ["game", "packages"]}))
+    assert any('"packages" and "standalone" are for a game with packages' in x for x in problems(game))
 
 
 def names_of(made):
@@ -160,10 +163,12 @@ def names_of(made):
 
 
 def test_a_release_without_packages(tmp_path):
+    # The game in every language, and in each one on its own
     pytest.importorskip("libzim.writer")
-    p = number_hunt()
-    made = build.build_release(p, str(tmp_path))
-    assert names_of(made) == ["number-hunt-1.0.0-icons.zip", "number-hunt-1.0.0.zim", "number-hunt-1.0.0.zip"]
+    made = build.build_release(number_hunt(), str(tmp_path))
+    assert names_of(made) == ["number-hunt-1.0.0-icons.zip", "number-hunt-1.0.0.zim", "number-hunt-1.0.0.zip",
+                              "number-hunt-en-1.0.0.zip", "number-hunt-fr-1.0.0.zip"]
+    assert build.zip_names(str(tmp_path / "number-hunt-fr-1.0.0.zip"))
 
 
 def test_a_release_with_packages_gets_bundles_and_one_zim(tmp_path):
@@ -180,15 +185,16 @@ def test_a_release_takes_only_what_edugame_json_asks_for(tmp_path):
     from tests.test_languages import edit
     from tests.test_site import with_menu
     folder = with_menu(tmp_path)
-    edit(folder, lambda d: d.update(release={"zim": False, "icons": False, "bundles": False}))
-    p = projects.load(folder)
-    made = build.build_release(p, str(tmp_path / "out"))
-    assert names_of(made) == sorted(["%s-lesson-01-%s.zip" % (p.slug, p.version), "%s-lesson-02-%s.zip" % (p.slug, p.version)])
-    # game.yml's old inputs still turn bundles and zips per language on
-    made = build.build_release(p, str(tmp_path / "old"), bundles=True)
-    assert "%s-all-languages-%s.zip" % (p.slug, p.version) in names_of(made)
-    made = build.build_release(p, str(tmp_path / "each"), each_language=True)
-    assert "%s-lesson-01-en-%s.zip" % (p.slug, p.version) in names_of(made)
+    p0 = projects.load(folder)
+    v, s = p0.version, p0.slug
+    # Only French gets a file of its own; and the packages' zips loose instead of the all-languages bundle
+    edit(folder, lambda d: d.update(release={"files": ["languages", "packages"], "languages": ["fr"]}))
+    made = build.build_release(projects.load(folder), str(tmp_path / "out"))
+    assert names_of(made) == sorted(["%s-fr-%s.zip" % (s, v), "%s-lesson-01-%s.zip" % (s, v), "%s-lesson-02-%s.zip" % (s, v)])
+    # game.yml's old each-language input adds a file for each language
+    edit(folder, lambda d: d.update(release={"files": ["game"]}))
+    made = build.build_release(projects.load(folder), str(tmp_path / "each"), each_language=True)
+    assert names_of(made) == sorted(["%s-all-languages-%s.zip" % (s, v), "%s-en-%s.zip" % (s, v), "%s-fr-%s.zip" % (s, v)])
 
 
 def test_edugame_hub_installs_the_zip(tmp_path):

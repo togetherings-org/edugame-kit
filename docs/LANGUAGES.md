@@ -335,5 +335,5 @@ bundle leaves out the separate languages. With a menu page, there is also the st
 site (`<game>-standalone-<version>.zip`: [platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)). Each holds the
 package zips as they are, since a learning system still needs each one on its own, and a README.txt
 listing them. A release of a game with packages gets the bundles instead of the separate zips (which stay in each
-run's Artifacts, game-zips), unless `edugame.json` says `"release": {"bundles": false}`
+run's Artifacts, game-zips); `"release"` in `edugame.json` says which bundles, and which languages get one of their own
 ([MAKING_GAMES.md](MAKING_GAMES.md), "release").
