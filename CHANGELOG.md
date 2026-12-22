@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.8
+
+### What games need to do
+
+- Nothing. A game with a long browser test can split it between several jobs that run at the same time (below).
+
+### New
+
+- **A long browser test in several jobs at once:** `browser-jobs: 3` in a game's build.yml runs the Browser job as
+  three jobs at the same time ("Browser (1 of 3)" and so on), each with the `EDUGAME_PART` environment variable set
+  ("1/3"). `edugame.testing.part(parts)` gives the parts of the test that job runs: list them by name, or as
+  (name, seconds) so the jobs come out about the same length. Without `EDUGAME_PART` every part runs, as before.
+  Each job's screenshots are in the run's Artifacts (`browser-screenshots-1` and so on). docs/MAKING_GAMES.md
+  (Browser tests) shows how; the starter's build.yml and browser test mention it. It's like `kolibri-jobs`, for a
+  test that plays a lot in real time: Flame Music's took over 20 minutes as one job.
+
 ## 0.6.7
 
 ### What games need to do

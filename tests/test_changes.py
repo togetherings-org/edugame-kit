@@ -160,3 +160,23 @@ def test_the_game_workflow_skips_slow_jobs_for_documents():
 def test_the_test_page_says_when_the_game_is_open():
     page = open(os.path.join(ROOT, "edugame", "runtime", "test.html"), encoding="utf-8").read()
     assert 'state("open")' in page and 'state("closing")' in page
+
+
+def test_a_browser_test_in_parts_for_parallel_jobs(monkeypatch):
+    from edugame import testing
+    parts = [("plays", 360), ("taps", 240), ("keys", 190), ("time", 150), ("clefs", 120), ("try", 75), "menu", "french"]
+    jobs = [testing.part(parts, "%d/3" % i) for i in (1, 2, 3)]
+    names = [p if isinstance(p, str) else p[0] for p in parts]
+    assert sorted(sum(jobs, [])) == sorted(names), "every part in exactly one job"
+    for job in jobs:
+        assert job == [n for n in names if n in job], "in the order given"
+    seconds = dict((p, 1) if isinstance(p, str) else p for p in parts)
+    loads = [sum(seconds[n] for n in job) for job in jobs]
+    assert max(loads) - min(loads) <= 60, loads                    # about the same length
+    monkeypatch.delenv("EDUGAME_PART", raising=False)
+    assert testing.part(parts) == names, "no part given: every part"
+    monkeypatch.setenv("EDUGAME_PART", "2/3")
+    assert testing.part(parts) == jobs[1], "game.yml's EDUGAME_PART"
+    assert testing.part(["a", "b", "c", "d"], "1/2") == ["a", "c"]
+    with pytest.raises(ValueError):
+        testing.part(parts, "4/3")

@@ -50,3 +50,11 @@ def test_the_game_workflows_do_what_the_starter_promises():
     assert "edugame check" in build and "gh release upload" in build and "edugame kolibri-test" in build
     pages = read(WORKFLOWS, "game-pages.yml")
     assert "edugame pages" in pages and "vars.GOATCOUNTER_CODE" in pages and "actions/deploy-pages" in pages
+
+
+def test_browser_jobs_split_the_browser_test():
+    build = read(WORKFLOWS, "game.yml")
+    assert "browser-jobs:" in build and "needs.changes.outputs.browser-parts" in build
+    assert "EDUGAME_PART: ${{ inputs.browser-jobs > 1 && format('{0}/{1}', matrix.part, inputs.browser-jobs) || '' }}" in build
+    assert "browser-screenshots${{ inputs.browser-jobs > 1" in build, "each job's screenshots under its own name"
+    assert "browser-jobs: 3" in read(STARTER, "build.yml")

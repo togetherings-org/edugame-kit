@@ -7,6 +7,7 @@ system (Kolibri). The Build workflow runs it (game.yml's "browser-tests" input):
 Needs Edugame Kit and Playwright: pip install playwright && python -m playwright install chromium.
 It checks every language opens and fits a phone, plays tests/kolibri_play.py (the steps a real Kolibri
 plays later), and fails on any error or warning in the browser. Add the game's own checks in main().
+A long test can run in several jobs at once: game.yml's browser-jobs, and edugame.testing.part.
 """
 import argparse
 import os

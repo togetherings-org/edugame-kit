@@ -19,7 +19,10 @@
 #   * Releases get the zips, or with "release-bundles" (games with packages) a few bundles of them:
 #     one with every language and one for each language (edugame bundle), and with a menu page
 #     (pages.menu) the standalone copy of the site.
-#   * Browser: the game's own browser tests (the "browser-tests" input), if it has any.
+#   * Browser: the game's own browser tests (the "browser-tests" input), if it has any. "browser-jobs"
+#     splits them between several jobs that run at the same time: each gets EDUGAME_PART ("2/3"), and
+#     the test runs its share of its parts (edugame.testing.part). Screenshots are in the run's Artifacts
+#     (browser-screenshots).
 #   * Real Kolibri: edugame kolibri-test, with the game's tests/kolibri_play.py. A game with
 #     packages (one zip per lesson, map or level pack) is played as each package's zip: all of
 #     them, or the first few with "kolibri-packages". On a pull request that changes only some
@@ -45,6 +48,10 @@ on:
         description: A command for the game's own browser tests, run with Playwright and Chromium installed (like "python -m tests.e2e_browser --screenshots screenshots")
         type: string
         default: ""
+      browser-jobs:
+        description: How many jobs run the browser tests, at the same time (each gets EDUGAME_PART, like "2/3", and runs its share of the test's parts with edugame.testing.part)
+        type: number
+        default: 1
       each-language:
         description: Also build one zip per language (edugame build --each-language), besides the zips with every language
         type: boolean
@@ -85,7 +92,7 @@ on:
 env:
   # This release of the kit. Always v + __version__ in edugame/__init__.py (a test checks), so a
   # game calling game.yml@vX.Y.Z builds with kit X.Y.Z. tools/bump_version.py changes it.
-  KIT_REF: v0.6.7
+  KIT_REF: v0.6.8
   KIT: ${{ inputs.kit }}
 
 jobs:
@@ -98,6 +105,7 @@ jobs:
     outputs:
       game: ${{ steps.what.outputs.game }}
       parts: ${{ steps.parts.outputs.parts }}
+      browser-parts: ${{ steps.parts.outputs.browser-parts }}
     steps:
       - uses: actions/checkout@v7
         if: github.event_name == 'pull_request'
@@ -116,9 +124,11 @@ jobs:
           pip install --no-deps "${KIT:-edugame-kit @ git+https://github.com/togetherings-org/edugame-kit@$KIT_REF}" > /dev/null
           git diff --name-only HEAD^1 HEAD | tee changed.txt
           edugame changes --files changed.txt --skip-for "$SKIP_FOR" >> "$GITHUB_OUTPUT"
-      - name: The parts for the Kolibri jobs
+      - name: The parts for the Kolibri and browser jobs
         id: parts
-        run: python3 -c "import json; print('parts=' + json.dumps(list(range(1, max(1, int('${{ inputs.kolibri-jobs }}')) + 1))))" >> "$GITHUB_OUTPUT"
+        run: |
+          python3 -c "import json; print('parts=' + json.dumps(list(range(1, max(1, int('${{ inputs.kolibri-jobs }}')) + 1))))" >> "$GITHUB_OUTPUT"
+          python3 -c "import json; print('browser-parts=' + json.dumps(list(range(1, max(1, int('${{ inputs.browser-jobs }}')) + 1))))" >> "$GITHUB_OUTPUT"
 
   build:
     name: Build
@@ -173,13 +183,20 @@ jobs:
           gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
 
   # The game's own browser tests, with this release of the kit, Playwright and Chromium. Anything
-  # they put in screenshots/ is in the run's Artifacts (browser-screenshots).
+  # they put in screenshots/ is in the run's Artifacts (browser-screenshots). With browser-jobs, each job
+  # runs a share of the test's parts: EDUGAME_PART tells it which ("2/3"; edugame.testing.part).
   browser:
-    name: Browser
+    name: Browser${{ inputs.browser-jobs > 1 && format(' ({0} of {1})', matrix.part, inputs.browser-jobs) || '' }}
     needs: changes
     if: inputs.browser-tests != '' && needs.changes.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.changes.outputs.browser-parts) }}
+    env:
+      EDUGAME_PART: ${{ inputs.browser-jobs > 1 && format('{0}/{1}', matrix.part, inputs.browser-jobs) || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -200,7 +217,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: browser-screenshots
+          name: browser-screenshots${{ inputs.browser-jobs > 1 && format('-{0}', matrix.part) || '' }}
           path: screenshots
           if-no-files-found: ignore
 
