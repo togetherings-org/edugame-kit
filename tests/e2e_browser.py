@@ -522,7 +522,11 @@ def check_light_accent(browser, shots):
             page.goto(base)
             page.locator(".eg-header .eg-options-button").wait_for()
             page.wait_for_function("getComputedStyle(document.documentElement).getPropertyValue('--eg-on-accent')")
-            assert page.evaluate(css, ["a.play", "color"]) == "rgb(17, 17, 17)", scheme
+            seen = page.evaluate("() => [getComputedStyle(document.querySelector('a.play')).color, "
+                                 "getComputedStyle(document.documentElement).getPropertyValue('--eg-on-accent'), "
+                                 "getComputedStyle(document.documentElement).getPropertyValue('--eg-accent'), "
+                                 "getComputedStyle(document.querySelector('a.play')).backgroundColor]")
+            assert seen[0] == "rgb(17, 17, 17)", (scheme, seen)
             edge = page.evaluate(css, [".eg-options-button", "borderTopColor"])
             text = page.evaluate(css, [".eg-options-button", "color"])
             assert edge == text, (scheme, edge, text)          # the text's colour, not the faint pink
