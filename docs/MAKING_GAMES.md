@@ -142,9 +142,7 @@ so a mistake shows up in the game's own pull request rather than when the site i
   "category": "lesson",
   "kolibri": {"categories": ["digital_literacy"], "activities": ["practice"]},
   "themes": ["computers"],
-  "players": "solo",
-  "minutes": 10,
-  "try_next": ["lit"]
+  "players": "solo"
 }
 ```
 
@@ -154,8 +152,6 @@ so a mistake shows up in the game's own pull request rather than when the site i
 | `kolibri` | Kolibri's own labels, from Learning Equality's [le-utils](https://github.com/learningequality/le-utils) (`le_utils/constants/labels`), as their names in lower case: `categories` (like `digital_literacy`, `music`, `social_sciences`), `levels`, `activities` (`create`, `explore`, `listen`, `practice`, `read`, `reflect`, `watch`), `needs`, and `accessibility`. They're what Kolibri Studio sets and Kolibri's Learn page filters by, and a site works out the game's subject from the `categories`. Lessons and games need at least one category. |
 | `themes` | The site's themes that cross subjects (`sierra-leone`). The site checks the names. |
 | `players` | `solo`, `group`, or `both`. |
-| `minutes` | Roughly how long one round or lesson takes. |
-| `try_next` | Other games to suggest, by their name on the site. |
 | `shelves` | Only when the subject worked out from Kolibri's categories is wrong: the site's subjects to use instead. |
 | `listed` | `false` keeps the game off the site for now. |
 
@@ -201,7 +197,7 @@ See **[SCORING.md](SCORING.md)**.
 
 ```bash
 edugame new my-game --type scored [--id org.example.my-game] [--title "My game"]
-edugame check my-game         # problems, and words a language is missing
+edugame check my-game         # problems, words a language is missing, and notes (colours, the README, and so on)
 edugame preview my-game       # the test page; reload it after you change the game
 edugame build my-game         # dist/<name>-<version>.zip (one for each package)
 edugame build my-game --package lesson-01 --lang fr --each-language

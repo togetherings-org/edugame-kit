@@ -5,8 +5,6 @@
       "kolibri": {"categories": ["digital_literacy"], "activities": ["practice"]},
       "themes": ["computers"],              the site's themes (the site checks the names)
       "players": "solo",                    solo, group, or both
-      "minutes": 10,                        roughly how long one round or lesson takes
-      "try_next": ["lit"],                  other games to try next, by their name on the site
       "shelves": ["computers"],             only when the site's subjects from Kolibri's categories are wrong
       "listed": false                       to keep the game off the site for now
     }
@@ -21,7 +19,9 @@ import re
 
 CATEGORIES = ("lesson", "game", "tool")
 PLAYERS = ("solo", "group", "both")
-KEYS = ("category", "kolibri", "themes", "players", "minutes", "try_next", "shelves", "listed")
+KEYS = ("category", "kolibri", "themes", "players", "shelves", "listed")
+#: Settings that were here before 0.8.0.
+GONE = ("minutes", "try_next")
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9.-]*$")
 
 KOLIBRI_LABELS = {
@@ -58,7 +58,9 @@ def check(section, problems, where="catalogue"):
         problems.append("%s must be an object, like {\"category\": \"game\"}." % where)
         return
     for key in section:
-        if key not in KEYS:
+        if key in GONE:
+            problems.append("%s.%s isn't used any more (since kit 0.8.0): take it out." % (where, key))
+        elif key not in KEYS:
             problems.append("%s: %r isn't a catalogue setting (they are %s)." % (where, key, ", ".join(KEYS)))
     if section.get("category") not in CATEGORIES:
         problems.append("%s.category must be lesson, game, or tool: a lesson teaches step by step, a game is for "
@@ -79,13 +81,10 @@ def check(section, problems, where="catalogue"):
         if section.get("category") in ("lesson", "game") and not kolibri.get("categories"):
             problems.append("%s.kolibri.categories: give at least one of Kolibri's categories (they decide the "
                             "game's subject on a games site)." % where)
-    for key in ("themes", "try_next", "shelves"):
+    for key in ("themes", "shelves"):
         if key in section and not _names(section[key]):
             problems.append("%s.%s must be a list of names in lower case, like [\"sierra-leone\"]." % (where, key))
     if "players" in section and section["players"] not in PLAYERS:
         problems.append("%s.players must be solo, group, or both." % where)
-    if "minutes" in section and not (isinstance(section["minutes"], int) and not isinstance(section["minutes"], bool)
-                                     and 0 < section["minutes"] < 600):
-        problems.append("%s.minutes must be a whole number of minutes." % where)
     if "listed" in section and not isinstance(section["listed"], bool):
         problems.append("%s.listed must be true or false." % where)

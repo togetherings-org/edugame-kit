@@ -75,7 +75,8 @@ REQUIRED_STRINGS = ("title",)
 GENERATED = ("edugame.js", "edugame-config.js", "edugame-hub.json", "imsmanifest.xml", "rachel-index.php",
              "rachel-icon.png")
 #: Left out of builds.
-SKIP_NAMES = {".git", ".DS_Store", "Thumbs.db", "__pycache__", "node_modules", "dist", "bundles", "_site", ".github"}
+SKIP_NAMES = {".git", ".DS_Store", "Thumbs.db", "__pycache__", "node_modules", "dist", "bundles", "_site", ".github",
+              "kolibri-screenshots", "games-page-screenshots"}
 #: A game's play steps for `edugame kolibri-test`; never part of the game.
 NOT_SHIPPED = ("tests/kolibri_play.py",)
 #: SCORM 1.2 suspend_data is at most 4096 characters; see runtime/edugame.js.
@@ -294,7 +295,7 @@ class Project(object):
             # The content files in this build, so the helper only asks for files that are there.
             "content": [rel for rel in files if self.is_content(rel)],
             # The About panel (ⓘ): the licence and authors. ("about": {"more_games": ...} in an older edugame.json is
-            # left alone: About has no list of other games since 0.7.1.)
+            # left alone: About has no list of other games since 0.8.0.)
             "about": {"license": self.license, "authors": self.authors},
         }
         if self.icon and self.icon in files:

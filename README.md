@@ -1,4 +1,4 @@
-# Edugame Kit
+# <img src="https://faya.games/brand/edugame-kit.svg" alt="" width="32" height="32"> Edugame Kit
 
 Make a learning game once, and play it in **Kolibri**, **Moodle** (and other learning systems),
 **RACHEL**, **Sugarizer** and **Kiwix**, with each learner's progress saved wherever they play.
@@ -10,6 +10,7 @@ multiplayer games, in Kolibri or on its own.
 
 - Docs and an example game: <https://faya.games/edugame-kit/>
 - A starting point for a new game: [Edugame Template](https://github.com/togetherings-org/edugame-template)
+- What's next: [Edugame Kit's plans](https://faya.games/plans/#edugame-kit)
 
 A game is a folder of ordinary web files (HTML, JavaScript, CSS, pictures) plus a small
 `edugame.json`. The kit gives it:
@@ -110,3 +111,7 @@ never in the template repository.
 ## License
 
 MIT. See [LICENSE](LICENSE). Games you make with the kit can use any license.
+
+---
+
+Used to make resources for [Faya Games](https://faya.games/), a project by [Togetherings](https://github.com/togetherings-org).

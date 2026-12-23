@@ -18,6 +18,8 @@
   labels too), plain words, active voice, and the Oxford comma in English lists.
 - Every update: add to the CHANGELOG, and run `edugame check .` and `python -m tests.e2e_browser`. GitHub also plays
   it in a real Kolibri and on the Edugame Hub games page.
+- **Test pictures never go in the repository or the game's zip** (`screenshots/`, `kolibri-screenshots/`,
+  `games-page-screenshots/`): `.gitignore` and `exclude` in `edugame.json` keep them out.
 - **The version changes only in the first pull request after a release is published**, never again before the next
   release (check the latest release first): a significant update bumps the minor number (0.6.0 to 0.7.0), a smaller
   one only the patch (0.6.0 to 0.6.1). Later pull requests add to that version's CHANGELOG section (a plain
