@@ -1,4 +1,4 @@
-# Edugame Template
+# <img src="https://faya.games/brand/edugame-template.svg" alt="" width="32" height="32"> Edugame Template
 
 A starting point for an educational game made with [Edugame Kit](https://github.com/togetherings-org/edugame-kit),
 that you can change and publish **without installing anything**: GitHub checks and builds the game for you.
@@ -9,7 +9,9 @@ reach). For a game that keeps scores too, see [making games](https://github.com/
 
 Edugame Template and Edugame Kit are made by [Togetherings](https://github.com/togetherings-org), the makers of Faya
 Games. Games made from them are yours: they don't need to mention Faya Games or Togetherings. They also run on
-[Edugame Hub](https://faya.togetherings.org/edugame-hub/), for a games page with scoreboards and challenges.
+[Edugame Hub](https://faya.games/edugame-hub/), for a games page with scoreboards and challenges.
+
+**What's next:** [Edugame Template's plans](https://faya.games/plans/#edugame-template)
 
 ## Start
 
@@ -66,3 +68,5 @@ delete it.
 
 *This repository is made by Edugame Kit's `tools/make_template_repo.py`, and kept up to date by its workflow. Change
 the starter in the kit (`edugame/templates/`), not here: changes made here are replaced.*
+
+Used to make resources for [Faya Games](https://faya.games/), a project by [Togetherings](https://github.com/togetherings-org).

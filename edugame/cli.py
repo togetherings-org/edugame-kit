@@ -24,7 +24,7 @@ import threading
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
-from . import __version__, build, pages, project as projects
+from . import __version__, build, pages, project as projects, repository
 
 TEMPLATES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
 
@@ -112,25 +112,30 @@ def _repository_files(args, words, data):
     """README.md, CHANGELOG.md, CLAUDE.md, ACCESSIBILITY.md, .gitignore and LICENSE (MIT, as edugame.json's "license" says) for the
     game's repository (templates/repo). The game's edugame.json keeps them out of its zips ("exclude")."""
     owner, _, repo = (args.repo or "OWNER/REPOSITORY").partition("/")
+    ours = owner.lower() == repository.TOGETHERINGS
     fill = {
         "title": words["title"],
         "description": words.get("description", ""),
         "type": "Saved" if data.get("type") == "saved" else "Scored",
-        "site": "https://%s.github.io/%s/" % (owner.lower(), repo),
+        "repo": repo,
+        "site": "https://faya.games/%s/" % repo if ours else "https://%s.github.io/%s/" % (owner.lower(), repo),
         "releases": "https://github.com/%s/%s/releases/latest" % (owner, repo),
         "languages": ", ".join(_language_name(args.folder, code) for code in data.get("languages", ["en"])),
         "year": str(datetime.date.today().year),
         "authors": ", ".join(data.get("authors") or ["the authors"]),
     }
     src = os.path.join(TEMPLATES, "repo")
-    develop = {}
+    develop, own = {}, {}
+    if ours:
+        with open(os.path.join(src, "togetherings.md"), encoding="utf-8") as f:
+            own = _sections(f.read())
     if getattr(args, "develop", False):
         with open(os.path.join(src, "develop.md"), encoding="utf-8") as f:
             develop = _sections(f.read())
     for name, dest in (("README.md", "README.md"), ("CHANGELOG.md", "CHANGELOG.md"), ("CLAUDE.md", "CLAUDE.md"),
                        ("ACCESSIBILITY.md", "ACCESSIBILITY.md"), ("gitignore", ".gitignore"), ("LICENSE", "LICENSE")):
         with open(os.path.join(src, name), encoding="utf-8") as f:
-            text = f.read()
+            text = _togetherings(name, f.read(), own)
         for key, value in fill.items():
             text = text.replace("{{%s}}" % key, value)
         text = _develop(name, text, develop)
@@ -149,6 +154,18 @@ def _sections(text):
         elif name:
             parts[name] += line
     return {k: v.strip("\n") + "\n" for k, v in parts.items()}
+
+
+def _togetherings(name, text, own):
+    """In togetherings-org, the README and CLAUDE.md say what its own games need (templates/repo/togetherings.md)."""
+    if not own:
+        return text
+    if name == "README.md":
+        text = text.replace("({{releases}})\n", "({{releases}})" + own["readme-next"], 1)
+        text = text.rstrip("\n") + "\n\n" + own["readme-end"]
+    elif name == "CLAUDE.md":
+        text = text.replace("- **The version changes only", own["claude"] + "- **The version changes only", 1)
+    return text
 
 
 def _develop(name, text, develop):
@@ -236,6 +253,8 @@ def cmd_check(args):
         print("  note: lang/%s.json doesn't use the agreed name for: %s" % (code, ", ".join(
             "%s in %s (%s)" % (term, key, name) for key, term, name in found[:6]) + (" ..." if len(found) > 6 else "")))
         print("        Use the agreed name, or give this language's name in its \"_names\".")
+    for note in repository.check(p):
+        print("  note: " + note)
     print("No problems found.")
 
 

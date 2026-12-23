@@ -159,7 +159,7 @@ def test_the_kit_can_score_every_existing_game(tmp_path):
 def test_the_catalogue_section_is_checked(tmp_path):
     folder = copy_game("saved", tmp_path)
     good = {"category": "lesson", "kolibri": {"categories": ["digital_literacy"], "activities": ["practice"]},
-            "themes": ["computers"], "players": "solo", "minutes": 10, "try_next": ["lit"], "listed": True}
+            "themes": ["computers"], "players": "solo", "listed": True}
     edit(folder, catalogue=good)
     projects.load(folder)                                   # all fine
     edit(folder, catalogue={"category": "tool"})
@@ -169,7 +169,7 @@ def test_the_catalogue_section_is_checked(tmp_path):
                             "listed": "no"})
     found = problems(folder)
     for bit in ("catalogue.category must be lesson, game, or tool", "'colour' isn't a catalogue setting",
-                "Kolibri's labels are", "catalogue.players", "catalogue.minutes", "catalogue.themes",
+                "Kolibri's labels are", "catalogue.players", "catalogue.minutes isn't used any more", "catalogue.themes",
                 "catalogue.listed"):
         assert bit in found, bit
     edit(folder, catalogue={"category": "game", "kolibri": {"categories": ["maths"]}})

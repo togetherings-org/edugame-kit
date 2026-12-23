@@ -1,6 +1,5 @@
-# For Togetherings' own games only: when an issue changes, it's added to the Togetherings project board and the
-# roadmap page (faya.togetherings.org/plans/) is built again. In any other account this does nothing (the job is
-# skipped), so you can delete this file from your own game.
+# For Togetherings' own games only: when an issue changes, the plans page (faya.games/plans/) is built again. In any
+# other account this does nothing (the job is skipped), so you can delete this file from your own game.
 name: Plans
 
 on:

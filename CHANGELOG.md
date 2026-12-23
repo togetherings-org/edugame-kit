@@ -1,11 +1,14 @@
 # Changelog
 
-## 0.7.1
+## 0.8.0
 
 ### What games need to do
 
-- **Nothing.** Update the workflows to `@v0.7.1` (Dependabot does) and the next build has these changes.
-- **A game with a menu page** made before 0.7.1 can change `color: #fff` in `.eg-menu-tag` (its `menu/menu.css`) to
+- **Take `try_next` and `minutes` out of `"catalogue"`** in edugame.json, in the same pull request that updates the
+  workflows to `@v0.8.0`. `edugame check` stops at them. Nothing else has to change, and a game with neither only
+  updates the workflows (Dependabot does).
+- **`edugame check` may have new notes** about the repository's README and files. They never fail a build.
+- **A game with a menu page** made before 0.8.0 can change `color: #fff` in `.eg-menu-tag` (its `menu/menu.css`) to
   `color: var(--eg-on-accent, #fff)`, and `--m-accent-line: var(--m-accent)` to
   `--m-accent-line: var(--eg-accent-edge, var(--m-accent))`, as the starter now does. Only a light accent needs it,
   and every game's accent today is dark enough.
@@ -67,6 +70,18 @@
     this way of working. Without `--develop`, new games are made as before.
   - **`docs/rulesets/protect-develop.json`** keeps `develop` from being deleted, since "Automatically delete head
     branches" would otherwise delete it when its pull request into `main` merges.
+- The website moved to **faya.games** (it was faya.togetherings.org, which still leads there), so links to it changed.
+- **`try_next` and `minutes` are gone** from edugame.json's `"catalogue"`: the website no longer shows other games to
+  try, and no game said how long a round takes.
+- **`edugame check` looks at the game's repository too:** it notes when the README's title has no icon, and when
+  `LICENSE`, `CHANGELOG.md`, or `ACCESSIBILITY.md` is missing. In Togetherings' own games, it also notes a README
+  without a link to what's next or the line saying where the game belongs. These are only notes.
+- **A new game's README has its icon beside its title.** With `--repo togetherings-org/<name>`, `edugame new` also adds
+  what only Togetherings' own games need: the link to its plans, the last line of the README, and the rules about
+  issues in CLAUDE.md. Other people's games get none of it.
+- **Test pictures never go in a game's zip,** even when `exclude` forgets them (`games-page-screenshots/` and
+  `kolibri-screenshots/`).
+- **The starter's `plans.yml`** no longer talks about a project board: it only builds the plans page again.
 
 ## 0.7.0
 

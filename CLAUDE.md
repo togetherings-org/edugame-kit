@@ -34,6 +34,12 @@
   Dependabot moves them on (docs/UPDATING.md). Those workflows' `KIT_REF` and the starter's `@v...` must
   equal `v` + `__version__` (a test checks): change all of them with `python tools/bump_version.py X.Y.Z`.
   Each CHANGELOG release says under **What games need to do** what games must change themselves.
+- **This project's `status` issue has only its version, what's next, and what's done**, in under 2,000 characters.
+  Anything still to do gets its own issue, and reference goes in `docs/` (togetherings-org/plans' README, "Current
+  progress").
+- **New issues** get the labels in togetherings-org/plans' README: `planned` or `idea`, `from-owner` or `from-claude`,
+  and a kind when one fits (`bug`, `accessibility`, `translation`, `documentation`, `help wanted`).
+- **Test pictures never go in the repository or a zip** (`screenshots/`, `kolibri-screenshots/`, `games-page-screenshots/`).
 - **The version changes only in the first pull request after a release is published** (check the latest release),
   never again before the next one: a significant change bumps the minor number, a smaller one only the patch
   (`tools/bump_version.py X.Y.Z`); later pull requests add to that version's CHANGELOG section. Releases
@@ -42,6 +48,6 @@
 - Writing style for anything users see: plain words, sentence case, active voice. "Download {game}", never
   "in your school" or "your teacher": anyone can use the games.
 - `contrast.py` (edugame check's colour notes), `review.py` (edugame review), `fonts.py` (edugame fonts),
-  `changes.py` (what a pull request changed). The helper's symbol font is made by `tools/symbol_font.py` (Noto,
+  `changes.py` (what a pull request changed), `repository.py` (edugame check's notes on the README and files). The helper's symbol font is made by `tools/symbol_font.py` (Noto,
   OFL: `edugame/runtime/OFL.txt`); add a symbol there and run it again, never edit the block by hand.
 - The kit's own colours and the starters must pass `edugame check`'s contrast notes in both themes (a test checks).

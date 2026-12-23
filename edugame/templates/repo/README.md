@@ -1,4 +1,4 @@
-# {{title}}
+# <img src="icon.svg" alt="" width="32" height="32"> {{title}}
 
 **[Play it]({{site}})** · [Download {{title}}]({{releases}})
 
