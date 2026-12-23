@@ -5,7 +5,8 @@ The edugame command.
     edugame check my-game                 find problems, and words still to translate
     edugame preview my-game               try it in the test page (pretend learning system)
     edugame build my-game                 dist/<name>-<version>.zip, the universal zip
-    edugame build my-game --sugarizer --zim
+    edugame build my-game --sugarizer --zim  (one ZIM file for the whole game)
+    edugame release my-game -o release    every file a release gets (edugame.json's "release")
     edugame translate my-game fr          add a language to translate
     edugame pages my-game -o site         a GitHub Pages site for the game (with GoatCounter, if asked)
 """
@@ -272,6 +273,19 @@ def cmd_bundle(args):
         made = build.build_bundles(p, args.out_dir, languages=_languages(args))
         if p.menu and p.packages():
             made.append(pages.standalone_zip(p, args.out_dir, languages=_languages(args), repo=args.repo))
+    except (projects.ProjectError, ValueError) as e:
+        sys.exit(str(e))
+    for path in made:
+        print("Made %s (%d KB)" % (path, (os.path.getsize(path) + 1023) // 1024))
+
+
+def cmd_release(args):
+    p = _load(args.folder)
+    try:
+        made = build.build_release(p, args.out_dir, repo=args.repo, bundles=args.bundles, each_language=args.each_language)
+    except ImportError:
+        sys.exit("This release has a ZIM file (edugame.json's \"release\"), which needs libzim: pip install libzim. "
+                 'Or leave "zim" out of "release": {"files": [...]}.')
     except (projects.ProjectError, ValueError) as e:
         sys.exit(str(e))
     for path in made:
@@ -580,6 +594,17 @@ def main(argv=None):
     p.add_argument("--lang", help="only these languages, like fr or fr,en")
     p.add_argument("--repo", help="owner/name on GitHub: the standalone copy's menu links to the latest release")
     p.set_defaults(func=cmd_bundle)
+
+    p = sub.add_parser("release", help="every file a published release gets, as edugame.json's \"release\" says: the game, "
+                                       "a file for each language, the icons zip, and one ZIM file for the whole game")
+    p.add_argument("folder")
+    p.add_argument("-o", "--out-dir", default="release")
+    p.add_argument("--repo", help="owner/name on GitHub: the standalone copy's menu links to the latest release")
+    p.add_argument("--bundles", action="store_true", help="game.yml's old release-bundles: changes nothing now "
+                                                          "(a game with packages always gets bundles)")
+    p.add_argument("--each-language", action="store_true", help='also a file for each language, even if edugame.json\'s '
+                                                                '"release" leaves "languages" out')
+    p.set_defaults(func=cmd_release)
 
     p = sub.add_parser("menu", help="for a game with packages: add a starter menu page for its website (pages.menu)")
     p.add_argument("folder")

@@ -159,6 +159,18 @@ class Project(object):
         """The game's packages ([] when it's built as one zip)."""
         return self.data.get("packages", [])
 
+    def release(self):
+        """What a published release gets: {"files": [kinds of file], "languages": [codes]}, from edugame.json's
+        "release" with the defaults filled in, keeping only the kinds that apply to this game (RELEASE_FILES):
+        "languages" needs two languages or more, "packages" packages, and "standalone" packages and a menu page."""
+        given = self.data.get("release") if isinstance(self.data.get("release"), dict) else {}
+        files = given.get("files") if isinstance(given.get("files"), list) else list(RELEASE_DEFAULT_FILES)
+        codes = given.get("languages") if isinstance(given.get("languages"), list) else list(self.languages)
+        codes = [c for c in codes if c in self.languages]
+        applies = {"game": True, "languages": len(self.languages) > 1 and bool(codes), "packages": bool(self.packages()),
+                   "standalone": bool(self.packages() and self.menu), "icons": True, "zim": True}
+        return {"files": [f for f in RELEASE_FILES if f in files and applies[f]], "languages": codes}
+
     def package_languages(self, pkg):
         """The languages a package is in: its own "languages", or every language of the game but the separate ones."""
         if pkg.get("languages"):
@@ -405,6 +417,7 @@ def load(folder):
             if script not in page:
                 problems.append('%s must load %s: <script src="%s"></script>' % (entry, script, script))
     _check_more(data, folder, problems, languages)
+    _check_release(data, problems)
     _check_pages(data, folder, problems)
     for name in GENERATED:
         if os.path.exists(os.path.join(folder, name)):
@@ -477,6 +490,40 @@ def _check_words(words, code):
         else:
             out.append("%s: %s must be text, a list of text, or plural forms." % (where, key))
     return out
+
+
+# The kinds of file a release can get (edugame.json's "release": {"files": [...]}), in the order they're made:
+#   game        everything in every language: the game's zip, or a bundle of every package's zip
+#   languages   one file for each language in "release.languages": the game's zip in that language only, or a bundle
+#               of every package's zip in that language
+#   packages    every package's zip on its own (a game with packages; most games leave it out)
+#   standalone  the website's standalone copy (a game with packages and a menu page)
+#   icons       <game>-<version>-icons.zip
+#   zim         one ZIM file for the whole game (Kiwix)
+RELEASE_FILES = ("game", "languages", "packages", "standalone", "icons", "zim")
+RELEASE_DEFAULT_FILES = ("game", "languages", "standalone", "icons", "zim")
+
+
+def _check_release(data, problems):
+    """The release section: which files a published release gets, and which languages get one of their own."""
+    if "release" not in data:
+        return
+    given = data["release"]
+    example = '{"files": ["game", "languages", "standalone", "icons", "zim"], "languages": ["en", "fr"]}'
+    if not isinstance(given, dict) or any(k not in ("files", "languages") for k in given):
+        problems.append("release must be like %s (leave out either to keep its default)." % example)
+        return
+    files = given.get("files", list(RELEASE_DEFAULT_FILES))
+    if not isinstance(files, list) or any(f not in RELEASE_FILES for f in files) or len(set(files)) < len(files):
+        problems.append("release.files must list some of: %s." % ", ".join(RELEASE_FILES))
+    elif not data.get("packages") and ("packages" in files or "standalone" in files):
+        problems.append('release.files: "packages" and "standalone" are for a game with packages.')
+    elif "standalone" in files and not (data.get("pages") or {}).get("menu"):
+        problems.append('release.files: "standalone" needs a menu page (pages.menu).')
+    languages = given.get("languages")
+    if languages is not None and (not isinstance(languages, list) or not languages or
+                                  any(c not in data.get("languages", []) for c in languages)):
+        problems.append("release.languages must list some of the game's languages, the ones that get a file of their own.")
 
 
 def _check_more(data, folder, problems, languages):

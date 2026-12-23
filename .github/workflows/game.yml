@@ -15,10 +15,12 @@
 #     jobs below; Build still runs. Skipped jobs count as passed in the game's "Checks passed".
 #   * Build: the game's own tests (the "tests" input), edugame check, edugame build, and
 #     edugame icons (the icon's PNG sizes and shapes, in <game>-<version>-icons.zip). The zips
-#     are in the run's Artifacts (game-zips); on a published release they're attached to it.
-#   * Releases get the zips, or with "release-bundles" (games with packages) a few bundles of them:
-#     one with every language and one for each language (edugame bundle), and with a menu page
-#     (pages.menu) the standalone copy of the site.
+#     are in the run's Artifacts (game-zips).
+#   * edugame release makes what a published release gets, as edugame.json's "release" says
+#     (docs/MAKING_GAMES.md): the zips, or for a game with packages a few bundles of them (one with
+#     every language, one for each language, and with a menu page the standalone copy of the site),
+#     the icons zip, and one ZIM file for the whole game (Kiwix). They're in the run's Artifacts
+#     (release-files); on a published release they're attached to it.
 #   * Browser: the game's own browser tests (the "browser-tests" input), if it has any. "browser-jobs"
 #     splits them between several jobs that run at the same time: each gets EDUGAME_PART ("2/3"), and
 #     the test runs its share of its parts (edugame.testing.part). Screenshots are in the run's Artifacts
@@ -53,11 +55,11 @@ on:
         type: number
         default: 1
       each-language:
-        description: Also build one zip per language (edugame build --each-language), besides the zips with every language
+        description: Also build one zip per language (edugame build --each-language), besides the zips with every language; a release gets them too (or "release" in edugame.json, "each_language")
         type: boolean
         default: false
       release-bundles:
-        description: For a game with packages, a release gets bundles (edugame bundle) instead of every package's zip - one with every language, one for each language, and with a menu page the standalone copy of the site
+        description: For a game with packages, a release gets bundles (edugame bundle) instead of every package's zip - one with every language, one for each language, and with a menu page the standalone copy of the site. Now the default for games with packages ("release" in edugame.json, "bundles")
         type: boolean
         default: false
       kolibri:
@@ -146,29 +148,35 @@ jobs:
         run: ${{ inputs.tests }}
       - name: Check the game (missing words, mistakes in edugame.json)
         run: edugame check "${{ inputs.folder }}"
+      # Before any zip: rsvg-convert makes the icon's pictures (each zip's rachel-icon.png, the icons zip, the ZIM's
+      # picture), and libzim the ZIM file.
+      - name: Install what makes the icon's pictures and the ZIM file
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q --no-install-recommends librsvg2-bin > /dev/null
+          pip install libzim
       - name: Build the zips
         run: |
           edugame build "${{ inputs.folder }}" -o dist
           if [ "${{ inputs.each-language }}" = "true" ]; then edugame build "${{ inputs.folder }}" -o dist --each-language; fi
           ls -l dist
       - name: Make the icon's sizes and shapes (docs/ICONS.md)
-        run: |
-          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q --no-install-recommends librsvg2-bin > /dev/null
-          edugame icons "${{ inputs.folder }}" -o icons --zip dist
+        run: edugame icons "${{ inputs.folder }}" -o icons --zip dist
       - uses: actions/upload-artifact@v7
         with:
           name: game-zips
           path: dist/*.zip
-      - name: Bundle the zips for the release
-        if: inputs.release-bundles
+      # What a published release gets, as edugame.json's "release" says (the zips or bundles, the icons zip, and one
+      # ZIM file for the whole game); the old inputs each-language and release-bundles still turn those on.
+      - name: Make the release's files
         run: |
-          edugame bundle "${{ inputs.folder }}" -o bundles --repo "${{ github.repository }}"
-          for b in bundles/*.zip; do echo "$b:"; unzip -Z1 "$b" | sed 's/^/  /'; done
+          edugame release "${{ inputs.folder }}" -o release --repo "${{ github.repository }}" \
+            ${{ inputs.release-bundles && '--bundles' || '' }} ${{ inputs.each-language && '--each-language' || '' }}
+          for b in release/*.zip; do echo "$b:"; unzip -Z1 "$b" | sed 's/^/  /'; done
+          ls -l release
       - uses: actions/upload-artifact@v7
-        if: inputs.release-bundles
         with:
-          name: release-bundles
-          path: bundles/*.zip
+          name: release-files
+          path: release/*
       - name: The tag must match the version in edugame.json
         if: github.event_name == 'release'
         run: |
@@ -179,8 +187,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ "${{ inputs.release-bundles }}" = "true" ]; then files=(bundles/*.zip dist/*-icons.zip); else files=(dist/*.zip); fi
-          gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
+          gh release upload "$GITHUB_REF_NAME" release/* --clobber
 
   # The game's own browser tests, with this release of the kit, Playwright and Chromium. Anything
   # they put in screenshots/ is in the run's Artifacts (browser-screenshots). With browser-jobs, each job

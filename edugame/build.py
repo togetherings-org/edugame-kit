@@ -5,7 +5,8 @@ Building a game folder into files for each platform.
   (channels and the Edugame Hub games page), a SCORM 1.2 package (Moodle and
   other learning systems) and, unzipped, a RACHEL module or a website.
 * build_sugarizer: a zip holding <Name>.activity/, for Sugarizer.
-* build_zim: a ZIM file for Kiwix (needs the libzim package).
+* build_zim: a ZIM file for Kiwix (needs the libzim package); game_zim, one for the whole game.
+* build_release: every file a published release gets (edugame.json's "release").
 * build_folder: the game with its generated files, unzipped (used by the test page).
 * build_all: everything the command line asks for, for every package and language.
 
@@ -205,9 +206,38 @@ MIME = {
 }
 
 
-def build_zim(project, out_dir):
-    """A ZIM file for Kiwix. Needs libzim (pip install libzim); raises ImportError without it."""
+def zim_picture(project, size=48):
+    """The ZIM's picture, size pixels square: the game's icon (needs rsvg-convert), else a square of its colour."""
+    if project.icon and project.icon.endswith(".svg"):
+        from . import icons
+        picture = icons.png_bytes(_read(project, project.icon), size)
+        if picture:
+            return picture
+    if project.icon and project.icon.endswith(".png") and size == 48:
+        return None   # a PNG icon of any size: Kiwix wants 48 pixels, so the colour square instead
+    return platforms.solid_png(project.color) if size == 48 else None
+
+
+def _add_pictures(creator, project):
+    """Kiwix's library shows a ZIM's 48-pixel picture; a 96-pixel one is for screens with twice as many pixels.
+    libzim 4 takes the picture first (add_illustration(png, 48, 48, 2.0)); before that, the size first."""
+    for scale in (1, 2):
+        png = zim_picture(project, 48 * scale)
+        if not png:
+            continue
+        try:
+            creator.add_illustration(png, 48, 48, float(scale))
+        except TypeError:
+            if scale == 1:
+                creator.add_illustration(48, png)   # libzim before 4: one picture, 48 pixels
+
+
+def build_zim(project, out_dir, files=None, main=None, name=None):
+    """A ZIM file for Kiwix. Needs libzim (pip install libzim); raises ImportError without it.
+    files, main, name: what goes in it, the page it opens on, and its file name (this build's zip's files,
+    its start page, and <game>[-<package>]-<version>.zim when not given)."""
     from libzim.writer import Creator, Hint, Item, StringProvider
+    main = main or project.entry
 
     class Entry(Item):
         def __init__(self, path, data, title=""):
@@ -227,19 +257,20 @@ def build_zim(project, out_dir):
             return StringProvider(self.data)
 
         def get_hints(self):
-            return {Hint.FRONT_ARTICLE: self.path == project.entry}
+            return {Hint.FRONT_ARTICLE: self.path == main}
 
-    path = os.path.join(out_dir, file_name(project, ext=".zim"))
-    check_no_counting(entries(project), os.path.basename(path))
+    path = os.path.join(out_dir, name or file_name(project, ext=".zim"))
+    files = files if files is not None else entries(project)
+    check_no_counting(files, os.path.basename(path))
     os.makedirs(out_dir, exist_ok=True)
     if os.path.exists(path):
         os.remove(path)
     with Creator(path).config_indexing(False, platforms.zim_languages(project).split(",")[0]) as creator:
-        creator.set_mainpath(project.entry)
-        for name, data in entries(project):
-            if name in ("imsmanifest.xml", "rachel-index.php", "rachel-icon.png", "edugame-hub.json"):
+        creator.set_mainpath(main)
+        for fname, data in files:
+            if fname in ("imsmanifest.xml", "rachel-index.php", "rachel-icon.png", "edugame-hub.json", "README.txt"):
                 continue
-            creator.add_item(Entry(name, data, project.title if name == project.entry else ""))
+            creator.add_item(Entry(fname, data, project.title if fname == main else ""))
         meta = {
             "Name": project.slug, "Title": project.title[:30], "Description": (project.description or project.title)[:80],
             "Language": platforms.zim_languages(project), "Creator": ", ".join(project.authors) or "Unknown",
@@ -248,15 +279,22 @@ def build_zim(project, out_dir):
         }
         for key, value in meta.items():
             creator.add_metadata(key, value)
-        try:
-            picture = None
-            if project.icon and project.icon.endswith(".svg"):
-                from . import icons
-                picture = icons.png_bytes(_read(project, project.icon), 48)  # when rsvg-convert is installed
-            creator.add_illustration(48, picture or platforms.solid_png(project.color))  # libzim up to 3.7
-        except TypeError:
-            pass  # newer libzim changed this call; the picture is only for Kiwix's library
+        _add_pictures(creator, project)
     return path
+
+
+def game_zim(project, out_dir, repo=None):
+    """One ZIM file for the whole game, <game>-<version>.zim: a game with packages and a menu page as its
+    standalone copy (the menu first, every package and language behind one index.html); a game without packages
+    as itself. A game with packages but no menu page has nothing to open on, so it gets one ZIM per package.
+    Returns the paths made."""
+    if not project.packages():
+        return [build_zim(project, out_dir)]
+    if not project.menu:
+        return [build_zim(v, out_dir) for v in variants(project)]
+    from . import pages
+    return [build_zim(project, out_dir, files=pages.standalone_entries(project, repo=repo), main="index.html",
+                      name=file_name(project, ext=".zim"))]
 
 
 def zip_names(path):
@@ -295,7 +333,7 @@ def variants(project, package=None, languages=None, each_language=False, togethe
     return out
 
 
-def build_bundles(project, out_dir, languages=None):
+def build_bundles(project, out_dir, languages=None, everything=True, each=None):
     """Release bundles for a game with packages (one zip per lesson, map or level pack): zips of zips, so a
     release has a few files however many packages there are. A learning system still needs each package's own
     zip, so a bundle holds them as they are (stored, not compressed again):
@@ -305,15 +343,19 @@ def build_bundles(project, out_dir, languages=None):
 
 (and cli's bundle adds <game>-standalone-<version>.zip, the site's standalone copy, when there's a menu page).
 
-    Each bundle has a README.txt listing its zips. Returns the paths made."""
+    Each bundle has a README.txt listing its zips. everything: make the all-languages bundle; each: the languages
+    that get a bundle of their own, in that order (every language when not given). Returns the paths made."""
     import tempfile
     work = tempfile.mkdtemp(prefix="edugame-bundle-")
     try:
-        groups = [("all-languages", "every language", variants(project, languages=languages, together=True))]
+        groups = [("all-languages", "every language", variants(project, languages=languages, together=True))] \
+            if everything else []
         by_language = {}
         for v in variants(project, languages=languages, each_language=True):
             by_language.setdefault(v.language, []).append(v)
         order = project.variant(None, languages).languages if languages else project.languages
+        if each is not None:
+            order = [c for c in each if c in order]
         for code in order:
             if code in by_language:
                 groups.append((code, code, by_language[code]))
@@ -349,12 +391,60 @@ def build_bundles(project, out_dir, languages=None):
 
 def build_all(project, out_dir, package=None, languages=None, each_language=False,
               sugarizer=False, sugar_lib=None, zim=False):
-    """Every zip asked for. Returns the paths made; raises ImportError for --zim without libzim."""
+    """Every zip asked for. Returns the paths made; raises ImportError for --zim without libzim.
+    zim: one ZIM for the whole game (game_zim), or for the one package or languages asked for."""
     made = []
     for v in variants(project, package, languages, each_language):
         made.append(build_zip(v, out_dir))
         if sugarizer:
             made.append(build_sugarizer(v, out_dir, sugar_lib))
-        if zim:
-            made.append(build_zim(v, out_dir))
+    if zim:
+        if package or languages:
+            made += [build_zim(v, out_dir) for v in variants(project, package, languages)]
+        else:
+            made += game_zim(project, out_dir)
+    return made
+
+
+def build_release(project, out_dir, repo=None, bundles=False, each_language=False):
+    """Every file a published release gets, as edugame.json's "release" says (Project.release: "files" and
+    "languages"). A game with packages gets bundles (zips of its packages' zips); a game without, plain zips.
+    bundles and each_language are game.yml's old inputs: bundles changes nothing now (games with packages always get
+    them), and each_language adds "languages". Returns the paths made; raises ImportError when the release has a
+    ZIM file and libzim isn't installed."""
+    settings = project.release()
+    files, codes = settings["files"], settings["languages"]
+    if each_language and "languages" not in files and len(project.languages) > 1:
+        files = files + ["languages"]
+    if "zim" in files:
+        import libzim.writer  # noqa: F401  (before any work: the release has a ZIM file)
+    made = []
+    if project.packages():
+        if "game" in files or "languages" in files:
+            made += build_bundles(project, out_dir, everything="game" in files,
+                                  each=codes if "languages" in files else [])
+        if "packages" in files:
+            made += build_all(project, out_dir)
+        if "standalone" in files:
+            from . import pages
+            made.append(pages.standalone_zip(project, out_dir, repo=repo))
+    else:
+        if "game" in files:
+            made += build_all(project, out_dir)
+        if "languages" in files:
+            for code in codes:
+                one = project.variant(None, [code])
+                one.one_language = True
+                made.append(build_zip(one, out_dir))
+    if "icons" in files:
+        from . import icons
+        import tempfile
+        work = tempfile.mkdtemp(prefix="edugame-icons-")
+        try:
+            written, _pngs = icons.make(project, work)   # PNG sizes when rsvg-convert is installed
+            made.append(icons.write_zip(project, written, out_dir))
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+    if "zim" in files:
+        made += game_zim(project, out_dir, repo=repo)
     return made

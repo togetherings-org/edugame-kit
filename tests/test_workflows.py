@@ -60,6 +60,14 @@ def test_browser_jobs_split_the_browser_test():
     assert "browser-jobs: 3" in read(STARTER, "build.yml")
 
 
+def test_releases_are_made_by_edugame_release():
+    build = read(WORKFLOWS, "game.yml")
+    assert "edugame release" in build and "gh release upload \"$GITHUB_REF_NAME\" release/*" in build
+    assert "pip install libzim" in build
+    # rsvg-convert before the first zip, so every zip has rachel-icon.png
+    assert build.index("librsvg2-bin") < build.index('edugame build "${{ inputs.folder }}" -o dist')
+
+
 def test_the_quick_checks_skip_documents_and_run_when_there_is_nothing_to_compare_with():
     quick = read(WORKFLOWS, "game-quick.yml")
     assert "edugame check" in quick and "inputs.tests" in quick
