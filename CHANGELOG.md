@@ -67,6 +67,7 @@
     this way of working. Without `--develop`, new games are made as before.
   - **`docs/rulesets/protect-develop.json`** keeps `develop` from being deleted, since "Automatically delete head
     branches" would otherwise delete it when its pull request into `main` merges.
+- The website moved to **faya.games** (it was faya.togetherings.org, which still leads there), so links to it changed.
 
 ## 0.7.0
 

@@ -48,7 +48,7 @@ A game with packages but no menu page still gets the front page of before 0.7.0,
 menu page instead (below).
 
 The kit publishes one of its own examples this way: Number Hunt, at
-`https://faya.togetherings.org/edugame-kit/` (see `.github/workflows/pages.yml`, which calls
+`https://faya.games/edugame-kit/` (see `.github/workflows/pages.yml`, which calls
 `game-pages.yml` as games do).
 
 ## Setting it up for a game's repository

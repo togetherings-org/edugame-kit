@@ -9,7 +9,7 @@ reach). For a game that keeps scores too, see [making games](https://github.com/
 
 Edugame Template and Edugame Kit are made by [Togetherings](https://github.com/togetherings-org), the makers of Faya
 Games. Games made from them are yours: they don't need to mention Faya Games or Togetherings. They also run on
-[Edugame Hub](https://faya.togetherings.org/edugame-hub/), for a games page with scoreboards and challenges.
+[Edugame Hub](https://faya.games/edugame-hub/), for a games page with scoreboards and challenges.
 
 ## Start
 

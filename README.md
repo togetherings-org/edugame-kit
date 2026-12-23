@@ -5,10 +5,10 @@ Make a learning game once, and play it in **Kolibri**, **Moodle** (and other lea
 
 Edugame Kit is made by [Togetherings](https://github.com/togetherings-org), the makers of Faya Games. Anyone can use it
 to make their own games: they don't need to be part of Faya Games or mention it. Games made with it also run on
-[Edugame Hub](https://faya.togetherings.org/edugame-hub/), which adds a games page, scoreboards, challenges, and
+[Edugame Hub](https://faya.games/edugame-hub/), which adds a games page, scoreboards, challenges, and
 multiplayer games, in Kolibri or on its own.
 
-- Docs and an example game: <https://faya.togetherings.org/edugame-kit/>
+- Docs and an example game: <https://faya.games/edugame-kit/>
 - A starting point for a new game: [Edugame Template](https://github.com/togetherings-org/edugame-template)
 
 A game is a folder of ordinary web files (HTML, JavaScript, CSS, pictures) plus a small

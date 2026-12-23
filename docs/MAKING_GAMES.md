@@ -134,7 +134,7 @@ year and `authors`. Change both together if you choose another licence. Keep `LI
 
 ### `catalogue`
 
-How a games site (like faya.togetherings.org) lists the game. The kit doesn't use it, but `edugame check` checks it,
+How a games site (like faya.games) lists the game. The kit doesn't use it, but `edugame check` checks it,
 so a mistake shows up in the game's own pull request rather than when the site is built.
 
 ```json

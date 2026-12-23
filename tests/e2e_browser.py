@@ -252,7 +252,7 @@ def check_options(browser, base, shots):
     assert panel.locator("h2").inner_text() == "About Memory Match"
     assert "Version " in panel.inner_text() and "License: MIT" in panel.inner_text()
     assert panel.locator("h3:has-text('More games')").count() == 0
-    assert "faya.togetherings.org" not in panel.inner_text() and panel.locator("a").count() == 0
+    assert "faya.games" not in panel.inner_text() and panel.locator("a").count() == 0
     if shots:
         page.screenshot(path=os.path.join(shots, "6-about.png"))
     page.keyboard.press("Escape")

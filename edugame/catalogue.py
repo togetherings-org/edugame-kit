@@ -1,4 +1,4 @@
-"""The "catalogue" section of edugame.json: how a games site (like faya.togetherings.org) lists the game.
+"""The "catalogue" section of edugame.json: how a games site (like faya.games) lists the game.
 
     "catalogue": {
       "category": "lesson",                 lesson, game, or tool (see docs/MAKING_GAMES.md, "Catalogue")
