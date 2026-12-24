@@ -1,6 +1,7 @@
 # Built and test files: made again by the commands in README.md
 dist/
 bundles/
+release/
 _site/
 site/
 screenshots/

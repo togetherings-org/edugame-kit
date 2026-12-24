@@ -71,7 +71,7 @@ permissions:
 
 jobs:
   kit:
-    uses: togetherings-org/edugame-kit/.github/workflows/game-quick.yml@v0.8.0
+    uses: togetherings-org/edugame-kit/.github/workflows/game-quick.yml@v0.8.1
     with:
       tests: node tests/run-tests.js   # the game's own tests, if it has any
 ```

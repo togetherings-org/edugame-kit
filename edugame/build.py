@@ -407,10 +407,29 @@ def build_all(project, out_dir, package=None, languages=None, each_language=Fals
 
 
 def build_release(project, out_dir, repo=None, bundles=False, each_language=False):
+    """Every file a published release gets (_release_files), in out_dir. They're made in a folder outside the game and
+    moved at the end: game.yml's out_dir is inside the game, where each file would take in the ones made before it."""
+    import tempfile
+    work = tempfile.mkdtemp(prefix="edugame-release-")
+    try:
+        made = _release_files(project, work, repo=repo, each_language=each_language)
+        os.makedirs(out_dir, exist_ok=True)
+        moved = []
+        for path in made:
+            to = os.path.join(out_dir, os.path.basename(path))
+            if os.path.exists(to):
+                os.remove(to)
+            moved.append(shutil.move(path, to))
+        return moved
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def _release_files(project, out_dir, repo=None, each_language=False):
     """Every file a published release gets, as edugame.json's "release" says (Project.release: "files" and
     "languages"). A game with packages gets bundles (zips of its packages' zips); a game without, plain zips.
-    bundles and each_language are game.yml's old inputs: bundles changes nothing now (games with packages always get
-    them), and each_language adds "languages". Returns the paths made; raises ImportError when the release has a
+    each_language is one of game.yml's old inputs, and adds "languages" (the other, bundles, changes nothing now: games
+    with packages always get them). Returns the paths made; raises ImportError when the release has a
     ZIM file and libzim isn't installed."""
     settings = project.release()
     files, codes = settings["files"], settings["languages"]
