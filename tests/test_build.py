@@ -181,6 +181,26 @@ def test_a_release_with_packages_gets_bundles_and_one_zim(tmp_path):
                                      "%s-standalone-%s.zip" % (s, v), "%s-%s-icons.zip" % (s, v), "%s-%s.zim" % (s, v)])
 
 
+def test_a_release_made_inside_the_game_holds_no_other_release_file(tmp_path):
+    """game.yml makes them in release/, in the game's own folder (0.8.0's files held each other)."""
+    from tests.test_site import with_menu
+    folder = with_menu(tmp_path)
+    path = os.path.join(folder, "edugame.json")
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    data["release"] = {"files": ["game", "languages", "standalone", "icons"]}     # no ZIM file: it needs libzim
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    outside, inside = str(tmp_path / "outside"), os.path.join(folder, "release")
+    for _ in range(2):                                  # the second time, the first one's files are already there
+        build.build_release(projects.load(folder), outside)
+        build.build_release(projects.load(folder), inside)
+        assert sorted(os.listdir(inside)) == sorted(os.listdir(outside))
+        for name in os.listdir(inside):
+            assert os.path.getsize(os.path.join(inside, name)) == os.path.getsize(os.path.join(outside, name)), name
+    assert not [name for name, _data in build.entries(projects.load(folder)) if name.startswith("release/")]
+
+
 def test_a_release_takes_only_what_edugame_json_asks_for(tmp_path):
     from tests.test_languages import edit
     from tests.test_site import with_menu

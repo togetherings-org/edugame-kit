@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.1
+
+### What games need to do
+
+- **Use this release, not 0.8.0:** update the workflows to `@v0.8.1`. 0.8.0's release files hold copies of each other.
+
+### Changes
+
+- **A release's files no longer hold each other.** The game workflow makes them in `release/`, inside the game's folder,
+  and 0.8.0 put the files made so far into each new one. Flame Music's ZIM file was 122 MB instead of 0.4, and Singe
+  Maps' build, with seven languages' bundles, never ended. They're now made outside the game and moved there at the
+  end, and a `release/` left from an earlier run is never part of the game.
+
 ## 0.8.0
 
 ### What games need to do

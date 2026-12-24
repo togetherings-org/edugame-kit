@@ -259,6 +259,8 @@ class Project(object):
         out = []
         for root, dirs, names in os.walk(self.folder):
             dirs[:] = sorted(d for d in dirs if d not in SKIP_NAMES and not d.startswith("."))
+            if root == self.folder and "release" in dirs:
+                dirs.remove("release")      # what an earlier `edugame release` made (a folder deeper down may be the game's)
             for name in sorted(names):
                 if name in SKIP_NAMES or name.startswith("."):
                     continue
