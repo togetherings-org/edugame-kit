@@ -45,7 +45,9 @@ Pages, Faya Digital Skills, Smoke Signals, Wiki Blaze): follow them.
 
 ## Words and letters
 
-- **No words:** names are shown beside the icon, in each language.
+- **No words:** names are shown beside the icon, in each language. The one exception is a game's own name drawn as a logo,
+  when the name is the same in every language (Singe Maps): it can't be read at 32 pixels, so use it only when the logo
+  matters more than that.
 - **A letter or two is fine as part of the picture** (A and Z, a key on a keyboard), but **drawn as shapes**
   (`<path>`), never `<text>`: fonts differ between devices, so text looks different on each.
 
@@ -76,6 +78,24 @@ another folder):
 | `icon.svg` | the icon itself |
 | `icon-32.png`, `-48`, `-64`, `-128`, `-180` | lists of apps (the Faya Spot's home page), and the sizes above |
 | `icon-wide.svg`, `icon-wide-480x270.png`, `-960x540.png` | wide (16:9) cards: the thumbnail you upload in Kolibri Studio when adding the game to a channel, and the Faya Spot's cards. The icon sits on a band a little lighter (or darker) than its square |
+
+### Your own wide pictures
+
+The wide card is the square icon on a band unless the game has a wide picture of its own. Draw one as a 16:9 SVG (like
+`viewBox="0 0 320 180"`) and name it in `edugame.json`. A game with packages can have one for each, so they're easy to
+tell apart in Kolibri:
+
+```json
+"icon_wide": "art/wide.svg",
+"packages": [
+  { "id": "europe", "title": "package.europe", "icon_wide": "art/wide/europe.svg", "files": ["maps/europe/*"] }
+]
+```
+
+`edugame icons` and each release's `<game>-<version>-icons.zip` then have `icon-wide.svg` (yours) and
+`icon-wide-<package>.svg`, each with its two PNG sizes. A package without one uses the game's. These pictures are only
+for uploading, so they're never in the game's zips. They can have more detail and more colours than the icon, but the
+rules in "Files" above still apply, and so does "No words".
 
 Sizes for sites that install as apps (192 and 512 pixels, "maskable" icons) come when a site has a web manifest; the
 kit's sites don't yet.

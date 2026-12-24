@@ -118,3 +118,54 @@ def test_site_favicons(tmp_path):
     assert (site / "favicon.svg").is_file()
     if shutil.which("rsvg-convert"):
         assert (site / "apple-touch-icon.png").is_file() and 'rel="apple-touch-icon" href="apple-touch-icon.png"' in front
+
+
+WIDE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" fill="%s"/></svg>'
+
+
+def with_wide_pictures(tmp_path, **more):
+    """Number Hunt with a wide picture for the game and for one of its two packages."""
+    import json
+    folder = tmp_path / "game"
+    shutil.copytree(os.path.join(ROOT, "examples/number-hunt"), str(folder))
+    (folder / "art").mkdir()
+    (folder / "art" / "wide.svg").write_text(WIDE % "#111111", encoding="utf-8")
+    (folder / "art" / "one.svg").write_text(WIDE % "#222222", encoding="utf-8")
+    data = json.loads((folder / "edugame.json").read_text(encoding="utf-8"))
+    data["icon_wide"] = "art/wide.svg"
+    data["packages"] = [{"id": "one", "icon_wide": "art/one.svg"}, {"id": "two"}]
+    data.update(more)
+    (folder / "edugame.json").write_text(json.dumps(data), encoding="utf-8")
+    return str(folder)
+
+
+def test_a_games_own_wide_pictures(tmp_path):
+    p = projects.load(with_wide_pictures(tmp_path))
+    out = tmp_path / "icons"
+    written, _ = icons.make(p, str(out), pngs=False)
+    assert sorted(os.path.basename(w) for w in written) == ["icon-wide-one.svg", "icon-wide.svg", "icon.svg"]
+    assert "#111111" in (out / "icon-wide.svg").read_text(encoding="utf-8")
+    assert "#222222" in (out / "icon-wide-one.svg").read_text(encoding="utf-8")
+    assert icons.check(p) == []
+
+
+@pytest.mark.skipif(not shutil.which("rsvg-convert"), reason="needs rsvg-convert")
+def test_a_packages_wide_pngs(tmp_path):
+    icons.make(projects.load(with_wide_pictures(tmp_path)), str(tmp_path / "icons"))
+    for name in ("icon-wide-480x270.png", "icon-wide-one-480x270.png", "icon-wide-one-960x540.png"):
+        assert os.path.isfile(str(tmp_path / "icons" / name)), name
+
+
+def test_wide_pictures_are_never_shipped(tmp_path):
+    p = projects.load(with_wide_pictures(tmp_path))
+    for one in (p, p.variant("one"), p.variant("two")):
+        assert not [f for f in one.files() if f.startswith("art/")]
+
+
+def test_wide_pictures_that_wont_do(tmp_path):
+    folder = with_wide_pictures(tmp_path, icon_wide="art/none.svg")
+    with pytest.raises(projects.ProjectError) as e:
+        projects.load(folder)
+    assert "icon_wide: art/none.svg isn't in the game folder." in str(e.value)
+    assert "isn't 16:9" in icons.check_wide(GOOD, "wide.svg")[0]
+    assert "uses <text>" in icons.check_wide(WIDE.replace("</svg>", "<text>Hi</text></svg>") % "#111111", "wide.svg")[0]

@@ -23,7 +23,7 @@ permissions:
 jobs:
   kit:
     name: Kit
-    uses: togetherings-org/edugame-kit/.github/workflows/game-quick.yml@v0.8.1
+    uses: togetherings-org/edugame-kit/.github/workflows/game-quick.yml@v0.9.0
     # with:
     #   tests: node tests/run-tests.js     # the game's own tests, if it has any
     #   skip-for: "*.md docs/*"            # files that never reach learners (changing only these skips the checks)
