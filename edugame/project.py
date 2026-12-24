@@ -25,6 +25,7 @@ edugame.json::
       "version": "1.0.0",
       "languages": ["en", "fr"],         the first is the default; each needs lang/<code>.json
       "icon": "icon.svg", "color": "#2f6f8f",
+      "icon_wide": "art/wide.svg",       a wide (16:9) picture for Kolibri, if it has its own (packages too)
       "scoring": {"order": "asc", "tiebreak": "seconds", "min": 1, "max": 1000},   (see scoring.py)
       "settings": [...],                 options coaches can change in Edugame Hub
       "options": {"theme": "auto", "header": true},   the Options button and panel (see edugame.js)
@@ -160,6 +161,12 @@ class Project(object):
         """The game's packages ([] when it's built as one zip)."""
         return self.data.get("packages", [])
 
+    def wide_pictures(self):
+        """The game's own wide (16:9) pictures: {None: the whole game's, <package id>: a package's}, for those that have
+        one ("icon_wide" in edugame.json). They're for uploading to Kolibri Studio, so no build ships them."""
+        named = [(None, self.data.get("icon_wide"))] + [(p["id"], p.get("icon_wide")) for p in self.packages()]
+        return {package: rel for package, rel in named if rel}
+
     def release(self):
         """What a published release gets: {"files": [kinds of file], "languages": [codes]}, from edugame.json's
         "release" with the defaults filled in, keeping only the kinds that apply to this game (RELEASE_FILES):
@@ -257,6 +264,7 @@ class Project(object):
     def files(self):
         """Every file to ship, as paths relative to the folder (generated files excluded), sorted."""
         out = []
+        wide = set(self.wide_pictures().values())
         for root, dirs, names in os.walk(self.folder):
             dirs[:] = sorted(d for d in dirs if d not in SKIP_NAMES and not d.startswith("."))
             if root == self.folder and "release" in dirs:
@@ -272,7 +280,7 @@ class Project(object):
                 only = self.data.get("package_files", [])
                 if only and matches(rel, only) and not (self.package and matches(rel, self.package.get("files", []))):
                     continue
-                if matches(rel, self.data.get("exclude", [])):
+                if matches(rel, self.data.get("exclude", [])) or rel in wide:
                     continue
                 if self.menu and matches(rel, self.menu_files()) and not getattr(self, "for_menu", False):
                     continue
@@ -410,6 +418,7 @@ def load(folder):
             problems.append("%s must be a path inside the game folder." % key)
         elif value is not None and not os.path.isfile(os.path.join(folder, value)):
             problems.append("%s: %s isn't in the game folder." % (key, value))
+    _check_wide(data.get("icon_wide"), "icon_wide", folder, problems)
     entry = data.get("entry", "index.html")
     if not os.path.isfile(os.path.join(folder, entry)):
         problems.append("The start page %s isn't in the game folder." % entry)
@@ -458,6 +467,16 @@ def load(folder):
     if problems:
         raise ProjectError(problems)
     return Project(folder, data, strings)
+
+
+def _check_wide(value, where, folder, problems):
+    """Problems with an "icon_wide": the game's, or a package's."""
+    if value is None:
+        return
+    if not isinstance(value, str) or value.startswith("/") or ".." in value.split("/") or not value.endswith(".svg"):
+        problems.append("%s must be an SVG file inside the game folder, like art/wide.svg." % where)
+    elif not os.path.isfile(os.path.join(folder, value)):
+        problems.append("%s: %s isn't in the game folder." % (where, value))
 
 
 def _check_words(words, code):
@@ -571,6 +590,7 @@ def _check_more(data, folder, problems, languages):
             problems.append("%s.languages must be some of the game's languages." % where)
         if "config" in p and not isinstance(p["config"], dict):
             problems.append("%s.config must be an object." % where)
+        _check_wide(p.get("icon_wide"), where + ".icon_wide", folder, problems)
 
 
 

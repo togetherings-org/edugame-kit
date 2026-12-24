@@ -110,6 +110,7 @@ acronyms (Kolibri, RACHEL) are fine, and a game lists its own names in `_names` 
 | `pages` | no | The game's website: `goatcounter`, a `menu` page, or a full-screen game's `front` page. See [platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md). |
 | `exclude` | no | Files in the folder that aren't part of the game, like `["tools/*", "docs/*", "*.md"]`. |
 | `content` | no | Folders of content JSON, loaded when needed: `["lessons", "maps"]`. |
+| `icon_wide` | no | The game's own wide (16:9) picture for Kolibri, an SVG. A package can have one too ([ICONS.md](ICONS.md#your-own-wide-pictures)). |
 | `packages`, `package_files` | no | Several zips from one folder, each with part of the content. |
 | `authors`, `license` | no | Shown by platforms that list them (below). |
 | `catalogue` | no | How a games site lists the game: lesson, game, or tool, Kolibri's categories, and so on (below). |

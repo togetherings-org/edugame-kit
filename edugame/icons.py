@@ -1,7 +1,8 @@
 """Game icons: checks against docs/ICONS.md, and the sizes and shapes each platform needs.
 
 An icon is one SVG (edugame.json's "icon"): a coloured rounded square with a flat picture on it. `check`
-reads it and returns notes; `make` writes the other sizes and a wide 16:9 card (Kolibri) as SVG, and PNGs of each when `rsvg-convert` is installed (librsvg; optional, like
+reads it and returns notes; `make` writes the other sizes and a wide 16:9 card (Kolibri; the game's and its packages'
+own pictures when edugame.json's "icon_wide" names them) as SVG, and PNGs of each when `rsvg-convert` is installed (librsvg; optional, like
 libzim for ZIM files). Standard library only.
 """
 
@@ -149,6 +150,25 @@ def _edges(root):
     return out
 
 
+def _not_inside(root, name):
+    """Notes on what makes a picture look different, or not work, on another device or offline."""
+    notes = []
+    names = {_local(el.tag) for el in root.iter() if isinstance(el.tag, str)}
+    if "text" in names:
+        notes.append("%s uses <text>, which looks different on each device (fonts differ): draw letters as shapes "
+                     "(paths)." % name)
+    for bad, why in (("image", "pictures from other files"), ("script", "scripts"),
+                     ("foreignObject", "HTML inside the SVG"), ("filter", "filters (blur, shadows)")):
+        if bad in names:
+            notes.append("%s uses <%s>: icons are flat shapes, without %s." % (name, bad, why))
+    for el in root.iter():
+        for k, v in el.attrib.items():
+            if k.endswith("href") and re.match(r"\s*(https?:)?//", v):
+                notes.append("%s links to another server (%s): icons work offline, with everything inside." % (name, v))
+                break
+    return notes
+
+
 def check_svg(data, name="icon.svg"):
     """Notes (plain sentences) where the icon doesn't follow docs/ICONS.md."""
     try:
@@ -183,20 +203,7 @@ def check_svg(data, name="icon.svg"):
                              "make it %s, or give it an edge that is (a stroke on the square)."
                              % (name, contrast.hexed(fill), theme, r, EDGE_RATIO,
                                 "lighter" if theme == "dark" else "darker"))
-    names = {_local(el.tag) for el in root.iter() if isinstance(el.tag, str)}
-    if "text" in names:
-        notes.append("%s uses <text>, which looks different on each device (fonts differ): draw letters as shapes "
-                     "(paths)." % name)
-    for bad, why in (("image", "pictures from other files"), ("script", "scripts"),
-                     ("foreignObject", "HTML inside the SVG"), ("filter", "filters (blur, shadows)")):
-        if bad in names:
-            notes.append("%s uses <%s>: icons are flat shapes, without %s." % (name, bad, why))
-    for el in root.iter():
-        for k, v in el.attrib.items():
-            if k.endswith("href") and re.match(r"\s*(https?:)?//", v):
-                notes.append("%s links to another server (%s): icons work offline, with everything inside." % (name, v))
-                break
-    return notes
+    return notes + _not_inside(root, name)
 
 
 def check(project):
@@ -206,11 +213,28 @@ def check(project):
     if not project.icon.endswith(".svg"):
         return ["%s isn't an SVG: icons are drawn in SVG, so the kit can make every size from one file (docs/ICONS.md)."
                 % project.icon]
+    notes = []
     path = os.path.join(project.folder, project.icon)
-    if not os.path.isfile(path):
-        return []  # Project already reports a missing file.
-    with open(path, "rb") as f:
-        return check_svg(f.read(), project.icon)
+    if os.path.isfile(path):      # Project already reports a missing file.
+        with open(path, "rb") as f:
+            notes = check_svg(f.read(), project.icon)
+    for rel in project.wide_pictures().values():
+        with open(os.path.join(project.folder, rel), "rb") as f:
+            notes += check_wide(f.read(), rel)
+    return notes
+
+
+def check_wide(data, name):
+    """Notes where a game's or a package's own wide picture ("icon_wide") isn't one the kit can use."""
+    try:
+        root = parse(data)
+    except ValueError as e:
+        return ["%s %s." % (name, e)]
+    notes = []
+    _x, _y, w, h = view_box(root)
+    if not h or abs(w / h - 16 / 9.0) > 0.01:
+        notes.append("%s isn't 16:9 (%g by %g): wide pictures are, like 0 0 320 180." % (name, w, h))
+    return notes + _not_inside(root, name)
 
 
 def _mix(c, other, amount):
@@ -292,7 +316,8 @@ def png_bytes(data, size, fallback="#2f6f5e"):
 
 
 def make(project, out_dir, pngs=True):
-    """Writes the icon's shapes and sizes to out_dir. Returns (paths written, whether PNGs were made)."""
+    """Writes the icon's shapes and sizes to out_dir, with the game's and each package's own wide picture when they have
+    one (icon-wide.svg, icon-wide-<package>.svg). Returns (paths written, whether PNGs were made)."""
     if not project.icon or not project.icon.endswith(".svg"):
         from . import platforms
         data = platforms.plain_icon_svg(project).encode("utf-8")
@@ -310,13 +335,19 @@ def make(project, out_dir, pngs=True):
         return path
 
     square = put("icon.svg", data)
-    wide = put("icon-wide.svg", wide_svg(data, project.color or "#2f6f5e"))
+    own = {}
+    for package, rel in project.wide_pictures().items():
+        with open(os.path.join(project.folder, rel), "rb") as f:
+            own[package] = f.read()
+    wides = [put("icon-wide.svg", own.pop(None, None) or wide_svg(data, project.color or "#2f6f5e"))]
+    wides += [put("icon-wide-%s.svg" % package, picture) for package, picture in own.items()]
     tool = renderer() if pngs else None
     if tool:
         for s in PNG_SIZES:
             written.append(render(square, os.path.join(out_dir, "icon-%d.png" % s), s, s, tool))
-        for w, h in WIDE_SIZES:
-            written.append(render(wide, os.path.join(out_dir, "icon-wide-%dx%d.png" % (w, h)), w, h, tool))
+        for wide in wides:
+            for w, h in WIDE_SIZES:
+                written.append(render(wide, "%s-%dx%d.png" % (wide[:-len(".svg")], w, h), w, h, tool))
     return written, bool(tool)
 
 

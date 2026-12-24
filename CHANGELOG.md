@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.0
+
+### What games need to do
+
+- **Nothing.** A game that wants its own wide pictures can add them (below).
+
+### Changes
+
+- **Wide pictures of a game's own** (docs/ICONS.md, "Your own wide pictures"): `"icon_wide"` in edugame.json names a 16:9
+  SVG for the whole game, and each package can have one too. `edugame icons` and each release's icons zip then have
+  `icon-wide.svg` and `icon-wide-<package>.svg` with their PNG sizes, to upload to Kolibri Studio. Before, every
+  package shared one picture: the square icon on a band. They're never in the game's zips, and `edugame check` says
+  when one isn't 16:9.
+
 ## 0.8.1
 
 ### What games need to do
