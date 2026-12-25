@@ -55,7 +55,7 @@ def test_unreadable_file():
 
 
 @pytest.mark.parametrize("folder", ["edugame/templates/saved", "edugame/templates/scored",
-                                    "examples/number-hunt", "examples/memory-match"])
+                                    "examples/number-hunt", "examples/memory-match", "examples/quick-sums"])
 def test_the_kits_own_icons_follow_the_guide(folder):
     assert icons.check(projects.load(os.path.join(ROOT, folder))) == []
 

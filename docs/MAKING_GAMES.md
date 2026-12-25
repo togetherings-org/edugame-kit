@@ -111,6 +111,7 @@ acronyms (Kolibri, RACHEL) are fine, and a game lists its own names in `_names` 
 | `exclude` | no | Files in the folder that aren't part of the game, like `["tools/*", "docs/*", "*.md"]`. |
 | `content` | no | Folders of content JSON, loaded when needed: `["lessons", "maps"]`. |
 | `icon_wide` | no | The game's own wide (16:9) picture for Kolibri, an SVG. A package can have one too ([ICONS.md](ICONS.md#your-own-wide-pictures)). |
+| `look` | no | `{"style": "bold"}` for the kit's bold look, with colours, a title font, a mascot and progress pictures of the game's own ([LOOK.md](LOOK.md)). Without it, the plainer style. |
 | `packages`, `package_files` | no | Several zips from one folder, each with part of the content. |
 | `authors`, `license` | no | Shown by platforms that list them (below). |
 | `catalogue` | no | How a games site lists the game: lesson, game, or tool, Kolibri's categories, and so on (below). |

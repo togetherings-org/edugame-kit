@@ -22,16 +22,19 @@ import shutil
 import time
 import zipfile
 
-from . import __version__, platforms
+from . import __version__, look, platforms
 
 RUNTIME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runtime")
 #: Same date for every file, so building the same game twice gives the same zip.
 ZIP_DATE = (2020, 1, 1, 0, 0, 0)
 
 
-def helper_js():
+def helper_js(project=None, menu=False):
+    """edugame.js for a game: the helper, and for a game on the bold look, the look (look.py). menu: the website's, with the
+    look of its menu page too."""
     with open(os.path.join(RUNTIME, "edugame.js"), encoding="utf-8") as f:
-        return f.read()
+        text = f.read()
+    return text + look.script(project, menu) if project else text
 
 
 def config_js(project, **extra):
@@ -54,7 +57,7 @@ def generated(project, **extra):
     files = project.files()
     png = rachel_icon(project)
     out = {
-        "edugame.js": helper_js(),
+        "edugame.js": helper_js(project, menu=bool(project.menu and "site" in extra)),
         "edugame-config.js": config_js(project, **extra),
         "edugame-hub.json": json.dumps(project.hub_manifest(), indent=2, ensure_ascii=False) + "\n",
         "rachel-index.php": platforms.rachel_index(project, "rachel-icon.png" if png else None),

@@ -49,7 +49,7 @@ import re
 import shutil
 from xml.sax.saxutils import escape, quoteattr
 
-from . import build
+from . import build, look
 
 GOATCOUNTER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,49}$")
 
@@ -225,6 +225,19 @@ def _front_keys(project):
     return "<script>\n" + calls + "</script>\n"
 
 
+#: The front page of a game on the bold look: its words are on the look's page, and Download and the packages on its paper.
+FRONT_LOOK = """<style>
+  body, .desc, .note, .langs, footer { color: var(--eg-on-page); font-family: var(--eg-body-font); }
+  .play { background: var(--eg-next); color: var(--eg-on-next); border: 2px solid var(--eg-edge); font-family: var(--eg-title-font); font-weight: 400; }
+  .play:hover, .play:focus-visible { background: var(--eg-hover); color: var(--eg-on-hover); }
+  .play:focus-visible { outline-color: var(--eg-head-focus); }
+  .get, .package { background: var(--eg-paper); color: var(--eg-ink); border-radius: 16px; }
+  .get h2, .package h2 { font-family: var(--eg-title-font); font-weight: 400; color: var(--eg-title); }
+  .package .note, .package .langs { color: var(--eg-quiet); }
+</style>
+"""
+
+
 def front_page(project, repo=None, counter="", packages=None, links="", code=None):
     """The front page (index.html) of a full-screen game, or of a game with packages and no menu.
     ``packages``: [(package's project, its folder)] for a game with packages. ``code``: the GoatCounter code, for
@@ -271,7 +284,7 @@ def front_page(project, repo=None, counter="", packages=None, links="", code=Non
   .get[hidden] { display: none; }
   footer { max-width: 40rem; margin: 1rem auto 2rem; padding: 0 16px; color: var(--muted); font-size: .85rem; }
 </style>
-%(counter)s</head>
+%(look)s%(counter)s</head>
 <body>
 <main>
 <p class="desc" data-t="description">%(desc)s</p>
@@ -287,7 +300,7 @@ def front_page(project, repo=None, counter="", packages=None, links="", code=Non
 """ % {
         "lang": escape(project.language), "title": escape(project.title), "desc": escape(project.description),
         "desc_attr": quoteattr(project.description), "langs": lang_links, "links": links, "play": escape(play),
-        "kind": kind, "kind_text": kind_text, "counter": counter,
+        "kind": kind, "kind_text": kind_text, "counter": counter, "look": FRONT_LOOK if look.is_bold(project.data) else "",
         "views": views(code) if counter and code else "",
         "config": _front_config(project, play, repo), "keys": _front_keys(project),
         "views_script": VIEWS_SCRIPT if counter and code else "",

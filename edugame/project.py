@@ -26,6 +26,7 @@ edugame.json::
       "languages": ["en", "fr"],         the first is the default; each needs lang/<code>.json
       "icon": "icon.svg", "color": "#2f6f8f",
       "icon_wide": "art/wide.svg",       a wide (16:9) picture for Kolibri, if it has its own (packages too)
+      "look": {"style": "bold", ...},    the bold look, its colours, title font and pictures (docs/LOOK.md)
       "scoring": {"order": "asc", "tiebreak": "seconds", "min": 1, "max": 1000},   (see scoring.py)
       "settings": [...],                 options coaches can change in Edugame Hub
       "options": {"theme": "auto", "header": true},   the Options button and panel (see edugame.js)
@@ -63,7 +64,7 @@ import json
 import os
 import re
 
-from . import FORMAT, catalogue, scoring as scorer
+from . import FORMAT, catalogue, look, scoring as scorer
 
 TYPES = ("saved", "scored")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,99}$")
@@ -364,8 +365,9 @@ def _check_settings(settings, problems):
             problems.append("%s needs a label and a default." % where)
 
 
-def load(folder):
-    """Read and check a game folder. Raises ProjectError with every problem found."""
+def load(folder, making_font=False):
+    """Read and check a game folder. Raises ProjectError with every problem found. making_font: the bold look's title font
+    may be missing (edugame fonts --title is about to make it)."""
     folder = os.path.abspath(folder)
     path = os.path.join(folder, "edugame.json")
     if not os.path.isfile(path):
@@ -419,6 +421,7 @@ def load(folder):
         elif value is not None and not os.path.isfile(os.path.join(folder, value)):
             problems.append("%s: %s isn't in the game folder." % (key, value))
     _check_wide(data.get("icon_wide"), "icon_wide", folder, problems)
+    look.check(data, folder, problems, making_font)
     entry = data.get("entry", "index.html")
     if not os.path.isfile(os.path.join(folder, entry)):
         problems.append("The start page %s isn't in the game folder." % entry)

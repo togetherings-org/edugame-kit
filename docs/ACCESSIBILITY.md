@@ -209,6 +209,7 @@ alone unless Quick Nav is on.
   against the page, and the accent (a game's own `--eg-accent` in each theme, or its `color`) when neither white nor near-black text on
   it reaches 4.5:1. (The kit picks one of them for you, `--eg-on-accent`, and edges the header's buttons in the
   text's colour when the accent is too faint on the page.)
+  A linear gradient counts by its worst part, and a game on the [bold look](LOOK.md) has the look's colours checked too.
   It reads the game's CSS files (and the menu's), resolving `var()` in each theme. Colours drawn in SVG or set by
   script (a map's countries, a clock's hands) it can't see: check those by hand. In Singe Maps, the countries to choose
   are the important part: their fill against the sea and their borders against each other.

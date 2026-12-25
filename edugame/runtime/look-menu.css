@@ -1,0 +1,43 @@
+/* The bold look of the website's menu page (menu.html), over the starter's menu/menu.css. The build adds it to look.css
+   only on the website and in the standalone copy, so no zip carries it. */
+html[data-look] .eg-menu, html[data-look] .eg-menu * { box-sizing: border-box; }
+html[data-look] .eg-menu { max-width: min(760px, calc(100% - 20px)); margin: 6px auto 22px; padding: 22px 24px; background: var(--eg-paper);
+  color: var(--eg-ink); border-radius: 16px; font: 1rem/1.5 var(--eg-body-font); }
+html[data-look] .eg-menu h2, html[data-look] .eg-menu h3 { font-family: var(--eg-title-font); font-weight: 400; color: var(--eg-title); letter-spacing: .01em; }
+html[data-look] .eg-menu-card { background: var(--eg-card); border: 2px solid var(--eg-edge); border-radius: 16px; padding: 14px 18px 18px; margin-bottom: 16px; }
+html[data-look] .eg-menu > .eg-menu-card:last-child { margin-bottom: 0; }
+html[data-look] .eg-menu-top { align-items: center; gap: 6px 14px; margin-bottom: 10px; }
+html[data-look] .eg-menu-top h2 { flex: 1; }
+html[data-look] .eg-menu-top h2, html[data-look] .eg-menu-get h2 { font-size: 1.7rem; line-height: 1.15; }
+html[data-look] .eg-menu-done { color: var(--eg-quiet); }
+html[data-look] .eg-menu-list { gap: 10px; }
+/* each package: gold for the next one, green with the badge for one that's done */
+html[data-look] .eg-menu-item { gap: 12px; text-align: start; color: var(--eg-ink); background: var(--eg-plain); border: 2px solid var(--eg-edge);
+  border-radius: 12px; padding: 10px 12px; }
+html[data-look] .eg-menu-item.done { background: var(--eg-done); border-color: var(--eg-done-edge); }
+html[data-look] .eg-menu-item.next { background: var(--eg-next); color: var(--eg-on-next); }
+html[data-look] .eg-menu-item:hover, html[data-look] .eg-menu-item:focus-visible {
+  background: var(--eg-hover); color: var(--eg-on-hover); border-color: var(--eg-edge); outline: none; }
+html[data-look] .eg-menu-item:focus-visible { outline: 3px solid var(--eg-focus); outline-offset: 2px; }
+html[data-look] .eg-menu-mark { width: 2.4rem; height: 2.4rem; font-size: 1.2rem; font-weight: 400; line-height: 1; border: 2px solid currentColor;
+  font-family: var(--eg-mark-font); }
+html[data-look] .eg-menu-item.next .eg-menu-mark { background: #fff8ef; }
+html[data-look] .eg-menu-item.done .eg-menu-mark { background: var(--eg-badge) center / contain no-repeat; border-color: transparent; color: transparent; }
+html[data-look] .eg-menu-text { line-height: 1.3; }
+html[data-look] .eg-menu-name { font-family: var(--eg-title-font); font-weight: 400; font-size: 1.2rem; letter-spacing: .01em; }
+html[data-look] .eg-menu-about { font-size: .9rem; color: var(--eg-quiet); }
+html[data-look] .eg-menu-item.next .eg-menu-about, html[data-look] .eg-menu-item:hover .eg-menu-about,
+html[data-look] .eg-menu-item:focus-visible .eg-menu-about { color: inherit; }
+html[data-look] .eg-menu-tag { padding: 1px .6rem; border-radius: 10px; font: 600 .75rem/1.5 var(--eg-body-font); background: var(--eg-tag);
+  color: var(--eg-on-tag); vertical-align: middle; }
+html[data-look] .eg-menu-tag.eg-menu-optional { background: transparent; color: inherit; border: 1px solid currentColor; }
+html[data-look] #egMenuMore { margin: 0 0 14px; color: var(--eg-quiet); }
+html[data-look] .eg-menu-get a { color: var(--eg-ink); text-decoration-thickness: 2px; }
+html[data-look] .eg-menu-heading { margin: 14px 0 6px; font-size: 1.2rem; line-height: 1.2; }
+html[data-look] .eg-menu-top + .eg-menu-heading { margin-top: 0; }
+html[data-look] .eg-menu-picture img { border-color: var(--eg-edge); }
+html[data-look] .eg-menu-soon { gap: 12px; padding: 10px 12px; border: 2px dashed var(--eg-edge); border-radius: 12px; color: var(--eg-quiet); }
+@media (max-width: 599px) {
+  html[data-look] .eg-menu { max-width: none; margin: 4px 6px 14px; padding: 12px 10px; }
+  html[data-look] .eg-menu-card { padding: 12px; }
+}

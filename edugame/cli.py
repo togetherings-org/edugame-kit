@@ -498,7 +498,7 @@ def cmd_review(args):
 def cmd_fonts(args):
     from . import fonts
     try:
-        p = projects.load(args.folder)
+        p = projects.load(args.folder, making_font=bool(args.title))
     except projects.ProjectError as e:
         sys.exit("%s:\n  - %s" % (args.folder, "\n  - ".join(e.problems)))
     if args.check:
@@ -509,12 +509,25 @@ def cmd_fonts(args):
             sys.exit("Make them again: edugame fonts %s --font ... (as fonts/fonts.json lists)" % args.folder)
         print("The fonts have every character the text uses.")
         return
-    if not args.font:
-        sys.exit("Name a font: edugame fonts %s --font NotoSansJP-Regular.otf --languages ja" % args.folder)
+    if not args.font and not args.title:
+        sys.exit("Name a font: edugame fonts %s --font NotoSansJP-Regular.otf --languages ja (or --title, for the bold look)" % args.folder)
     try:
         import fontTools  # noqa: F401
     except ImportError:
         sys.exit("This needs fontTools: pip install fonttools brotli")
+    if args.title:
+        path, added, lacks = fonts.make_title(p, args.title, args.family, args.name or "title", args.text or (), args.out)
+        rel = os.path.relpath(path, p.folder).replace(os.sep, "/")
+        with open(os.path.join(p.folder, args.out, "fonts.json"), encoding="utf-8") as f:
+            family = json.load(f)[args.name or "title"]["title"]
+        print("%s: %.1f KB." % (rel, os.path.getsize(path) / 1024.0))
+        if added:
+            print("  letters put together from the font's own: " + " ".join(added))
+        if lacks:
+            print("  letters it doesn't have (the device's own font shows them): " + " ".join(lacks[:60]))
+        print('In edugame.json: "look": {"style": "bold", "title_font": {"file": "%s", "family": "%s"}}' % (rel, family))
+        print("Put the font's licence (OFL.txt) in fonts/, and credit it.")
+        return
     langs = [c.strip() for c in args.languages.split(",")] if args.languages else None
     for path in args.font:
         written, chars, lacks = fonts.make(p, path, args.name if len(args.font) == 1 else None, langs, args.text or (), args.out)
@@ -688,7 +701,9 @@ def main(argv=None):
     p.add_argument("folder")
     p.add_argument("--font", nargs="+", help="font files (.otf, .ttf) to cut")
     p.add_argument("--languages", help="only the text in these languages, like ja (default: every language)")
-    p.add_argument("--name", help="the file's name in fonts/ (default: the language, or the font's name)")
+    p.add_argument("--title", metavar="FONT", help="make the bold look's title font from this one (docs/LOOK.md)")
+    p.add_argument("--family", help='with --title: what to call it, like "My game title" (default: the game\'s name and "title")')
+    p.add_argument("--name", help="the file's name in fonts/ (default: the language, or the font's name; \"title\" with --title)")
     p.add_argument("--text", nargs="+", metavar="PATTERN", help="more files whose text counts, like 'maps/*/settings.js'")
     p.add_argument("-o", "--out", default="fonts", help="the folder in the game (default: fonts)")
     p.add_argument("--check", action="store_true", help="fail when the text has characters made since the fonts were")

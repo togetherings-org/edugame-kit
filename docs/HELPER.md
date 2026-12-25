@@ -83,6 +83,9 @@ EduGame.openHowToPlay();                         // open How to play from your o
 EduGame.setBack({ label: "back_to_games", run: showHome });   // a Back button in the header; setBack(null) hides it
 EduGame.keyConflicts();                          // [{key: "1", parts: ["eg-menu", "levels"]}]: keys in two places
 
+// The bold look (see LOOK.md): undefined on the plainer style
+if (EduGame.look) EduGame.look.face(mascot, "right");
+
 // Only do something on the Edugame Hub games page (safe to call anywhere):
 EduGame.move("guess", { value: 42 });   // coaches see every move
 EduGame.scoreboard({ board: "en-02" }); // Promise of {rows: [...], board, boards}, or null elsewhere
