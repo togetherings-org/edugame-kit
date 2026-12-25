@@ -7,7 +7,7 @@ It builds the game's zip (the first package's, for a game with packages), puts i
 preview server (edugame_hub.devserver) finds games, and plays it twice as one learner:
 
 1. first_visit(game): the helper must use the plugin (platform "edugame-hub"). For a Scored Game whose
-   play steps finish a round (game.expect_complete = True), the learner must then be on a scoreboard.
+   play steps finish a round (game.expect_complete = True, or False when more is needed), the learner must then be on a scoreboard.
 2. came_back(game): the save came back from the learner's account.
 
 Needs Playwright with Chromium, and the plugin: pip install "edugame-hub @ git+https://github.com/togetherings-org/edugame-hub".
@@ -124,7 +124,7 @@ def run(folder, play_file=None, package=None, shots="games-page-screenshots"):
                 page.wait_for_load_state("networkidle")
                 page.wait_for_timeout(1500)        # the last save reaches the plugin
                 g.shot("played" if visit == 1 else "came-back")
-                if visit == 1 and game.type == "scored" and g.expect_complete:
+                if visit == 1 and game.type == "scored" and g.expect_complete is not None:
                     report.check(on_a_board(page, base, key), "the learner is on a scoreboard after a finished round")
                     if shots:
                         page.screenshot(path=os.path.join(shots, "%sscoreboard.png" % (pkg + "-" if pkg else "")))

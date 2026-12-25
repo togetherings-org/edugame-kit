@@ -318,12 +318,12 @@ def lessons_cmi(page):
     return page.evaluate("() => JSON.parse(localStorage.getItem('edugame-test-scorm:org.example.lessons-test') || '{}')")
 
 
-def finish_lesson(frame, board, acc, wpm, passed=True):
+def finish_lesson(frame, board, acc, wpm, passed=True, button=None):
     frame.locator("#board").select_option(board)
     frame.locator("#acc").fill(str(acc))
     frame.locator("#wpm").fill(str(wpm))
     before = frame.locator("#out").inner_text()
-    frame.locator("#passed" if passed else "#failed").click()
+    frame.locator(button or ("#passed" if passed else "#failed")).click()
     frame.locator("#out").filter(has_not_text=before).wait_for()  # the result changed
     return json.loads(frame.locator("#out").inner_text())
 
@@ -348,6 +348,17 @@ def check_lessons(page, base):
     page.wait_for_function("() => (JSON.parse(localStorage.getItem('edugame-test-scorm:org.example.lessons-test') || '{}')"
                            "['cmi.core.lesson_status']) === 'incomplete'", timeout=5000)
     frame = page.frame_locator("#game")
+    frame.locator("#out:has-text('ready')").wait_for()
+    # A round kept with complete: false is a result, but the resource is done only when the game says so.
+    assert finish_lesson(frame, "l2", 70, 25, button="#kept")["kept"] == {"acc": 70, "wpm": 25, "plays": 1}
+    saved = lessons_cmi(page)
+    assert json.loads(saved["cmi.suspend_data"])["l2"] == [70, 25, 1] and saved["cmi.core.lesson_status"] == "incomplete", saved
+    frame.locator("#all").click()
+    page.wait_for_function("() => JSON.parse(localStorage.getItem('edugame-test-scorm:org.example.lessons-test'))"
+                           "['cmi.core.lesson_status'] === 'passed'", timeout=5000)
+    page.locator("#reset").click()
+    page.wait_for_function("() => (JSON.parse(localStorage.getItem('edugame-test-scorm:org.example.lessons-test') || '{}')"
+                           "['cmi.core.lesson_status']) === 'incomplete'", timeout=5000)
     frame.locator("#out:has-text('ready')").wait_for()
     finish_lesson(frame, "l1", 80, 30)
     saved = lessons_cmi(page)
