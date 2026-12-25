@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.1
+
+### What games need to do
+
+- **Nothing.** A game that asks for more than one round before it's finished can use `complete: false` (below).
+
+### Changes
+
+- **A round can be kept without finishing the activity** (docs/SCORING.md, "Finishing takes more than one round"):
+  `EduGame.finish(values, { complete: false })` keeps the result and sends it to scoreboards as before, but leaves the
+  SCORM status at `incomplete` until the game calls `EduGame.complete()`. Before, any passed round marked a resource as
+  100% done in Kolibri, so one map finished a whole set in Singe Maps.
+- **`edugame kolibri-test` can check that a resource isn't done yet:** play steps set `game.expect_complete = False`.
+  It's not checked until the steps say `True` or `False`.
+
 ## 0.9.0
 
 ### What games need to do

@@ -94,7 +94,13 @@ def test_what_kolibri_recorded_is_checked():
     # Not done yet is fine when the play steps didn't finish the game.
     report = kolibri_test.Report()
     kolibri_test.check_record(record(progress=0.0, status="incomplete"), False, report)
+    kolibri_test.check_record(record(progress=0.5, status="incomplete"), None, report)
     assert not report.failures
+
+    # Steps that say it isn't done yet (one map of a set) fail when Kolibri counts it as done.
+    report = kolibri_test.Report()
+    kolibri_test.check_record(record(progress=1.0, status="passed"), False, report)
+    assert report.failures
 
 
 def test_a_game_with_packages_is_played_as_its_packages(tmp_path):

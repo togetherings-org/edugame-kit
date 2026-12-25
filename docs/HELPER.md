@@ -34,6 +34,7 @@ EduGame.finish(12).then(function (r) { // the round's score
 });
 EduGame.finish({ acc: 97, wpm: 41 });           // several scores
 EduGame.finish({ acc: 72, wpm: 9 }, { passed: false });  // played, but not a result
+EduGame.finish({ acc: 97, wpm: 41 }, { complete: false }); // a result, but there's more to do: call complete() later
 
 EduGame.abandon();              // the round ends without a result
 EduGame.exit();                 // go back, where info.canExit
@@ -130,8 +131,8 @@ Outside Edugame Hub, the helper keeps one JSON object:
 
 Edugame Hub reads these to show **scoreboards for Scored Games in Kolibri channels**, and
 skips keys that start with `_`. In SCORM systems, the helper also sets `cmi.core.lesson_status` to
-`incomplete` when the game opens and `passed` after `complete()` or a passed round (never
-`completed`, which Kolibri ignores), and `cmi.core.exit` to `suspend`, so systems keep the save for
+`incomplete` when the game opens and `passed` after `complete()` or a passed round (unless the round was finished with
+`complete: false`; never `completed`, which Kolibri ignores), and `cmi.core.exit` to `suspend`, so systems keep the save for
 next time (without it, Moodle and others may start a fresh attempt). **It never sends Kolibri a score**: Kolibri reads a SCORM score
 as how much of a resource is done. Other learning systems get a grade when `scoring.grade` says
 how (see [SCORING.md](SCORING.md)).

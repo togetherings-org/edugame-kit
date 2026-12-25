@@ -89,6 +89,14 @@ In Edugame Hub, coaches can change it for their classes.
 as a result: a lesson whose pass marks weren't reached, say. `EduGame.complete()` and every
 passed round set the SCORM status to `passed`.
 
+## Finishing takes more than one round
+
+A passed round finishes the whole activity: Kolibri shows it as done. When a game asks for more (several levels, or one
+of them in particular), use `EduGame.finish(values, { complete: false })` for every round, and call `EduGame.complete()`
+once everything it asks for is reached. The result is kept, and scoreboards get it, as usual. Check when the game opens
+too: the learner's saved results may already be enough. Singe Maps does this: a continent is finished with its final
+review.
+
 ## Levels and lessons
 
 A game with levels (lessons, maps, puzzles) can keep a result for each, and Edugame Hub shows a

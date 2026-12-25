@@ -28,7 +28,7 @@ wrong; with them it checks saving and coming back. tests/kolibri_play.py in the 
 
     def first_visit(game):      # play a little, so the game saves (and maybe completes)
         game.click("#start")
-        game.expect_complete = True        # check Kolibri counts the resource as done
+        game.expect_complete = True        # check Kolibri counts the resource as done (False: not yet)
     def came_back(game):        # check the game carried on
         game.check("Level 2" in game.text("#level"), "back on level 2")
 
@@ -216,7 +216,7 @@ class Game:
         self.data = data
         self.package = None        # the package's id, for a game with packages
         self.where = "kolibri"     # "kolibri" (Learn), "games-page" (edugame games-page-test) or "test-page"
-        self.expect_complete = False
+        self.expect_complete = None        # True: done after the first visit; False: not done yet; None: not checked
         self._report = report
         self._shots = shots
 
@@ -417,6 +417,8 @@ def check_record(rec, expect_complete, report):
     report.check(rec.get("exit") == "suspend", "the session ends as suspended, so the save is kept (exit %r)" % rec.get("exit"))
     if expect_complete:
         report.check((rec.get("progress") or 0) >= 1, "the resource counts as done (progress %s)" % rec.get("progress"))
+    elif expect_complete is False:
+        report.check((rec.get("progress") or 0) < 1, "the resource doesn't count as done yet (progress %s)" % rec.get("progress"))
     if not data:
         report.note("the game didn't save during the first visit; add play steps (%s) to test saving" % PLAY_FILE)
         return None

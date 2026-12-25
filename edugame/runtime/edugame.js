@@ -27,10 +27,12 @@
  *                               so save as the learner plays too: docs/HELPER.md)
  *   EduGame.complete()          the learner has finished the activity (sets SCORM status "passed")
  *   EduGame.start({board})      Scored Games: a round begins (the helper times it); board = the level
- *   EduGame.finish(score, {board, passed})
+ *   EduGame.finish(score, {board, passed, complete})
  *                               Scored Games: the round ended. `score` is a number, or an object with
  *                               a value for each field: finish({acc: 97, wpm: 41}). With passed: false
- *                               the round is played but not kept as a result.
+ *                               the round is played but not kept as a result. With complete: false
+ *                               it's kept, but doesn't finish the activity: the game calls
+ *                               complete() itself, once everything it asks for is done.
  *                               -> Promise of {score, values, seconds, kept, best, newBest, platform}
  *   EduGame.abandon()           the round ends without a result
  *   EduGame.exit()              leave the game, where the platform has a way back (ready() says canExit)
@@ -660,7 +662,7 @@
       },
       // "passed", never "completed": Kolibri ignores "completed".
       complete: function () { set("cmi.core.lesson_status", "passed"); commit(); },
-      finish: function (round, kept, passed) {
+      finish: function (round, kept, passed, completes) {
         var p = inKolibri() ? null : percent(kept);
         if (p !== null) {
           set("cmi.core.score.min", 0);
@@ -669,7 +671,7 @@
           var old = parseFloat(get("cmi.core.score.raw"));
           if (isNaN(old) || p > old) set("cmi.core.score.raw", p);
         }
-        if (passed) set("cmi.core.lesson_status", "passed");
+        if (passed && completes) set("cmi.core.lesson_status", "passed");
         commit();
         return Promise.resolve(null);
       }
@@ -1696,7 +1698,7 @@
         kept[playsField.key] = plays;
       }
       if (kept) record[board] = toList(kept);
-      var platform = backend.finish ? backend.finish(values, kept, passed) : Promise.resolve(null);
+      var platform = backend.finish ? backend.finish(values, kept, passed, opts.complete !== false) : Promise.resolve(null);
       // The plugin keeps scores itself; everywhere else they're kept in the record.
       var saved = backend.name === "edugame-hub" ? Promise.resolve() : writeRecord();
       announce("finish", { board: board, passed: passed });

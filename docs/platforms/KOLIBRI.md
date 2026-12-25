@@ -34,7 +34,8 @@ there; they're just played in Learn.
 
 The helper never sends Kolibri a score: Kolibri reads a SCORM score as how much of a resource is
 done, so a resource would only count as done at 100. It sets the status instead: `incomplete`
-when the game opens, and `passed` after `EduGame.complete()` or a passed round. Scoreboards come
+when the game opens, and `passed` after `EduGame.complete()` or a passed round (not one finished with
+`complete: false`: [SCORING.md](../SCORING.md)). Scoreboards come
 from Edugame Hub, above.
 
 (Edugame Hub can also install a zip on its games page, which is handy for trying a game with
@@ -50,7 +51,7 @@ the games page, unzip the built zip into a folder (say `games/my-game`) and run
 
 `edugame games-page-test my-game` plays the same play steps (`tests/kolibri_play.py`, below) on the Kolibri
 Games games page, with the plugin's preview server: the save helper must use the plugin, the save must come
-back on a second visit, and for a Scored Game whose first visit finishes a round (`game.expect_complete`), the
+back on a second visit, and for a Scored Game whose first visit finishes a round (`game.expect_complete` is set), the
 learner must be on a scoreboard. It needs edugame-hub and Playwright
 (`pip install playwright "edugame-hub @ git+https://github.com/togetherings-org/edugame-hub"`). In the Build
 workflow it's `games-page: true` (a job called **Games page**; the starter has it on). The games page counts
@@ -129,6 +130,8 @@ def first_visit(game):          # play a little, so the game saves
     game.click("#start")
     game.data["level"] = game.text("#level")
     game.expect_complete = True        # this visit finishes the game: check Kolibri counts it as done
+                                       # (False: a round is finished, but more is needed: check
+                                       # it isn't done yet; left out: not checked)
 
 def came_back(game):            # check the game carried on where the learner left off
     game.check(game.text("#level") == game.data["level"], "came back to the same level")
