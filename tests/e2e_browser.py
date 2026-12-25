@@ -1150,6 +1150,100 @@ def check_play_steps(browser, folder, shots):
         server.shutdown()
 
 
+def check_look(browser, shots):
+    """Quick Sums in both styles: on the plainer one, no EduGame.look and nothing of it; on the bold one, the game's row in
+    the header where there's room, the chick's faces, the eggs, the badge, and the results, with no words in the pictures."""
+    import shutil
+
+    work = tempfile.mkdtemp(prefix="edugame-look-")
+    example = os.path.join(os.path.dirname(NUMBER_HUNT), "quick-sums")
+    errors = []
+    try:
+        for style in ("plain", "bold"):
+            folder = os.path.join(work, style)
+            shutil.copytree(example, folder)
+            path = os.path.join(folder, "edugame.json")
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            data["look"]["style"] = style
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+            check_play_steps(browser, folder, None)
+            server, base = serve(folder)
+            page = browser.new_page(viewport={"width": 1366, "height": 768}, color_scheme="light", reduced_motion="reduce")
+            page.on("pageerror", lambda e: errors.append("%s: %s" % (style, e)))
+            try:
+                page.goto(base + "game/")
+                page.locator("button.level").first.wait_for()
+                bold = style == "bold"
+                look = lambda js: page.evaluate("() => { const row = document.getElementById('row'); return %s; }" % js)
+                shot = lambda name: shots and page.screenshot(path=os.path.join(shots, "look-%s-%s.png" % (style, name)))
+
+                def answer(ok=True):
+                    a, b = page.locator("#sum").inner_text().replace("=", "").split("+")
+                    page.locator("#answer").fill(str(int(a) + int(b) + (0 if ok else 1)))
+                    page.keyboard.press("Enter")
+
+                assert look("!!EduGame.look") is bold and look("!!document.getElementById('edugame-look')") is bold
+                assert look("document.documentElement.getAttribute('data-look')") == ("bold" if bold else None)
+                assert page.locator("button.level .eg-mark").count() == (3 if bold else 0)
+                assert page.locator(".eg-progress img").count() == (3 if bold else 0)
+                shot("1-levels")
+                page.locator("button.level").first.click()
+                page.locator("#answer").wait_for()
+                assert look("!!row.closest('.eg-header')") is bold, style + ": the row and the header"
+                answer(False)
+                shot("2-round")
+                # How the answer went is in words, with a sign: never only a colour or a face
+                assert page.locator("#feedback").inner_text().replace("\n", " ").startswith("\u2717")
+                assert "Not quite" in page.locator("#feedback").inner_text()
+                if bold:
+                    chick = page.locator("#mascot")
+                    assert chick.get_attribute("data-face") == "wrong" and chick.get_attribute("alt") == ""
+                    assert chick.evaluate("i => getComputedStyle(i).animationName") == "none", "less motion: no pop"
+                    page.wait_for_function("document.fonts.check('20px \"Quick Sums title\"')")
+                    # A phone: the row over the game, Back by its arrow with its name kept for screen readers, the answer
+                    # over the board; on its side, in the header with the game's name out of the way.
+                    page.set_viewport_size({"width": 360, "height": 740})
+                    page.wait_for_function("document.getElementById('row').parentNode.id === 'bar'")
+                    assert look("document.getElementById('feedback').parentNode.id") == "over"
+                    assert page.locator("#quit").get_attribute("aria-label") == "Levels"
+                    assert look("document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight")
+                    shot("3-phone")
+                    page.set_viewport_size({"width": 740, "height": 360})
+                    page.wait_for_function("document.getElementById('row').closest('.eg-header') !== null")
+                    assert page.locator(".eg-header .eg-title").is_hidden()
+                    page.set_viewport_size({"width": 1366, "height": 768})
+                    page.wait_for_function("!document.body.classList.contains('eg-small')")
+                answer()
+                if bold:
+                    assert page.locator("#mascot").get_attribute("data-face") == "right"
+                for _ in range(8):
+                    answer()
+                page.locator("#done:not([hidden])").wait_for()
+                assert page.locator("#done-right").inner_text() == "9 of 10"
+                assert page.locator("#done-badge").is_visible() is bold
+                assert look("!!row.closest('.eg-header')") is False, "the row leaves the header with the game"
+                shot("4-passed")
+                page.locator("#to-levels").click()
+                first = page.locator("button.level").first
+                assert "Passed" in first.inner_text() and first.locator(".eg-badge").count() == (1 if bold else 0)
+                assert page.locator("#done-count").inner_text().strip() == "1 of 3 levels passed"
+                page.locator("button.level").nth(1).click()
+                for _ in range(10):
+                    answer(False)
+                page.locator("#done:not([hidden])").wait_for()
+                assert page.locator("#done-badge").is_hidden()
+                if bold:
+                    assert page.locator("#done-mascot").get_attribute("data-face") == "lost"
+            finally:
+                page.close()
+                server.shutdown()
+        assert not errors, errors
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--screenshots")
@@ -1182,6 +1276,7 @@ def main():
             phone.close()
             for folder in (SAVED, os.path.join(TEMPLATES, "scored"), NUMBER_HUNT):
                 check_play_steps(browser, folder, None)
+            check_look(browser, shots)
             check_pages_counting(browser, shots)
             check_front_page(browser, shots)
             check_site(browser, shots)

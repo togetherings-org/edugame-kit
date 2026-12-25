@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick Sums</title>
+  <!-- In the head, so the page has its colours from the start (edugame.js brings the bold look with it) -->
+  <script src="edugame-config.js"></script>
+  <script src="edugame.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- This game works in both of the kit's styles: "look" in edugame.json says which. The eg- classes are the bold look's
+       (the kit's docs/LOOK.md); on the plainer style they do nothing, and style.css does it all. -->
+  <main>
+    <!-- The levels: each is a scoreboard of its own, with the learner's best, its number or the badge, and "Next". -->
+    <section id="levels" class="eg-paper">
+      <div class="top">
+        <h2 data-t="levels_label"></h2>
+        <span class="done-count" id="done-count"></span>
+      </div>
+      <p data-t="intro"></p>
+      <ol class="levels" id="level-list" data-t-attr="aria-label:levels_label"></ol>
+    </section>
+
+    <!-- A round of ten sums. The row (Levels, the chick with the question, and how far) goes in the header where there's
+         room; the board gets the rest of the window. -->
+    <section id="play" hidden>
+      <div id="bar">
+        <div id="row" class="eg-row">
+          <button type="button" class="eg-button eg-row-back" id="quit" data-t-attr="aria-label:levels_button"><span class="eg-word" data-t="levels_button"></span></button>
+          <div class="eg-ask">
+            <img id="mascot" class="eg-mascot" alt="" hidden>
+            <div class="eg-bubble">
+              <span id="question" class="eg-question"></span>
+              <span id="feedback" class="eg-answer"></span>
+            </div>
+          </div>
+          <span id="progress" class="eg-row-end"></span>
+        </div>
+      </div>
+      <div id="board" class="eg-paper">
+        <div id="over" class="eg-over"></div>
+        <form id="form" autocomplete="off">
+          <span id="sum" aria-hidden="true"></span>
+          <input id="answer" type="number" inputmode="numeric" required aria-labelledby="question">
+          <button type="submit" class="eg-button eg-next" data-t="ok"></button>
+        </form>
+        <p class="hint" id="hint"></p>
+      </div>
+    </section>
+
+    <!-- The result: the chick, what it came to, and the badge once the level is passed. -->
+    <section id="done" class="eg-paper" hidden>
+      <div class="eg-results">
+        <img id="done-mascot" class="eg-results-mascot" alt="" hidden>
+        <div class="eg-results-words">
+          <h2 id="pass-text"></h2>
+          <div class="eg-figures">
+            <div><span data-t="score_label"></span> <b id="done-right"></b></div>
+            <div><span data-t="time_label"></span> <b id="done-time"></b></div>
+          </div>
+          <p id="new-best" data-t="new_best" hidden></p>
+          <div class="buttons">
+            <button type="button" class="eg-button eg-next" id="next-level" data-t="next_level" hidden></button>
+            <button type="button" class="eg-button" id="again" data-t="again"></button>
+            <button type="button" class="eg-button" id="to-levels" data-t="levels_button"></button>
+          </div>
+        </div>
+        <div id="done-badge" class="eg-results-badge" hidden><span data-t="passed_badge"></span></div>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

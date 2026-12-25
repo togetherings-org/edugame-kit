@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.10.0
+
+### What games need to do
+
+- **Nothing.** A game that doesn't choose the bold look has the same files as before. To try it, add
+  `"look": {"style": "bold"}` to `edugame.json` (docs/LOOK.md).
+
+### Changes
+
+- **The bold look, for games that choose it** (docs/LOOK.md), first made for Singe Maps:
+  - **The game's colours**, light and dark, for the page, the header, Options, How to play, About, the front page and the
+    website's menu. They're worked out from the game's `color`, or given in `edugame.json`.
+  - **Gradient buttons and cards**: gold for the next thing to do, green for what's done.
+  - **A title font** cut to the letters the game uses, with the accented ones it lacks put together:
+    `edugame fonts --title`.
+  - **The game's row in the header** where there's room, and over the game on a phone, so the game gets more of the window.
+  - **Progress pictures**: a picture for each part done and one for each still to do. A game names its own (Singe Maps'
+    are candles), or has the kit's stars.
+  - **A mascot** with faces for each moment, from waiting to won, that asks the question in a bubble. A game names its own
+    pictures (Singe Maps' is a monkey).
+  - **A badge** where a level's number was, on the website's menu and on the results, once its goal is reached.
+  - `EduGame.look` has the calls; it's `undefined` on the plainer style.
+- **Quick Sums**, a new example that works in both styles.
+- **`edugame check` reads gradients** in a game's CSS: text on one counts by its worst part. A game may see new notes about
+  colours that were there before.
+
 ## 0.9.1
 
 ### What games need to do

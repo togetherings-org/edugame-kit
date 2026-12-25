@@ -9,6 +9,10 @@
   files), `build.py`, `cli.py` (the `edugame` command), `templates/` (`edugame new`).
 - Standard library only in Python (libzim is optional, for ZIM files). The helper is plain ES5-style
   JavaScript with Promises, for old phones: no build step, no libraries.
+- The bold look (docs/LOOK.md) is optional: `look.py` reads `"look"` in edugame.json, and the build adds `runtime/look.js` and
+  `look.css` to `edugame.js` only for a game that chooses it (`look-menu.css` only on the website). **A game that doesn't
+  choose it must build to the same files as without the look** (a test checks): never put any of it in `edugame.js`.
+  `examples/quick-sums` works in both styles.
 - Scoring is in `scoring.py` (edugame.json's `scoring`: short form, or fields + rank_by + counts +
   boards + grade). The helper saves each board as a list of the fields' values in `fields` order
   ({"_v": 1, "_save": ..., "main": [...]}), which Edugame Hub reads (its `scoring.py`, `ranking.py`,

@@ -1,0 +1,58 @@
+/* Colours: the plainer style's, light and dark. On the bold look they're the kit's, from "look" in edugame.json, so the
+   rules here that have html[data-look] only place things. */
+:root { --bg: #f3f8f5; --text: #1b2a22; --muted: #55645b; --accent: #1e6b46; --edge: #5f7468; --card: #fff; --on-accent: #fff; }
+:root[data-theme=dark] { --bg: #101a15; --text: #e7efe9; --muted: #a8b8ae; --accent: #7fd1a4; --edge: #7f958a; --card: #18261f; --on-accent: #101a15; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 1.125rem/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+[hidden] { display: none !important; }
+h2 { margin: 0; line-height: 1.2; }
+input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+input::-webkit-inner-spin-button, input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+/* ---------- Both styles: where things go ---------- */
+.top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .3rem 1rem; }
+.done-count { display: inline-flex; align-items: flex-end; gap: .6rem; font-weight: 600; }
+.levels { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .7rem; }
+button.level { width: 100%; display: flex; align-items: center; gap: .8rem; padding: .6rem .9rem; text-align: start; }
+.level .words { flex: 1; min-width: 0; }
+.level .name { font-weight: 700; margin-inline-end: .5rem; }
+.level .status { display: block; font-size: .9rem; }
+form { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6rem; }
+#answer { font: inherit; width: 6rem; padding: .4rem; border-radius: 10px; text-align: center; }
+.hint { text-align: center; min-height: 1.5rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+
+/* ---------- The plainer style ---------- */
+html:not([data-look]) main { max-width: 34rem; margin: 0 auto; padding: 1.2rem 1rem; }
+html:not([data-look]) main button { font: inherit; padding: .5rem 1.1rem; border-radius: 10px; border: 2px solid var(--accent);
+  background: var(--accent); color: var(--on-accent); cursor: pointer; }
+html:not([data-look]) main button.level { padding: .6rem .9rem; background: var(--card); color: var(--text); border-color: var(--edge); }
+html:not([data-look]) main button.level.next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+html:not([data-look]) main #quit, html:not([data-look]) main .buttons button:not(.eg-next) { background: transparent; color: var(--accent); }
+html:not([data-look]) main button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.level .num { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: var(--on-accent); font: 700 1rem/1 "EduGame Symbols", system-ui, sans-serif; }
+html:not([data-look]) .tag { font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
+html:not([data-look]) .status, html:not([data-look]) #progress { color: var(--muted); }
+html:not([data-look]) #row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .4rem 1rem; }
+html:not([data-look]) #row .eg-ask { grid-row: 2; grid-column: 1 / -1; text-align: center; }
+html:not([data-look]) #progress { text-align: end; }
+html:not([data-look]) #question { display: block; font-size: 1.8rem; font-weight: 600; }
+html:not([data-look]) #feedback { display: block; min-height: 1.6rem; margin-bottom: .4rem; font-weight: 600; }
+html:not([data-look]) #feedback.good { color: var(--eg-good-text); }
+html:not([data-look]) #sum { display: none; }
+html:not([data-look]) #answer { border: 2px solid var(--edge); background: transparent; color: var(--text); }
+html:not([data-look]) .hint { color: var(--muted); font-size: .95rem; }
+html:not([data-look]) .eg-figures { display: flex; gap: 1.5rem; margin: .6rem 0; }
+
+/* ---------- The bold look: a big sum in the middle of the board ---------- */
+html[data-look] #board { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; max-width: none; margin: 0 8px; padding: 12px; }
+html[data-look] #bar { margin: 0 6px; }
+html[data-look] .level .name { font-family: var(--eg-title-font); font-weight: 400; font-size: 1.3rem; }
+html[data-look] .done-count { color: var(--eg-title); }
+html[data-look] #sum { font: 400 clamp(2.6rem, 11vmin, 6rem)/1.1 var(--eg-title-font); color: var(--eg-title); white-space: nowrap; }
+html[data-look] #answer { width: 2.6em; font: 400 clamp(2.2rem, 10vmin, 5rem)/1.1 var(--eg-title-font); border: 3px solid var(--eg-edge); border-radius: 16px;
+  background: var(--eg-card); color: var(--eg-ink); }
+html[data-look] #answer:focus-visible { outline: 3px solid var(--eg-focus); outline-offset: 2px; }
+html[data-look] #form .eg-button { font-size: 1.5rem; padding: .5rem 1.4rem; }
+html[data-look] .hint { margin-bottom: 0; color: var(--eg-quiet); }

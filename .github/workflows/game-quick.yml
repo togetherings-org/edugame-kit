@@ -41,7 +41,7 @@ on:
 
 env:
   # This release of the kit, as in game.yml (a test checks; tools/bump_version.py changes it).
-  KIT_REF: v0.9.1
+  KIT_REF: v0.10.0
   KIT: ${{ inputs.kit }}
 
 permissions:

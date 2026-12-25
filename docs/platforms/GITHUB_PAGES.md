@@ -119,7 +119,8 @@ with "3 of 8 done" and "Download {game}" (below). Its words are the kit's (`kit.
 `{"wide": true}` takes a whole row, `{"count": false}` leaves it out of "3 of 8 done",
 `{"mark": "★"}` shows in its circle in place of its number, and `{"review": true}` is all three, for a review
 of the lessons before it (below). Then change the page as you like, or
-write your own (Lit Typing has its own menu, in its own look).
+write your own (Lit Typing has its own menu, in its own look). In a game on the [bold look](../LOOK.md), the starter menu
+follows the game's colours, title font and badge by itself.
 
 To use a menu page of your own, add it to the game and name it in `edugame.json`:
 

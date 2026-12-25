@@ -168,6 +168,8 @@ CSS from `index.html` and name the family first, like `font-family: "Game Ja", s
 font's licence beside it (`fonts/OFL.txt` for Noto) and in the About panel's `credits`. Japanese, Korean and the two
 Chinese scripts draw the same characters differently, so make one font for each language (Singe Maps does).
 
+`edugame fonts --title` makes the bold look's title font the same way ([LOOK.md](LOOK.md#the-title-font)).
+
 ## Which language a learner sees
 
 The helper picks the first of these that the game has:

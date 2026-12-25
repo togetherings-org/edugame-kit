@@ -8,7 +8,8 @@ What counts (WCAG 2.2, as docs/ACCESSIBILITY.md explains):
 
 It reads the game's CSS files: the custom properties set on :root (light) and on [data-theme=dark] (dark), and each
 rule that sets `color`, a background or a border. A rule's text is checked against its own background, or the page's
-(body's) when it has none. It can't see colours set from JavaScript or drawn in SVG (a map's countries, a clock's
+(body's) when it has none. A linear gradient counts by its worst part: every colour in it. A game on the bold look
+(look.py) has that look's colours checked too, and its own styles on that look's paper. It can't see colours set from JavaScript or drawn in SVG (a map's countries, a clock's
 hands): check those by hand, in both themes. Standard library only.
 """
 import os
@@ -124,6 +125,25 @@ class Theme(object):
             return self.resolve(got if got is not None else m.group(2), depth + 1)
         return parse_colour(value)
 
+    def gradient(self, value, depth=0):
+        """The colours of a linear gradient (through var() too), or None: for anything else, or when one can't be read or
+        can be seen through (a pattern over another colour)."""
+        if value is None or depth > 10:
+            return None
+        value = value.replace("!important", "").strip()
+        m = re.fullmatch(r"var\(\s*(--[\w-]+)\s*(?:,\s*(.+))?\)", value)
+        if m:
+            got = self.vars.get(m.group(1))
+            return self.gradient(got if got is not None else m.group(2), depth + 1)
+        m = re.fullmatch(r"linear-gradient\((.+)\)", value, flags=re.S)
+        if not m:
+            return None
+        parts = [p.strip() for p in re.split(r",(?![^(]*\))", m.group(1))]
+        if re.match(r"(to\s|-?[\d.]+(deg|turn|rad)\b)", parts[0]):
+            parts = parts[1:]
+        colours = [self.resolve(re.sub(r"(\s+-?[\d.]+(%|px|rem|em))+$", "", p)) for p in parts]
+        return colours if colours and all(c and c[3] == 1 for c in colours) else None
+
 
 def themes(all_rules):
     light = dict(KIT["light"])
@@ -146,6 +166,15 @@ def _background(props):
     return None
 
 
+def _gradient(theme, props):
+    """The colours of a rule's gradient background, or None."""
+    for key in ("background-image", "background"):
+        got = theme.gradient(props.get(key))
+        if got:
+            return got
+    return None
+
+
 def _border_colour(props):
     for key in ("border-color", "border", "outline"):
         v = props.get(key)
@@ -165,9 +194,11 @@ PRESSABLE = re.compile(r"\bbutton\b|\binput\b|\bselect\b|\btextarea\b|\[role=but
 PAGE = ("body", "html", ":root", "html, body", "body, html")
 
 
-def check_css(css, accent=None, default_page=("#ffffff", "#1d232b")):
-    """Notes on a stylesheet's colours: [(theme, selector, what, ratio, needed)]."""
-    all_rules = rules(css)
+def check_css(css, accent=None, default_page=("#ffffff", "#1d232b"), page_colours=None, bold=False):
+    """Notes on a stylesheet's colours: [(theme, selector, what, ratio, needed)]. page_colours: (light, dark), what the
+    game's text and buttons are on when that isn't the page itself (the bold look's paper). bold: leave out rules that are
+    only for the plainer style (html:not([data-look]) ...)."""
+    all_rules = [(sel, props) for sel, props in rules(css) if not (bold and ":not([data-look])" in sel)]
     notes = []
     for i, theme in enumerate(themes(all_rules)):
         dark = theme.name == "dark"
@@ -178,7 +209,7 @@ def check_css(css, accent=None, default_page=("#ffffff", "#1d232b")):
                 bg = theme.resolve(_background(props)) if _background(props) else None
                 if bg and bg[3] > 0:
                     page = bg
-        page = page or parse_colour(default_page[i])
+        page = parse_colour(page_colours[i]) if page_colours else page or parse_colour(default_page[i])
         page = blend(page, (255, 255, 255, 1.0)) if page[3] < 1 else page
         # The rules as the theme sees them: in the dark theme a "[data-theme=dark] X" rule adds to (and changes) X's.
         seen = []
@@ -207,12 +238,17 @@ def check_css(css, accent=None, default_page=("#ffffff", "#1d232b")):
             if " " in sel and "," not in sel and sel.split()[-1] in merged and sel.split()[-1] != sel:
                 props = dict(merged[sel.split()[-1]], **props)   # "main button" is a button too
             pressed = re.search(r":(hover|focus|focus-visible|active)", sel)
-            if pressed and not _background(merged[sel]):
+            if pressed and not _background(merged[sel]) and not _gradient(theme, merged[sel]):
                 continue          # its background comes from a rule this check can't pair it with
-            own_bg = theme.resolve(_background(props)) if _background(props) else None
+            # (a rule over a base rule's gradient keeps it, unless it sets a plain colour of its own)
+            own_first = _background(merged[sel]) and not theme.gradient(merged[sel].get("background"))
+            stops = None if own_first else _gradient(theme, props)
+            own_bg = theme.resolve(_background(props)) if _background(props) and not stops else None
             behind = blend(own_bg, page) if own_bg and own_bg[3] > 0 else page
             if "color" in props:
                 fg = theme.resolve(props["color"])
+                if stops and fg:
+                    behind = min(stops, key=lambda c: ratio(blend(fg, c), c))      # the part it's hardest to read on
                 if fg and fg[3] > 0:
                     fg = blend(fg, behind) if fg[3] < 1 else fg
                     r = ratio(fg, behind)
@@ -221,7 +257,9 @@ def check_css(css, accent=None, default_page=("#ffffff", "#1d232b")):
             if PRESSABLE.search(sel) and not re.search(r":(hover|focus|active|disabled)|\[disabled\]", sel):
                 edge = theme.resolve(_border_colour(props)) if _border_colour(props) else None
                 parts = [ratio(blend(edge, page) if edge[3] < 1 else edge, page)] if edge and edge[3] > 0 else []
-                if own_bg and own_bg[3] > 0:
+                if stops:
+                    parts.append(min(ratio(c, page) for c in stops))
+                elif own_bg and own_bg[3] > 0:
                     parts.append(ratio(behind, page))
                 if parts and max(parts) < EDGE:
                     notes.append((theme.name, sel, "edge or fill against the page %s" % hexed(page), max(parts), EDGE))
@@ -267,6 +305,15 @@ def check_project(project):
         if rel.endswith(".css"):
             with open(os.path.join(project.folder, rel), encoding="utf-8", errors="replace") as f:
                 css.append(f.read())
+    from . import look
+    if look.is_bold(project.data):
+        # The look's own colours, then the game's styles with them, on the look's paper
+        colours = look.palette(look.section(project.data), project.color)
+        if project.menu:       # the look's own menu styles win over the starter's
+            with open(os.path.join(look.RUNTIME, "look-menu.css"), encoding="utf-8") as f:
+                css.append(f.read().replace("html[data-look] ", ""))
+        return look.notes(project) + check_css(look.rules(project.data, project.color) + "\n".join(css), accent=project.color,
+                                               page_colours=[colours[t]["paper"] for t in ("light", "dark")], bold=True)
     if not css:
         return []
     return check_css("\n".join(css), accent=project.color)

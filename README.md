@@ -22,6 +22,8 @@ A game is a folder of ordinary web files (HTML, JavaScript, CSS, pictures) plus 
   (with Edugame Hub scoreboards), a SCORM 1.2 package for Moodle and other learning systems, and
   (unzipped) a RACHEL module. It can also make a Sugarizer activity and a ZIM file for Kiwix.
 - **Translations** from the start: put each language's words in `lang/<code>.json`.
+- **Two styles** to choose from: a plainer one, and a bold one in the game's own colours, with its own
+  title font, mascot and progress pictures ([docs/LOOK.md](docs/LOOK.md)).
 - **A test page** that plays your game as a learning system or a website and shows what it saves.
 
 Two kinds of game can be made with the kit:
@@ -29,7 +31,7 @@ Two kinds of game can be made with the kit:
 | Kind | What it keeps | Examples |
 |---|---|---|
 | **Saved Games** (`"type": "saved"`) | The learner's progress, like their level | Story paths, practice levels, puzzles |
-| **Scored Games** (`"type": "scored"`) | Progress and scores: one score or several (like accuracy and speed), each ranked its own way, with or without a time, for the whole game or for each level | [Number Hunt](examples/number-hunt), [Memory Match](examples/memory-match) |
+| **Scored Games** (`"type": "scored"`) | Progress and scores: one score or several (like accuracy and speed), each ranked its own way, with or without a time, for the whole game or for each level | [Number Hunt](examples/number-hunt), [Memory Match](examples/memory-match), [Quick Sums](examples/quick-sums) (in the bold look) |
 
 Scored Games get scoreboards in [Edugame Hub](https://github.com/togetherings-org/edugame-hub)
 (one for each level, and one for the whole game), and grades in Moodle's gradebook. Kolibri
@@ -86,6 +88,7 @@ planned: see [docs/LTI.md](docs/LTI.md).
 - [docs/MAKING_GAMES.md](docs/MAKING_GAMES.md): the game folder, `edugame.json` and the commands
 - [docs/SCORING.md](docs/SCORING.md): scores, levels and which round counts
 - [docs/HELPER.md](docs/HELPER.md): the save helper's calls, and what it saves where
+- [docs/LOOK.md](docs/LOOK.md): the bold look: colours, title font, mascot, badge and progress pictures (optional)
 - [docs/UPDATING.md](docs/UPDATING.md): how games get new kit releases (Dependabot pull requests)
 - [docs/DEVELOP.md](docs/DEVELOP.md): working on a `develop` branch, with quick checks on each push (optional)
 - [docs/LANGUAGES.md](docs/LANGUAGES.md): words, languages, the Options button, content and packages

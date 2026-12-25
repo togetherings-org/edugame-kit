@@ -148,7 +148,8 @@ def test_a_dark_rule_for_a_picture_isnt_the_page():
 
 
 def test_the_starters_and_examples_have_enough_contrast():
-    for folder in ("edugame/templates/saved", "edugame/templates/scored", "examples/number-hunt", "examples/memory-match"):
+    for folder in ("edugame/templates/saved", "edugame/templates/scored", "examples/number-hunt", "examples/memory-match",
+                   "examples/quick-sums"):
         assert contrast.check_project(projects.load(os.path.join(ROOT, folder))) == [], folder
     menu = open(os.path.join(ROOT, "edugame", "templates", "menu", "menu", "menu.css"), encoding="utf-8").read()
     assert contrast.check_css(menu) == []
