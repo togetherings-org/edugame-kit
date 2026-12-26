@@ -13,6 +13,8 @@
   `look.css` to `edugame.js` only for a game that chooses it (`look-menu.css` only on the website). **A game that doesn't
   choose it must build to the same files as without the look** (a test checks): never put any of it in `edugame.js`.
   `examples/quick-sums` works in both styles.
+- **Fonts for reading** (docs/FONTS.md) are optional too: `textfonts.py` reads `"fonts"`, and the build adds `runtime/fonts.js` to
+  `edugame.js` and the files a game's words need from `runtime/fonts/` (made by `tools/text_fonts.py`, never by hand).
 - Scoring is in `scoring.py` (edugame.json's `scoring`: short form, or fields + rank_by + counts +
   boards + grade). The helper saves each board as a list of the fields' values in `fields` order
   ({"_v": 1, "_save": ..., "main": [...]}), which Edugame Hub reads (its `scoring.py`, `ranking.py`,

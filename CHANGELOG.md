@@ -1,13 +1,27 @@
 # Changelog
 
-## 0.10.1
+## 0.11.0
 
 ### What games need to do
 
-- **Nothing.**
+- **Nothing.** A game that doesn't choose a font keeps the device's. To use the kit's, add `"fonts": {"text": "atkinson"}` to
+  `edugame.json`, and `var(--eg-text-font, system-ui, sans-serif)` where its CSS names a font (docs/FONTS.md).
+- **A browser test that reads the About panel** finds the licence and the credits folded under **Credits** now
+  (`.eg-credits summary`).
 
 ### Changes
 
+- **Fonts made for reading** (docs/FONTS.md, with advice on which to use where), inside the game, so its text looks the same on
+  every device:
+  - **Atkinson Hyperlegible Next** for text (`"fonts": {"text": "atkinson"}`), made for people with low vision.
+  - **Andika**, made for people learning to read. The kit uses it by itself in a language with letters Atkinson lacks, like Krio,
+    Hausa, or Vietnamese. A game can also choose it for every language.
+  - **Atkinson Hyperlegible Mono** (`"mono": true`), where every letter needs the same width.
+  - Each zip has only what its words need: 22 KB for English and French. New games and Quick Sums use Atkinson.
+- **Check marks, crosses, stars, and arrows** always come from the kit's symbol font beside these fonts, so they look the same.
+- **A tidier About panel:** what the game is comes first, then who made it and its version. The rest (credits, licence, and "Made
+  with Edugame Kit") is folded under **Credits**.
+- **About names the fonts in use** by itself, for the language shown. `"fonts": {"credits": [...]}` adds the game's own.
 - **Icons and wide pictures can be in any style** (docs/ICONS.md): gradients, shadows, and blurs are fine, and `edugame check` and
   `edugame icons --check` have no notes about them any more. The guide says what to watch for with blurs in the PNGs.
 - **An icon's square can be a gradient:** the check that it shows on light and dark pages counts the part that's hardest to see.

@@ -19,6 +19,8 @@ makes one; a game made before 0.6.6 can copy `edugame/templates/repo/ACCESSIBILI
 - **The header's symbols** (? ⓘ ⚙) and other common ones (✓ ✗ ★ arrows) come from the kit's own small font,
   inside the helper: old phones show them, newer ones don't turn them into coloured emoji, and they take the
   text's colour. `class="eg-symbol"` uses it in a game.
+- **A font made for reading** (`"fonts"`, [FONTS.md](FONTS.md)): Atkinson Hyperlegible Next, made for people with low vision, or
+  Andika in languages with letters it lacks. New games start with it.
 - **The Options panel** holds the keyboard while it's open: Tab stays inside it, Escape cancels, Enter on a choice
   applies, and the keyboard goes back to the Options button when it closes.
 - **The starter menu** (`edugame menu`): Tab and Enter, the arrow keys to the nearest package in that direction

@@ -268,7 +268,7 @@ def front_page(project, repo=None, counter="", packages=None, links="", code=Non
   :root { --bg: #f6f7f8; --panel: #fff; --text: #1d232b; --muted: #5a6470; --eg-panel: #fff; --eg-text: #1d232b; }
   [data-theme=dark] { --bg: #14171b; --panel: #1d2127; --text: #e9edf1; --muted: #a5afba; }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 1.0625rem/1.55 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+  body { margin: 0; font: 1.0625rem/1.55 var(--eg-text-font, system-ui, sans-serif); background: var(--bg); color: var(--text); }
   main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 16px 1rem; }
   .desc { font-size: 1.15rem; color: var(--muted); margin-top: 0; }
   .play { display: inline-block; margin: .75rem 0 .5rem; padding: .75rem 1.6rem; border-radius: 12px;

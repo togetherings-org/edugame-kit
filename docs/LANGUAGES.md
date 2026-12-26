@@ -154,7 +154,8 @@ language's name stays its own name). Take `"_draft"` out once a native speaker h
 
 ### Fonts for other scripts
 
-Devices without a script's font show its words as empty boxes. `edugame fonts` cuts a font to the characters the
+The kit's reading fonts ([FONTS.md](FONTS.md)) cover languages written with Latin letters. For other scripts, devices without a
+font show the words as empty boxes. `edugame fonts` cuts a font to the characters the
 game's text uses, so it's a few KB instead of megabytes (`pip install fonttools brotli`):
 
 ```bash

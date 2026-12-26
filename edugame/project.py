@@ -27,6 +27,7 @@ edugame.json::
       "icon": "icon.svg", "color": "#2f6f8f",
       "icon_wide": "art/wide.svg",       a wide (16:9) picture for Kolibri, if it has its own (packages too)
       "look": {"style": "bold", ...},    the bold look, its colours, title font and pictures (docs/LOOK.md)
+      "fonts": {"text": "atkinson"},     an easy-to-read font for all the game's text (docs/FONTS.md)
       "scoring": {"order": "asc", "tiebreak": "seconds", "min": 1, "max": 1000},   (see scoring.py)
       "settings": [...],                 options coaches can change in Edugame Hub
       "options": {"theme": "auto", "header": true},   the Options button and panel (see edugame.js)
@@ -64,7 +65,7 @@ import json
 import os
 import re
 
-from . import FORMAT, catalogue, look, scoring as scorer
+from . import FORMAT, catalogue, look, scoring as scorer, textfonts
 
 TYPES = ("saved", "scored")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,99}$")
@@ -311,6 +312,9 @@ class Project(object):
         }
         if self.icon and self.icon in files:
             cfg["icon"] = self.icon   # beside the title in the kit's header
+        fonts = textfonts.credits(self)
+        if fonts:
+            cfg["fonts"] = fonts      # the fonts in use, for the About panel
         if self.package:
             cfg["package"] = {"id": self.package["id"], "title": self.package.get("title") or "title",
                               "config": self.package.get("config", {})}
@@ -422,6 +426,7 @@ def load(folder, making_font=False):
             problems.append("%s: %s isn't in the game folder." % (key, value))
     _check_wide(data.get("icon_wide"), "icon_wide", folder, problems)
     look.check(data, folder, problems, making_font)
+    textfonts.check(data, problems)
     entry = data.get("entry", "index.html")
     if not os.path.isfile(os.path.join(folder, entry)):
         problems.append("The start page %s isn't in the game folder." % entry)

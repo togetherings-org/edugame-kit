@@ -22,7 +22,7 @@ import shutil
 import time
 import zipfile
 
-from . import __version__, look, platforms
+from . import __version__, look, platforms, textfonts
 
 RUNTIME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runtime")
 #: Same date for every file, so building the same game twice gives the same zip.
@@ -30,11 +30,11 @@ ZIP_DATE = (2020, 1, 1, 0, 0, 0)
 
 
 def helper_js(project=None, menu=False):
-    """edugame.js for a game: the helper, and for a game on the bold look, the look (look.py). menu: the website's, with the
+    """edugame.js for a game: the helper, and for a game that chooses them, the bold look (look.py) and fonts (textfonts.py). menu: the website's, with the
     look of its menu page too."""
     with open(os.path.join(RUNTIME, "edugame.js"), encoding="utf-8") as f:
         text = f.read()
-    return text + look.script(project, menu) if project else text
+    return text + look.script(project, menu) + textfonts.script(project) if project else text
 
 
 def config_js(project, **extra):
@@ -64,6 +64,7 @@ def generated(project, **extra):
     }
     if png:
         out["rachel-icon.png"] = png
+    out.update(textfonts.files(project))
     listed = sorted(set(files) | set(out) | {"imsmanifest.xml"})
     out["imsmanifest.xml"] = platforms.scorm_manifest(project, listed)
     return out
