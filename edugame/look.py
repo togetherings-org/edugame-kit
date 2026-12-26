@@ -18,7 +18,7 @@ import json
 import os
 import re
 
-from . import contrast
+from . import contrast, textfonts
 
 RUNTIME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runtime")
 STYLES = ("plain", "bold")
@@ -268,8 +268,9 @@ def rules(data, color):
     light, dark = variables(colours["light"]), variables(colours["dark"])
     family = (look.get("title_font") or {}).get("family")
     light["--eg-title-font"] = ('"%s",' % family if family else "") + TITLE_FONT
-    light["--eg-body-font"] = BODY_FONT
-    light["--eg-mark-font"] = ('"%s",' % family if family else "") + '"EduGame Symbols",' + (BODY_FONT if family else TITLE_FONT)
+    body = "var(--eg-text-font,%s)" % BODY_FONT if textfonts.section(data).get("text") else BODY_FONT
+    light["--eg-body-font"] = body
+    light["--eg-mark-font"] = ('"%s",' % family if family else "") + '"EduGame Symbols",' + (body if family else TITLE_FONT)
     dark = {k: v for k, v in dark.items() if light.get(k) != v}
     return ":root{%s}" % ";".join("%s:%s" % kv for kv in sorted(light.items())) + \
         ':root[data-theme="dark"]{color-scheme:dark;%s}' % ";".join("%s:%s" % kv for kv in sorted(dark.items()))

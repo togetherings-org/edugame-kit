@@ -79,7 +79,7 @@ backgrounds: `background: var(--eg-next)`. There's also `--eg-title-font`, `--eg
 
 ## The title font
 
-Titles use a rounded font the device has, or one of yours. `edugame fonts --title` cuts a font to the letters the game's
+The rest of the text is in the font [FONTS.md](FONTS.md) sets. Titles use a rounded font the device has, or one of yours. `edugame fonts --title` cuts a font to the letters the game's
 words use in every language, so it's 10 to 15 KB (`pip install fonttools brotli`):
 
 ```bash
@@ -88,8 +88,8 @@ edugame fonts my-game --title Fredoka.ttf --family "My game title"
 
 It writes `fonts/title.woff2`, puts together accented letters the font lacks (é from e and ´), and lists any it can't.
 Then name it in `"title_font"`. `edugame fonts my-game --check` says when the words have letters added since. Use a font
-whose licence allows this (the SIL Open Font License does), keep its licence beside it (`fonts/OFL.txt`), and credit it in the
-About panel. Words in a script the font doesn't have (Arabic, Japanese) use the device's own font.
+whose licence allows this (the SIL Open Font License does), keep its licence beside it (`fonts/OFL.txt`), and credit it with
+`"fonts": {"credits": [...]}` ([FONTS.md](FONTS.md#credits)). Words in a script the font doesn't have (Arabic, Japanese) use the device's own font.
 
 ## Pictures
 

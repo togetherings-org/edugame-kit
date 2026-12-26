@@ -6,6 +6,7 @@
   "languages": ["en", "fr"],
   "icon": "icon.svg",
   "color": "#8a4b14",
+  "fonts": { "text": "atkinson" },
   "scoring": {
     "fields": [
       { "key": "right", "label": "score_label", "unit": "score_unit", "order": "desc", "min": 0, "max": 10, "total": "sum" },

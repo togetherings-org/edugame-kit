@@ -181,7 +181,7 @@
 
   var KIT_WORDS = {
     en: { "kit.how_to_play": "How to play", "kit.keys_title": "Keyboard", "kit.keys_help": "? /", "kit.keys_help_does": "This panel", "kit.keys_close": "Close",
-          "kit.about": "About", "kit.about_title": "About {game}", "kit.about_credits": "Credits", "kit.about_version": "Version {version}", "kit.about_license": "License: {license}", "kit.about_authors": "Made by {authors}", "kit.about_kit": "Made with {link}.", "kit.text_size": "Text size", "kit.text_normal": "Normal", "kit.text_larger": "Larger", "kit.text_largest": "Largest", "kit.help": "Help", "kit.help_auto": "Until I know it", "kit.help_on": "Always", "kit.help_off": "Never",
+          "kit.about": "About", "kit.about_title": "About {game}", "kit.about_fonts": "Fonts: {fonts}. SIL Open Font License.", "kit.about_credits": "Credits", "kit.about_version": "Version {version}", "kit.about_license": "License: {license}", "kit.about_authors": "Made by {authors}", "kit.about_kit": "Made with {link}.", "kit.text_size": "Text size", "kit.text_normal": "Normal", "kit.text_larger": "Larger", "kit.text_largest": "Largest", "kit.help": "Help", "kit.help_auto": "Until I know it", "kit.help_on": "Always", "kit.help_off": "Never",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Appearance",
           "kit.theme_light": "Light", "kit.theme_dark": "Dark", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(follows this device's light or dark setting)", "kit.language": "Language",
@@ -200,7 +200,7 @@
           "kit.save_newer": "Your progress was saved by a newer version of this game. Play it on a device that has the newer version, or ask whoever looks after this one to update it.",
           "kit.save_play_without": "Play without saving", "kit.save_start_over": "Start over" },
     fr: { "kit.how_to_play": "Comment jouer", "kit.keys_title": "Clavier", "kit.keys_help": "? /", "kit.keys_help_does": "Ce panneau", "kit.keys_close": "Fermer",
-          "kit.about": "À propos", "kit.about_title": "À propos de {game}", "kit.about_credits": "Crédits", "kit.about_version": "Version {version}", "kit.about_license": "Licence : {license}", "kit.about_authors": "Créé par {authors}", "kit.about_kit": "Fait avec {link}.", "kit.text_size": "Taille du texte", "kit.text_normal": "Normale", "kit.text_larger": "Plus grande", "kit.text_largest": "La plus grande", "kit.help": "Aide", "kit.help_auto": "Tant que je ne le connais pas", "kit.help_on": "Toujours", "kit.help_off": "Jamais",
+          "kit.about": "À propos", "kit.about_title": "À propos de {game}", "kit.about_fonts": "Polices : {fonts}. Licence SIL Open Font License.", "kit.about_credits": "Crédits", "kit.about_version": "Version {version}", "kit.about_license": "Licence : {license}", "kit.about_authors": "Créé par {authors}", "kit.about_kit": "Fait avec {link}.", "kit.text_size": "Taille du texte", "kit.text_normal": "Normale", "kit.text_larger": "Plus grande", "kit.text_largest": "La plus grande", "kit.help": "Aide", "kit.help_auto": "Tant que je ne le connais pas", "kit.help_on": "Toujours", "kit.help_off": "Jamais",
           "kit.options": "Options", "kit.options_title": "Options", "kit.appearance": "Apparence",
           "kit.theme_light": "Clair", "kit.theme_dark": "Sombre", "kit.theme_auto": "Auto",
           "kit.theme_auto_hint": "(suit le réglage clair ou sombre de cet appareil)", "kit.language": "Langue",
@@ -219,7 +219,7 @@
           "kit.save_newer": "Ta progression a été enregistrée par une version plus récente de ce jeu. Joue sur un appareil qui a la nouvelle version, ou demande à la personne qui s'occupe de celui-ci de le mettre à jour.",
           "kit.save_play_without": "Jouer sans enregistrer", "kit.save_start_over": "Recommencer" },
     es: { "kit.how_to_play": "Cómo jugar", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Este panel", "kit.keys_close": "Cerrar",
-          "kit.about": "Acerca de", "kit.about_title": "Acerca de {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versión {version}", "kit.about_license": "Licencia: {license}", "kit.about_authors": "Hecho por {authors}", "kit.about_kit": "Hecho con {link}.", "kit.text_size": "Tamaño del texto", "kit.text_normal": "Normal", "kit.text_larger": "Más grande", "kit.text_largest": "El más grande", "kit.help": "Ayuda", "kit.help_auto": "Hasta que lo sepa", "kit.help_on": "Siempre", "kit.help_off": "Nunca",
+          "kit.about": "Acerca de", "kit.about_title": "Acerca de {game}", "kit.about_fonts": "Fuentes: {fonts}. Licencia SIL Open Font License.", "kit.about_credits": "Créditos", "kit.about_version": "Versión {version}", "kit.about_license": "Licencia: {license}", "kit.about_authors": "Hecho por {authors}", "kit.about_kit": "Hecho con {link}.", "kit.text_size": "Tamaño del texto", "kit.text_normal": "Normal", "kit.text_larger": "Más grande", "kit.text_largest": "El más grande", "kit.help": "Ayuda", "kit.help_auto": "Hasta que lo sepa", "kit.help_on": "Siempre", "kit.help_off": "Nunca",
           "kit.options": "Opciones", "kit.options_title": "Opciones", "kit.appearance": "Apariencia",
           "kit.theme_light": "Claro", "kit.theme_dark": "Oscuro", "kit.theme_auto": "Automático",
           "kit.theme_auto_hint": "(sigue el ajuste claro u oscuro de este dispositivo)", "kit.language": "Idioma",
@@ -234,7 +234,7 @@
           "kit.menu_heading": "Lecciones", "kit.menu_done": "{n} de {total} terminadas", "kit.menu_next": "Siguiente", "kit.menu_optional": "Opcional", "kit.keys_menu_move": "Ir a la lección más cercana en esa dirección", "kit.keys_menu_ends": "La primera o la última lección", "kit.keys_menu_number": "Abrir la lección con ese número", "kit.keys_menu_number_card": "Abrir la lección con ese número, en este grupo", "kit.keys_menu_mark": "Abrir la lección con esa letra o signo",
           "kit.menu_more": "Hay más en: {names}. Elige un idioma en Opciones." },
     // Portuguese as Portugal and the African countries write it (the 1990 spelling agreement), addressed as tu.
-    pt: { "kit.how_to_play": "Como jogar", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Este painel", "kit.keys_close": "Fechar", "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca", "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aspeto", "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático", "kit.theme_auto_hint": "(segue a definição clara ou escura deste dispositivo)", "kit.language": "Idioma", "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu", "kit.play": "Jogar", "kit.play_in": "Jogar em:", "kit.kept_saved": "O teu progresso fica guardado neste navegador.", "kit.kept_scored": "Os teus resultados ficam guardados neste navegador.", "kit.get_title": "Transferir {game}", "kit.get_download": "Transfere {game} a partir da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente", "kit.get_kolibri": "**Kolibri**: carrega-o num canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adiciona-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descomprime-o na pasta de módulos", "kit.get_standalone": "Para o usares sem o Kolibri nem a Internet, transfere {file}, descomprime-o e abre index.html.", "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}", "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Seguinte", "kit.menu_optional": "Opcional", "kit.keys_menu_move": "Ir para a lição mais próxima nessa direção", "kit.keys_menu_ends": "A primeira ou a última lição", "kit.keys_menu_number": "Abrir a lição com esse número", "kit.keys_menu_number_card": "Abrir a lição com esse número, neste grupo", "kit.keys_menu_mark": "Abrir a lição com essa letra ou sinal", "kit.menu_more": "Há mais em: {names}. Escolhe um idioma nas Opções.", "kit.save_problem_title": "Não foi possível carregar o teu progresso", "kit.save_unreadable": "O teu progresso guardado está danificado, por isso este jogo não o consegue ler. Fica guardado como está até escolheres recomeçar.", "kit.save_newer": "O teu progresso foi guardado por uma versão mais recente deste jogo. Joga num dispositivo que tenha a versão nova, ou pede a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem guardar", "kit.save_start_over": "Recomeçar" },
+    pt: { "kit.how_to_play": "Como jogar", "kit.keys_title": "Teclado", "kit.keys_help": "? /", "kit.keys_help_does": "Este painel", "kit.keys_close": "Fechar", "kit.about": "Sobre", "kit.about_title": "Sobre {game}", "kit.about_fonts": "Tipos de letra: {fonts}. Licença SIL Open Font License.", "kit.about_credits": "Créditos", "kit.about_version": "Versão {version}", "kit.about_license": "Licença: {license}", "kit.about_authors": "Feito por {authors}", "kit.about_kit": "Feito com {link}.", "kit.text_size": "Tamanho do texto", "kit.text_normal": "Normal", "kit.text_larger": "Maior", "kit.text_largest": "O maior", "kit.help": "Ajuda", "kit.help_auto": "Até eu saber", "kit.help_on": "Sempre", "kit.help_off": "Nunca", "kit.options": "Opções", "kit.options_title": "Opções", "kit.appearance": "Aspeto", "kit.theme_light": "Claro", "kit.theme_dark": "Escuro", "kit.theme_auto": "Automático", "kit.theme_auto_hint": "(segue a definição clara ou escura deste dispositivo)", "kit.language": "Idioma", "kit.apply": "Aplicar", "kit.back": "Voltar", "kit.menu": "Menu", "kit.play": "Jogar", "kit.play_in": "Jogar em:", "kit.kept_saved": "O teu progresso fica guardado neste navegador.", "kit.kept_scored": "Os teus resultados ficam guardados neste navegador.", "kit.get_title": "Transferir {game}", "kit.get_download": "Transfere {game} a partir da {link}. O mesmo zip funciona em:", "kit.get_download_link": "versão mais recente", "kit.get_kolibri": "**Kolibri**: carrega-o num canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adiciona-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descomprime-o na pasta de módulos", "kit.get_standalone": "Para o usares sem o Kolibri nem a Internet, transfere {file}, descomprime-o e abre index.html.", "kit.get_code": "{link} está no GitHub.", "kit.get_code_link": "O código de {game}", "kit.menu_heading": "Lições", "kit.menu_done": "{n} de {total} concluídas", "kit.menu_next": "Seguinte", "kit.menu_optional": "Opcional", "kit.keys_menu_move": "Ir para a lição mais próxima nessa direção", "kit.keys_menu_ends": "A primeira ou a última lição", "kit.keys_menu_number": "Abrir a lição com esse número", "kit.keys_menu_number_card": "Abrir a lição com esse número, neste grupo", "kit.keys_menu_mark": "Abrir a lição com essa letra ou sinal", "kit.menu_more": "Há mais em: {names}. Escolhe um idioma nas Opções.", "kit.save_problem_title": "Não foi possível carregar o teu progresso", "kit.save_unreadable": "O teu progresso guardado está danificado, por isso este jogo não o consegue ler. Fica guardado como está até escolheres recomeçar.", "kit.save_newer": "O teu progresso foi guardado por uma versão mais recente deste jogo. Joga num dispositivo que tenha a versão nova, ou pede a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem guardar", "kit.save_start_over": "Recomeçar" },
     // Brazilian Portuguese: only the words Brazil says differently (the rest come from pt), addressed as você.
     "pt-BR": { "kit.kept_saved": "Seu progresso fica salvo neste navegador.", "kit.kept_scored": "Seus resultados ficam salvos neste navegador.", "kit.appearance": "Aparência", "kit.theme_auto_hint": "(segue a configuração clara ou escura deste dispositivo)", "kit.get_title": "Baixar {game}", "kit.get_download": "Baixe {game} da {link}. O mesmo zip funciona em:", "kit.get_kolibri": "**Kolibri**: envie-o para um canal no Kolibri Studio", "kit.get_scorm": "**Moodle** e outras plataformas de aprendizagem: adicione-o como pacote SCORM", "kit.get_rachel": "**RACHEL**: descompacte-o na pasta de módulos", "kit.get_standalone": "Para usá-lo sem o Kolibri nem a internet, baixe {file}, descompacte-o e abra index.html.", "kit.menu_next": "Próxima", "kit.menu_more": "Há mais em: {names}. Escolha um idioma em Opções.", "kit.save_problem_title": "Não foi possível carregar seu progresso", "kit.save_unreadable": "Seu progresso salvo está danificado, por isso este jogo não consegue lê-lo. Ele fica guardado como está até você escolher recomeçar.", "kit.save_newer": "Seu progresso foi salvo por uma versão mais nova deste jogo. Jogue em um dispositivo que tenha a versão nova, ou peça a quem cuida deste que o atualize.", "kit.save_play_without": "Jogar sem salvar" }
   };
@@ -1188,7 +1188,7 @@
     ".eg-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:flex-start;justify-content:center;",
     "padding:5vh 16px;background:rgba(0,0,0,.45);overflow:auto}",
     ".eg-card{width:100%;max-width:28rem;padding:1rem 1.25rem;border-radius:12px;background:var(--eg-panel,#fff);",
-    "color:var(--eg-text,#1d232b);box-shadow:0 10px 40px rgba(0,0,0,.35);font:1rem/1.45 system-ui,sans-serif}",
+    "color:var(--eg-text,#1d232b);box-shadow:0 10px 40px rgba(0,0,0,.35);font:1rem/1.45 var(--eg-text-font,system-ui,sans-serif)}",
     "[data-theme=dark] .eg-card{background:var(--eg-panel-dark,#20252c);color:var(--eg-text-dark,#e9edf1)}",
     ".eg-card h2{margin:.2rem 0 .6rem;font-size:1.3rem}",
     ".eg-card fieldset{border:2px solid rgba(127,127,127,.35);border-radius:8px;margin:.6rem 0;padding:.4rem .9rem .7rem}",
@@ -1218,6 +1218,9 @@
     ".eg-about p{margin:.4rem 0}",
     ".eg-about ul{margin:.3rem 0;padding-left:1.2rem}",
     ".eg-about .eg-facts{opacity:.85;font-size:.95rem}",
+    ".eg-credits{margin:.9rem 0 .2rem;font-size:.95rem}",
+    ".eg-credits summary{cursor:pointer;font-weight:600;padding:.35rem 0}",
+    ".eg-credits summary:focus-visible{outline:3px solid currentColor;outline-offset:2px;border-radius:4px}",
     ".eg-about a{color:inherit;text-decoration:underline}",
     // the list of keys (EduGame.addKeys)
     ".eg-keys .eg-card{position:relative;max-width:34rem}",
@@ -1241,7 +1244,7 @@
     ".eg-get h2{font-size:1.15rem;margin:.25rem 0}",
     ".eg-key-hint{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);z-index:2147482000;width:max-content;",
     "max-width:calc(100vw - 24px);white-space:pre-wrap;text-align:center;padding:.4rem .9rem;border-radius:8px;",
-    "background:#000;color:#fff;font:.95rem/1.4 system-ui,sans-serif;pointer-events:none}",
+    "background:#000;color:#fff;font:.95rem/1.4 var(--eg-text-font,system-ui,sans-serif);pointer-events:none}",
     "[data-theme=dark] .eg-key-hint{background:#fff;color:#000}",
     // Colour starting points (docs/ACCESSIBILITY.md): Okabe-Ito answer colours, a pointing outline that shows on any
     // colour, text only screen readers read, and a flash that stops when the device asks for less motion
@@ -1803,7 +1806,7 @@
 
   function focusables(root) {
     return Array.prototype.filter.call(root.querySelectorAll(
-      "button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"), function (el) {
+      "button, summary, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])"), function (el) {
       return !el.disabled && el.getClientRects().length > 0;
     });
   }
@@ -1995,9 +1998,9 @@
   function removeBox(box) { if (box && box.parentNode) box.parentNode.removeChild(box); }
 
   // ------------------------------------------------------------- About (ⓘ in the header)
-  // What the game is (its "about" word: text or a list of paragraphs), its credits ("credits": a list), its
-  // version, licence and authors (edugame.json), and "Made with Edugame Kit" (a link on a site; in a zip the game
-  // runs offline in a frame that can't open links).
+  // What the game is (its "about" word: text or a list of paragraphs), its authors and version (edugame.json), and
+  // folded under Credits: its credits ("credits": a list), its fonts and licence, and "Made with Edugame Kit" (a link on
+  // a site; in a zip the game runs offline in a frame that can't open links).
   var aboutPanel = null, aboutBox = null;
   function paragraphs(key) {
     return lines(key).map(function (text) { return make("p", { text: text }); });
@@ -2006,6 +2009,11 @@
     var a = make("a", { href: url, text: text });
     a.target = "_blank"; a.rel = "noopener";
     return a;
+  }
+  // The fonts this language uses ("fonts" in edugame.json; docs/FONTS.md)
+  function fontsUsed() {
+    var fonts = config.fonts || {};
+    return ((fonts.by_language || {})[current] || []).concat(fonts.all || []);
   }
   function openAbout() {
     addStyle();
@@ -2019,19 +2027,22 @@
     var kids = [close, make("h2", { id: "eg-about-title", text: t("kit.about_title", { game: game }) })];
     if (hasWord("about")) kids = kids.concat(paragraphs("about"));
     else if (hasWord("description")) kids.push(make("p", { text: t("description") }));
-    if (hasWord("credits")) {
-      kids.push(make("h3", { text: t("kit.about_credits") }));
-      kids.push(make("ul", {}, lines("credits").map(function (c) { return make("li", { text: c }); })));
-    }
-    var facts = [t("kit.about_version", { version: config.version })];
-    if (info.license) facts.push(t("kit.about_license", { license: info.license }));
+    var facts = [];
     if (info.authors && info.authors.length) facts.push(t("kit.about_authors", { authors: info.authors.join(", ") }));
+    facts.push(t("kit.about_version", { version: config.version }));
     kids.push(make("p", { className: "eg-facts", text: facts.join(" \u00b7 ") }));
-    var made = t("kit.about_kit").split("{link}"), kitP = make("p", { className: "eg-facts" });
+    // Everything else is folded under Credits, so the panel opens on what most people look for
+    var rest = make("details", { className: "eg-credits" }, [make("summary", { text: t("kit.about_credits") })]);
+    var list = hasWord("credits") ? lines("credits") : [], fonts = fontsUsed();
+    if (fonts.length) list = list.concat(t("kit.about_fonts", { fonts: fonts.join(", ") }));
+    if (list.length) rest.appendChild(make("ul", {}, list.map(function (c) { return make("li", { text: c }); })));
+    if (info.license) rest.appendChild(make("p", { text: t("kit.about_license", { license: info.license }) }));
+    var made = t("kit.about_kit").split("{link}"), kitP = make("p", {});
     kitP.appendChild(document.createTextNode(made[0]));
     kitP.appendChild(online ? link("https://github.com/togetherings-org/edugame-kit", "Edugame Kit") : document.createTextNode("Edugame Kit"));
     if (made.length > 1) kitP.appendChild(document.createTextNode(made[1]));
-    kids.push(kitP);
+    rest.appendChild(kitP);
+    kids.push(rest);
     var card = make("div", { className: "eg-card", "aria-labelledby": "eg-about-title" }, kids);
     aboutBox.appendChild(card);
     aboutPanel = dialog(aboutBox, { card: card, close: close, onClose: function () { removeBox(aboutBox); } });

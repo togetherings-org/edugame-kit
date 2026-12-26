@@ -5,7 +5,7 @@
 :root[data-theme="dark"] { --m-bg: #12171d; --m-card: #1d242c; --m-ink: #e9edf1; --m-muted: #b4bfca; --m-line: #3a4652;
                            --m-edge: #8794a1; --m-done: #7fd19b; --m-on-done: #12171d; --m-next: #3d3518; --m-link: #9cc9e6;
                            --m-accent-line: var(--eg-accent-dark, var(--m-ink)); }  /* a dark accent can't be seen on a dark card */
-body { margin: 0; background: var(--m-bg); color: var(--m-ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { margin: 0; background: var(--m-bg); color: var(--m-ink); font-family: var(--eg-text-font, system-ui, -apple-system, "Segoe UI", sans-serif); }
 .eg-menu { max-width: 52rem; margin: 0 auto; padding: 1rem; }
 .eg-menu-card { background: var(--m-card); border: 1px solid var(--m-line); border-radius: 14px; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
 .eg-menu-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; margin-bottom: .8rem; }
@@ -23,7 +23,7 @@ body { margin: 0; background: var(--m-bg); color: var(--m-ink); font-family: sys
 .eg-menu-mark, .eg-menu-picture { align-self: center; }
 .eg-menu-mark { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: flex; align-items: center;
                 justify-content: center; font-weight: bold; font-size: 1.15rem; border: 2px solid var(--m-accent-line);
-                font-family: "EduGame Symbols", system-ui, -apple-system, "Segoe UI", sans-serif; }
+                font-family: "EduGame Symbols", var(--eg-text-font, system-ui, -apple-system, "Segoe UI", sans-serif); }
 .eg-menu-item.done .eg-menu-mark { background: var(--m-done); border-color: var(--m-done); color: var(--m-on-done); }
 .eg-menu-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .eg-menu-name { font-weight: bold; }

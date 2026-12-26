@@ -250,7 +250,11 @@ def check_options(browser, base, shots):
     panel = frame.locator(".eg-about .eg-card")
     panel.wait_for()
     assert panel.locator("h2").inner_text() == "About Memory Match"
-    assert "Version " in panel.inner_text() and "License: MIT" in panel.inner_text()
+    assert "Version " in panel.inner_text() and "License: MIT" not in panel.inner_text()
+    page.keyboard.press("Tab")                                             # Credits, folded: the keyboard opens it too
+    assert frame.locator(":focus").evaluate("e => e.tagName") == "SUMMARY"
+    page.keyboard.press("Enter")
+    assert "License: MIT" in panel.inner_text() and "Made with Edugame Kit" in panel.inner_text()
     assert panel.locator("h3:has-text('More games')").count() == 0
     assert "faya.games" not in panel.inner_text() and panel.locator("a").count() == 0
     if shots:

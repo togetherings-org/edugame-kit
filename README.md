@@ -88,6 +88,7 @@ planned: see [docs/LTI.md](docs/LTI.md).
 - [docs/MAKING_GAMES.md](docs/MAKING_GAMES.md): the game folder, `edugame.json` and the commands
 - [docs/SCORING.md](docs/SCORING.md): scores, levels and which round counts
 - [docs/HELPER.md](docs/HELPER.md): the save helper's calls, and what it saves where
+- [docs/FONTS.md](docs/FONTS.md): fonts made for reading, and which to use where
 - [docs/LOOK.md](docs/LOOK.md): the bold look: colours, title font, mascot, badge and progress pictures (optional)
 - [docs/UPDATING.md](docs/UPDATING.md): how games get new kit releases (Dependabot pull requests)
 - [docs/DEVELOP.md](docs/DEVELOP.md): working on a `develop` branch, with quick checks on each push (optional)

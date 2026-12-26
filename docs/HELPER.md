@@ -251,11 +251,15 @@ The About panel shows, in the learner's language:
 - the game's own words: `"about"` in `lang/` (text, or a list of paragraphs). Without it, the `description`.
 - `"credits"` in `lang/` (a list): the people, data and pictures the game uses, with their licences. This is where
   attribution goes that a licence asks for (CC BY data, OFL fonts), so it reaches learners in every zip.
-- the version, `license` and `authors` from edugame.json, and "Made with Edugame Kit".
+- `authors` and the version, from edugame.json.
+- folded under **Credits**: the credits, the fonts in use ([FONTS.md](FONTS.md#credits)), the `license`, and "Made with Edugame Kit".
+
+Keep `about` to two or three short paragraphs: what the game teaches, and what its name stands for. How to play it goes in
+`how_to_play`, where people look for it.
 
 ```json
 "about": ["Learn to read a clock with hands.", "Each level has its own scoreboard."],
-"credits": ["Clock face: drawn for Wick Clocks (MIT).", "Symbols: Noto (SIL Open Font License)."]
+"credits": ["Clock face: drawn for Wick Clocks (MIT).", "Maps: Natural Earth (public domain)."]
 ```
 
 ### Text size

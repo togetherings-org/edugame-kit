@@ -6,6 +6,7 @@
   "languages": ["en", "fr"],
   "icon": "icon.svg",
   "color": "#1e6b46",
+  "fonts": { "text": "atkinson" },
   "look": {
     "style": "bold",
     "title_font": { "file": "fonts/title.woff2", "family": "Quick Sums title" },

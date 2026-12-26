@@ -3,7 +3,7 @@
 :root { --bg: #f3f8f5; --text: #1b2a22; --muted: #55645b; --accent: #1e6b46; --edge: #5f7468; --card: #fff; --on-accent: #fff; }
 :root[data-theme=dark] { --bg: #101a15; --text: #e7efe9; --muted: #a8b8ae; --accent: #7fd1a4; --edge: #7f958a; --card: #18261f; --on-accent: #101a15; }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font: 1.125rem/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+body { margin: 0; min-height: 100vh; font: 1.125rem/1.5 var(--eg-text-font, system-ui, sans-serif); background: var(--bg); color: var(--text); }
 [hidden] { display: none !important; }
 h2 { margin: 0; line-height: 1.2; }
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }

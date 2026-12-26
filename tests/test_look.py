@@ -6,7 +6,7 @@ import re
 
 import pytest
 
-from edugame import build, contrast, fonts, look
+from edugame import build, contrast, fonts, look, textfonts
 from edugame import project as projects
 
 from .helpers import EXAMPLES, GAMES, ROOT, copy_game
@@ -46,10 +46,13 @@ def test_a_game_that_doesnt_choose_it_gets_the_helper_as_it_is(tmp_path):
         helper = f.read()
     for folder in GAMES:
         if folder != SUMS:
-            assert build.generated(projects.load(folder))["edugame.js"] == helper, folder
+            p = projects.load(folder)
+            assert build.generated(p)["edugame.js"] == helper + textfonts.script(p), folder
     plain = change(copy_game("quick-sums", tmp_path), {"style": "plain", "mascot": {"waiting": "art/chick-waiting.svg"}})
-    assert build.generated(projects.load(plain))["edugame.js"] == helper
-    assert build.generated(projects.load(change(plain, None)))["edugame.js"] == helper
+    p = projects.load(plain)
+    assert build.generated(p)["edugame.js"] == helper + textfonts.script(p)
+    p = projects.load(change(plain, None))
+    assert build.generated(p)["edugame.js"] == helper + textfonts.script(p)
     assert "data-look" not in helper and "EduGame.look" not in helper
 
 
