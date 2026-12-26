@@ -21,6 +21,7 @@
 - **New games start with their French spreadsheet,** and their README asks people who speak the language to help. `edugame translate`
   marks a new language as a draft.
 - **"Views for this page"** on the website is in French on French pages. It was always in English.
+- **Spanish** has the five messages it lacked, for a save that can't be loaded. They were in English.
 - French: "Choisis une langue dans Options" speaks to the player as the rest of the kit does.
 - `_draft` and `_notes` are left out of the game's zips, and so is `docs/translations/`.
 - A word with plural forms in a translation but not in English has a row for each form, not an empty one.

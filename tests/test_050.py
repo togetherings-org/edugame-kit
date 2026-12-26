@@ -209,10 +209,8 @@ def test_every_kit_word_is_in_every_kit_language():
     block = text[text.index("var KIT_WORDS = {"):text.index("\n  };", text.index("var KIT_WORDS = {"))]
     parts = re.split(r"\n    \"?([\w-]+)\"?: \{", block)[1:]
     keys = {parts[i]: set(re.findall(r'"(kit\.[^"]+)":', parts[i + 1])) for i in range(0, len(parts), 2)}
-    # Spanish never had the save-problem panel's words (they fall back to English)
-    later = {k for k in keys["en"] if k.startswith("kit.save")}
     for code in ("fr", "es", "pt"):
-        assert keys["en"] - keys[code] - (later if code == "es" else set()) == set(), code
+        assert keys["en"] - keys[code] == set(), code
     # pt-BR has only the words Brazil says differently: the rest come from pt
     assert keys["pt-BR"] and keys["pt-BR"] <= keys["pt"]
     assert "school" not in block.lower() and "teacher" not in block.lower()
@@ -449,7 +447,7 @@ def test_the_kits_words_go_back_where_they_were(tmp_path, monkeypatch):
         if r[1] == "kit.apply":
             r[4] = 'Usar "esto"'
         if r[1] == "kit.save_start_over":
-            r[4] = "Empezar de nuevo"                       # a word it didn't have
+            r[4] = "Reiniciar"
         if r[1] == "kit.get_title":
             r[4] = "Descargar"                              # without {game}: refused
         if r[1] == "_names [Tab]":
@@ -458,5 +456,7 @@ def test_the_kits_words_go_back_where_they_were(tmp_path, monkeypatch):
     done, problems = kit.apply(back)
     assert len(done) == 3 and len(problems) == 1
     words = kit.words(kit._text(), "es")
-    assert words["kit.apply"] == 'Usar "esto"' and words["kit.save_start_over"] == "Empezar de nuevo"
+    added = kit.put_word(kit._text(), "pt-BR", "kit.play", "Jogar já")          # a word it didn't have
+    assert kit.words(added, "pt-BR")["kit.play"] == "Jogar já" and kit.words(added, "pt") == kit.words(before, "pt")
+    assert words["kit.apply"] == 'Usar "esto"' and words["kit.save_start_over"] == "Reiniciar"
     assert '"Tab": "Tabulador"' in kit._text() and kit.words(kit._text(), "fr") == kit.words(before, "fr")
