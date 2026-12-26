@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.11.2
+
+### What games need to do
+
+- **Nothing,** unless the game has editions: content written for each language, not translated, like Lit Typing's lessons. Then say which parts
+  are words to check, with `"translations"` in `edugame.json` (docs/LANGUAGES.md, "Editions in the spreadsheets").
+
+### Changes
+
+- **Spreadsheets for translators can have a lesson's own text** (#69), a whole section to a row, beside the English one. A translation may have
+  more or fewer paragraphs than the English. `edugame review . --apply` puts them back.
+- `edugame review . --apply` keeps each file's own indentation.
+- **French:** the Download section calls the reader "tu", like the rest of the kit (togetherings-org/plans#82).
+
 ## 0.11.1
 
 ### What games need to do

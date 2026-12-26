@@ -159,7 +159,7 @@ edugame review my-game --check            # fails when they're out of date
 
 Each spreadsheet has a row per piece of text: **File**, **Key**, **English**, the **Translation** now, an empty
 **Suggestion**, and the **Note for translators** (from `_notes`). It covers the game's words, its content's
-translations (`<folder>/lang/`) and, when the kit doesn't have the language, the kit's own words, and the agreed names ([Names](#names)). The reviewer opens
+translations (`<folder>/lang/`), its editions' sections ([Editions in the spreadsheets](#editions-in-the-spreadsheets)), and, when the kit doesn't have the language, the kit's own words, and the agreed names ([Names](#names)). The reviewer opens
 it in LibreOffice Calc, Excel or Google Sheets and writes a better wording in Suggestion where the translation is
 wrong, missing or not how people say it (or changes the Translation itself), keeping every `{name}` and the `**`
 round bold words. `--apply` puts each change in its file, checks it keeps the `{name}`s and `**` pairs, and lists any
@@ -298,6 +298,29 @@ content:
   ```js
   EduGame.loadLanguage("lessons/01", { merge: false }).then(function (lesson) { ... });
   ```
+
+### Editions in the spreadsheets
+
+An edition has its own content, so it can't be checked line by line against the English. Say which of its parts are words that
+players read, and `edugame review` adds **a row for each section**: the whole introduction in one cell, beside the whole English one.
+
+```json
+"translations": {
+  "sections": {
+    "lessons": ["title", "intro.title", "intro.paragraphs", "advice", "sentenceLists[].name"]
+  }
+}
+```
+
+- **Folders** are in `content`. Every folder under them that has the default language's file is a set of editions (`lessons/01`).
+- **Parts** are paths in the file. A list of paragraphs is one row, with an empty line between them, and a translation may have more or fewer
+  than the English. `[]` is for a list of things with words in them: a row for each.
+- **A note for translators** can go with a part: `{"advice": "Text in [brackets] is drawn as a key."}` in place of the list.
+- **Only the editions a language has** are in its spreadsheet. A lesson that isn't written in it yet isn't a missing translation.
+- **Leave out what isn't a translation,** like a typing lesson's sentences, which can only use the keys taught so far. A fluent speaker should
+  still read those, in the game.
+
+`edugame review . --apply` puts a section back as its paragraphs, and leaves the rest of the file as it was.
 
 ## Packages: several zips from one folder
 

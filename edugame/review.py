@@ -19,6 +19,9 @@ Running it again with the same spreadsheet changes nothing, so a spreadsheet tha
 Every game keeps a spreadsheet for each of its languages in its repository (docs/LANGUAGES.md, "The standard for every
 game"): `edugame check` notes one that's missing or out of date.
 
+**Editions** (a lesson written for each language, not translated: docs/LANGUAGES.md) have a row for each section, like a
+whole introduction, when `"translations": {"sections": ...}` in edugame.json says which parts are words to check.
+
 A language file with `"_draft"` (a note saying why: made without a fluent speaker, say) is a draft. Its spreadsheet
 says so in its first row. Learners never see the mark, and it isn't in the zips; `edugame check` lists drafts, and
 `--drafts` makes spreadsheets for them alone.
@@ -145,6 +148,89 @@ def sources(project):
     return out
 
 
+# ---------------------------------------------------------------- editions, a section at a time
+
+SECTION_NOTE = ("A whole section, written for this language: check that it reads well and teaches the right thing. It doesn't have "
+                "to match the English line by line. Keep an empty line between its paragraphs.")
+
+
+def sections(project):
+    """[(folder of editions, {path of a part: its note})]: every folder under the ones "translations" names that has the
+    default language's file (lessons/01 for "lessons")."""
+    out = []
+    for top, parts in ((project.data.get("translations") or {}).get("sections") or {}).items():
+        notes = parts if isinstance(parts, dict) else {p: "" for p in parts}
+        for root, dirs, files in sorted(os.walk(os.path.join(project.folder, top))):
+            dirs.sort()
+            if project.language + ".json" in files:
+                out.append((os.path.relpath(root, project.folder).replace(os.sep, "/"), notes))
+    return out
+
+
+def section_texts(value, path):
+    """[(key, text or list of paragraphs)] for one part of an edition: "advice", "intro.paragraphs" -> "intro [paragraphs]", and
+    "lists[].name" -> "lists [0] [name]", "lists [1] [name]" ..."""
+    found = [("", value)]
+    for step in path.split("."):
+        each, name, on = step.endswith("[]"), step[:-2] if step.endswith("[]") else step, []
+        for key, v in found:
+            v = v.get(name) if isinstance(v, dict) else None
+            k = "%s [%s]" % (key, name) if key else name
+            on += [("%s [%d]" % (k, i), x) for i, x in enumerate(v)] if each and isinstance(v, list) else [] if each else [(k, v)]
+        found = on
+    return [(k, v) for k, v in found if v and (isinstance(v, str) or isinstance(v, list) and all(isinstance(x, str) for x in v))]
+
+
+def shown(value):
+    """A section as one cell: its paragraphs with an empty line between them."""
+    return value if isinstance(value, str) else "\n\n".join(value)
+
+
+def section_rows(project, code):
+    """The rows of the editions this language has. (Where it has none, the lesson isn't written in it yet: nothing to check.)"""
+    out = []
+    for folder, parts in sections(project):
+        path = os.path.join(project.folder, folder, code + ".json")
+        if not os.path.exists(path):
+            continue
+        english, own = _read(os.path.join(project.folder, folder, project.language + ".json")), _read(path)
+        for part, note in parts.items():
+            beside = dict(section_texts(english, part))
+            for key, value in section_texts(own, part):
+                out.append(["%s/%s.json" % (folder, code), key, shown(beside.get(key, "")), shown(value), "",
+                            " ".join(n for n in (SECTION_NOTE if isinstance(value, list) else "", note) if n)])
+    return out
+
+
+def put_section(project, rel, key, new, files):
+    """Puts one section's new text into an edition (read into files). Returns (what it was or None, why it can't go in or None)."""
+    folder, code = rel.rsplit("/", 1)[0], rel.rsplit("/", 1)[-1][:-5]
+    path = os.path.join(project.folder, rel)
+    if not os.path.exists(path):
+        return None, "there's no %s" % rel
+    words = files.setdefault(rel, _read(path))
+    now = dict(pair for part in dict(sections(project))[folder] for pair in section_texts(words, part))
+    if key not in now:
+        return None, "%s has no %s" % (rel, key)
+    new = re.sub(r"\r\n?", "\n", new).strip()
+    old = now[key]
+    if re.sub(r"\s+", " ", new) == re.sub(r"\s+", " ", shown(old)) and (
+            isinstance(old, str) or len(re.split(r"\n\s*\n", new)) == len(old)):
+        return None, None
+    why = problems_with(new, shown(old))
+    if why:
+        return None, why
+    put(words, key, new if isinstance(old, str) else [p.strip() for p in re.split(r"\n\s*\n", new)], words)
+    return shown(old), None
+
+
+def layout(path):
+    """How many spaces a JSON file is indented by, so that writing it again changes only the words."""
+    with open(path, encoding="utf-8") as f:
+        m = re.search(r"^( +)\S", f.read(), re.M)
+    return len(m.group(1)) if m else 2
+
+
 def is_draft(project, code):
     path = os.path.join(project.folder, "lang", code + ".json")
     try:
@@ -195,7 +281,7 @@ def rows(project, code):
                 if not kit_has or key in own:
                     out.append([rel, key, text, own.get(key, ""), "", "Edugame Kit's own word (the header, Options, "
                                 "About and other panels)."])
-    return out
+    return out + section_rows(project, code)
 
 
 NAME_NOTE = ("Agreed name (%s): write the name people use for it in this language, the same each time. "
@@ -302,12 +388,20 @@ def apply(project, csv_path):
     for folder, english in sources(project):
         english_of[folder] = english
     kit, _ = kit_words()
-    files, done, problems = {}, [], []
+    files, done, problems, editions = {}, [], [], {folder for folder, _ in sections(project)}
     for n, row in enumerate(table, start=2):
         rel, key = (row.get("File") or "").strip(), (row.get("Key") or "").strip()
         suggestion = (row.get("Suggestion") or "").strip()
         folder = rel.rsplit("/", 1)[0] if "/" in rel else ""
         if key == "_draft":
+            continue
+        if folder in editions and re.match(r"^[\w-]+\.json$", rel.rsplit("/", 1)[-1]):
+            new = suggestion or (row.get("Translation") or "").strip()
+            old, why = put_section(project, rel, key, new, files) if new else (None, None)
+            if why:
+                problems.append("row %d (%s, %s): %s" % (n, rel, key, why))
+            elif old is not None:
+                done.append((rel, key, old, new))
             continue
         if folder not in english_of or not re.match(r"^[\w-]+\.json$", rel.rsplit("/", 1)[-1]):
             if suggestion:
@@ -349,8 +443,10 @@ def apply(project, csv_path):
         put(words, key, new, english_of[folder])
         done.append((rel, key, now, new))
     for rel in sorted({d[0] for d in done}):
-        with open(os.path.join(project.folder, rel), "w", encoding="utf-8") as f:
-            json.dump(files[rel], f, ensure_ascii=False, indent=2)
+        file = os.path.join(project.folder, rel)
+        spaces = layout(file) if os.path.exists(file) else 2
+        with open(file, "w", encoding="utf-8") as f:
+            json.dump(files[rel], f, ensure_ascii=False, indent=spaces)
             f.write("\n")
     return done, problems
 

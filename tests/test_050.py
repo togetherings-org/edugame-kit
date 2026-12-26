@@ -460,3 +460,64 @@ def test_the_kits_words_go_back_where_they_were(tmp_path, monkeypatch):
     assert kit.words(added, "pt-BR")["kit.play"] == "Jogar já" and kit.words(added, "pt") == kit.words(before, "pt")
     assert words["kit.apply"] == 'Usar "esto"' and words["kit.save_start_over"] == "Reiniciar"
     assert '"Tab": "Tabulador"' in kit._text() and kit.words(kit._text(), "fr") == kit.words(before, "fr")
+
+
+# ---------------------------------------------------------------- editions, a section at a time
+
+def game_with_editions(tmp_path, parts):
+    folder = copy_game("saved", tmp_path)
+    path = os.path.join(folder, "edugame.json")
+    data = json.load(open(path, encoding="utf-8"))
+    data["content"] = ["lessons"]
+    data["translations"] = {"sections": {"lessons": parts}}
+    json.dump(data, open(path, "w", encoding="utf-8"))
+    for n, code, advice in (("01", "en", ["Use A.", "Use S.", "Rest."]), ("01", "fr", ["Utilise Q.", "Utilise S.", "Utilise D.", "Repos."]),
+                            ("02", "en", ["Use E."])):
+        os.makedirs(os.path.join(folder, "lessons", n), exist_ok=True)
+        json.dump({"id": code + n, "intro": {"title": "T " + code, "picture": "none"}, "advice": advice, "lists": [{"name": ""}, {"name": "Fin"}],
+                   "sentences": ["qsd dsq"]}, open(os.path.join(folder, "lessons", n, code + ".json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    return folder
+
+
+def test_an_editions_sections_are_whole_rows_and_go_back(tmp_path):
+    folder = game_with_editions(tmp_path, {"intro.title": "", "advice": "Keys are capitals.", "lists[].name": ""})
+    p = projects.load(folder)
+    rows = {r[1]: r for r in review.rows(p, "fr") if r[0].startswith("lessons/")}
+    assert sorted(rows) == ["advice", "intro [title]", "lists [1] [name]"]              # not lesson 2, the sentences, or an empty name
+    assert rows["advice"][2] == "Use A.\n\nUse S.\n\nRest." and rows["advice"][3].count("\n\n") == 3
+    assert "line by line" in rows["advice"][5] and "Keys are capitals." in rows["advice"][5]
+    out = str(tmp_path / "t")
+    review.make(p, out)
+    back = os.path.join(out, "fr.csv")
+    file = os.path.join(folder, "lessons", "01", "fr.json")
+    before = open(file, encoding="utf-8").read()
+    assert review.apply(p, back) == ([], []) and open(file, encoding="utf-8").read() == before
+    table = read_csv(back)
+    for r in table:
+        if r[1] == "advice":
+            r[4] = "Pose un doigt sur Q.\r\n\r\nRepose-toi."
+        if r[1] == "lists [1] [name]":
+            r[4] = "À la fin **"
+    write_csv(back, table)
+    done, problems = review.apply(p, back)
+    assert [d[1] for d in done] == ["advice"] and len(problems) == 1 and "**" in problems[0]
+    after = json.load(open(file, encoding="utf-8"))
+    assert after["advice"] == ["Pose un doigt sur Q.", "Repose-toi."]
+    assert dict(after, advice=0) == dict(json.loads(before), advice=0)
+    assert open(file, encoding="utf-8").read().splitlines()[1].startswith(' "')          # still one space
+    assert review.apply(p, back)[0] == []
+
+
+def test_the_translations_setting_is_checked(tmp_path):
+    for i, wrong in enumerate(([], ["title"], {})):
+        with pytest.raises(projects.ProjectError):
+            projects.load(game_with_editions(tmp_path / str(i), wrong) if wrong != ["title"] else _outside(tmp_path))
+
+
+def _outside(tmp_path):
+    folder = game_with_editions(tmp_path / "outside", ["title"])
+    path = os.path.join(folder, "edugame.json")
+    data = json.load(open(path, encoding="utf-8"))
+    data["content"] = ["maps"]
+    json.dump(data, open(path, "w", encoding="utf-8"))
+    return folder
