@@ -3,6 +3,7 @@
     "name": "Français",
     "dir": "ltr"
   },
+  "_draft": "No fluent speaker has checked this yet.",
   "title": "Chasse au nombre",
   "description": "Trouve le nombre secret en le moins d'essais possible.",
   "score_label": "Essais",

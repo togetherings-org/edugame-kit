@@ -3,6 +3,7 @@
     "name": "Français",
     "dir": "ltr"
   },
+  "_draft": "No fluent speaker has checked this yet.",
   "title": "Mon jeu",
   "description": "Résous des additions pour ouvrir le niveau suivant. Ton niveau est enregistré.",
   "level": "Niveau {n} sur {total}",

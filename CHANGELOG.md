@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.12.0
+
+### What games need to do
+
+- **Save a spreadsheet for translators for every language:** run `edugame review .` and add `docs/translations/` to the repository. Until
+  then `edugame check` says so, and GitHub's checks put a warning on pull requests. Nothing fails. A game that already has them should
+  run it again, since a draft's spreadsheet now says so in its first row.
+- **Mark a language no fluent speaker has checked,** French too: `"_draft": "No fluent speaker has checked this yet."` in its `lang/`
+  file. Players never see it.
+
+### Changes
+
+- **A standard for translations** (docs/LANGUAGES.md, "The standard for every game"): words in language files, a spreadsheet for
+  translators for every language, and drafts marked in the files but never shown to players.
+- **`edugame check` says when a spreadsheet for translators is missing or out of date.**
+- **The kit's own words have spreadsheets too** (docs/translations): Options, About, How to play, Download, the agreed names, and the words
+  of the starter games and examples. A game's spreadsheet leaves the kit's words out, so nobody was asked to check them before.
+  `python tools/kit_translations.py` makes them and puts changes back.
+- **New games start with their French spreadsheet,** and their README asks people who speak the language to help. `edugame translate`
+  marks a new language as a draft.
+- **"Views for this page"** on the website is in French on French pages. It was always in English.
+- French: "Choisis une langue dans Options" speaks to the player as the rest of the kit does.
+- `_draft` and `_notes` are left out of the game's zips, and so is `docs/translations/`.
+- A word with plural forms in a translation but not in English has a row for each form, not an empty one.
+
 ## 0.11.0
 
 ### What games need to do

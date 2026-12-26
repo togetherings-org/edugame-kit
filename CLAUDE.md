@@ -28,6 +28,10 @@
 - Examples (`examples/`) and templates must stay fully translated (a test checks).
 - Agreed names (keys, languages, games: one name per language) are `KIT_NAMES` in `edugame.js`, plain JSON between
   `/* <names> */` markers that `project.kit_names()` reads; games add theirs in `_names`.
+- **Translations** (docs/LANGUAGES.md, "The standard for every game"): every language has its spreadsheet for translators, and one no
+  fluent speaker has checked is a `"_draft"`, which players never see. The kit's own are `docs/translations/`: run
+  `python tools/kit_translations.py` after changing `KIT_WORDS`, `KIT_NAMES`, or a starter's or example's words (a test checks). New kit
+  words need French too, never another new language without the owner's permission.
 - Words live in `lang/<code>.json` (with `_language` and `_notes`), content in the folders under
   `content`, settings in edugame.json: docs/LANGUAGES.md. The helper owns the language choice, the
   header and the Options panel; games don't add their own title or settings page.

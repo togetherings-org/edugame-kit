@@ -270,3 +270,5 @@ On your own computer, `python -m tests.e2e_browser` still runs every part, and
 4. For a Scored Game, call `EduGame.start()` when a round begins and `EduGame.finish(score)` when
    it ends.
 5. Run `edugame check` and `edugame preview`.
+6. Run `edugame review .` and save `docs/translations/` with the game: a spreadsheet for translators, for each language
+   ([LANGUAGES.md](LANGUAGES.md), "The standard for every game").

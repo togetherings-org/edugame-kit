@@ -99,18 +99,23 @@ VIEWS_SCRIPT = """<script>
   (function () {
     var tries = 0, line = null;
     if (!window.XMLHttpRequest || !document.querySelectorAll) return;
+    function word(key, english, vars) {     // the kit's word, in the page's language
+      var E = window.EduGame, w = E && E.t ? E.t(key, vars) : key;
+      return w === key ? english : w;
+    }
     function fill() {
       if (!line) return;
+      var id = line.n + " " + (document.documentElement.lang || "en");
       var places = document.querySelectorAll("[data-eg=views]");
       for (var i = 0; i < places.length; i++) {
         var p = places[i];
-        if (p.getAttribute("data-views") === line.n) continue;
-        p.setAttribute("data-views", line.n);
+        if (p.getAttribute("data-views") === id) continue;
+        p.setAttribute("data-views", id);
         while (p.firstChild) p.removeChild(p.firstChild);
-        p.appendChild(document.createTextNode("Views for this page: " + line.text + " \\u00b7 "));
+        p.appendChild(document.createTextNode(word("kit.views", "Views for this page: " + line.text, { n: line.text }) + " \\u00b7 "));
         var a = document.createElement("a");
         a.href = line.href;
-        a.textContent = "stats by GoatCounter";
+        a.textContent = word("kit.views_stats", "stats by GoatCounter", { name: "GoatCounter" });
         p.appendChild(a);
       }
     }

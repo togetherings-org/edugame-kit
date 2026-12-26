@@ -3,6 +3,7 @@
     "name": "Français",
     "dir": "ltr"
   },
+  "_draft": "No fluent speaker has checked this yet.",
   "title": "Paires de cartes",
   "description": "Retourne deux cartes à la fois et trouve toutes les paires.",
   "how_to_play": [

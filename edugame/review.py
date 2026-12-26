@@ -16,8 +16,15 @@ like a map's place names), and the kit's own words when the kit doesn't have tha
 new text keeps every `{name}` the game fills in and its `**` pairs. Rows that fail are listed and left as they were.
 Running it again with the same spreadsheet changes nothing, so a spreadsheet that comes back twice is safe.
 
-A language file with `"_draft"` (a note saying why: made without a native speaker, say) is a draft. Learners never
-see the mark; `edugame check` lists drafts, and `--drafts` makes spreadsheets for them alone. Standard library only.
+Every game keeps a spreadsheet for each of its languages in its repository (docs/LANGUAGES.md, "The standard for every
+game"): `edugame check` notes one that's missing or out of date.
+
+A language file with `"_draft"` (a note saying why: made without a fluent speaker, say) is a draft. Its spreadsheet
+says so in its first row. Learners never see the mark, and it isn't in the zips; `edugame check` lists drafts, and
+`--drafts` makes spreadsheets for them alone.
+
+The kit's own words (Options, About ...) have spreadsheets in the kit's repository: tools/kit_translations.py.
+Standard library only.
 """
 import collections
 import csv
@@ -31,6 +38,17 @@ from . import project as projects
 COLUMNS = ["File", "Key", "English", "Translation", "Suggestion", "Note for translators"]
 RUNTIME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runtime", "edugame.js")
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
+DRAFT_ENGLISH = ("DRAFT: no fluent speaker has checked this language yet. Please read every row, and write a better "
+                 "wording under Suggestion where one is needed.")
+DRAFT_NOTE = "About the whole spreadsheet: nothing to translate in this row."
+NEW_DRAFT = "No fluent speaker has checked this yet."
+
+
+def draft_row(rel, note):
+    """The first row of a draft's spreadsheet. (--apply passes over it.)"""
+    return [rel, "_draft", DRAFT_ENGLISH, note if isinstance(note, str) else "", "", DRAFT_NOTE]
 
 
 # ---------------------------------------------------------------- keys inside nested words
@@ -154,8 +172,15 @@ def rows(project, code):
         own = _read(path) if os.path.exists(path) else {}
         notes = english.get("_notes", {}) if isinstance(english.get("_notes"), dict) else {}
         rel = "%s/%s.json" % (folder, code)
+        if folder == "lang" and own.get("_draft"):
+            out.append(draft_row(rel, own["_draft"]))
         for key, value in english.items():
             if key.startswith("_"):
+                continue
+            if isinstance(value, str) and isinstance(own.get(key), dict):
+                # One text in English, a plural set here ("terminée", "terminées"): a row for each form.
+                for k, text in flatten(own[key], key):
+                    out.append([rel, k, value, text, "", notes.get(key, "")])
                 continue
             for k, text in flatten(value, key):
                 mine = dict(flatten(own.get(key), key)) if key in own else {}
@@ -199,6 +224,27 @@ def name_rows(english, own, rel, code):
                 out.append([rel, "_names [%s]" % term, term, mine.get(term, ""), "",
                             NAME_NOTE % group + " Edugame Kit's own name."])
     return out
+
+
+def place(project):
+    """The folder of a game's spreadsheets: docs/translations in the game's folder or, for a game in a folder of its
+    repository (like Sparkle's game/), beside it."""
+    from . import repository
+    inside = os.path.join(project.folder, *projects.TRANSLATIONS.split("/"))
+    top = repository.root(project.folder)
+    if os.path.isdir(inside) or not top:
+        return inside
+    return os.path.join(top, *projects.TRANSLATIONS.split("/"))
+
+
+def standing(project):
+    """([languages with no spreadsheet saved], [languages whose spreadsheet is out of date])."""
+    folder = place(project)
+    missing, old = [], []
+    for path in make(project, folder, check=True):
+        code = os.path.splitext(os.path.basename(path))[0]
+        (old if os.path.exists(path) else missing).append(code)
+    return missing, old
 
 
 def csv_text(table):
@@ -261,6 +307,8 @@ def apply(project, csv_path):
         rel, key = (row.get("File") or "").strip(), (row.get("Key") or "").strip()
         suggestion = (row.get("Suggestion") or "").strip()
         folder = rel.rsplit("/", 1)[0] if "/" in rel else ""
+        if key == "_draft":
+            continue
         if folder not in english_of or not re.match(r"^[\w-]+\.json$", rel.rsplit("/", 1)[-1]):
             if suggestion:
                 problems.append("row %d: %s isn't one of the game's language files" % (n, rel))
@@ -287,6 +335,8 @@ def apply(project, csv_path):
         if not new or new == now:
             continue
         english = dict(flatten(english_of[folder].get(top), top)).get(key) if top in english_of[folder] else None
+        if english is None and path and isinstance(english_of[folder].get(top), str) and isinstance(words.get(top), dict):
+            english = english_of[folder][top]       # a plural set only this language has
         if english is None and folder == "lang":
             english = kit.get(key)
         if english is None:

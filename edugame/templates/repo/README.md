@@ -22,6 +22,10 @@ readers, colour, text size, motion, and touch), and what it doesn't do yet.
 
 {{languages}}. Every word is in `lang/<code>.json`; `edugame translate . es` adds a language to translate.
 
+**Do you speak one of these languages well?** Each has a spreadsheet in [docs/translations](docs/translations), with the English beside the
+translation. Open it in Excel, Google Sheets, or LibreOffice, write anything you'd change under **Suggestion**, and send it back
+in an issue. You don't need to know how the game is made. (After changing words, `edugame review .` makes the spreadsheets again.)
+
 ## Download {{title}}
 
 Anyone can use it: download the latest zip from the [releases]({{releases}}).
