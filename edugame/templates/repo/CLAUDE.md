@@ -16,6 +16,9 @@
   or breaks one of these, update its checklist and "Known gaps" in the same pull request.
 - Every word players see is in `lang/*.json`, in every language. Sentence case for everything (titles, buttons,
   labels too), plain words, active voice, and the Oxford comma in English lists.
+- **Every language has a spreadsheet for translators**, `docs/translations/<code>.csv`: run `edugame review .` whenever words change, and
+  save them. A language no fluent speaker has checked has `"_draft"` in its `lang/` file: players never see that, so never
+  say it in the game or on its page (the kit's docs/LANGUAGES.md, "The standard for every game").
 - Every update: add to the CHANGELOG, and run `edugame check .` and `python -m tests.e2e_browser`. GitHub also plays
   it in a real Kolibri and on the Edugame Hub games page.
 - **Test pictures never go in the repository or the game's zip** (`screenshots/`, `kolibri-screenshots/`,

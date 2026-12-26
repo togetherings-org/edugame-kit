@@ -82,6 +82,10 @@ SKIP_NAMES = {".git", ".DS_Store", "Thumbs.db", "__pycache__", "node_modules", "
               "kolibri-screenshots", "games-page-screenshots"}
 #: A game's play steps for `edugame kolibri-test`; never part of the game.
 NOT_SHIPPED = ("tests/kolibri_play.py",)
+#: Notes in lang/ files for the people working on the game: never part of what players get.
+PRIVATE_WORDS = ("_draft", "_notes")
+#: The translators' spreadsheets (edugame review), never part of the game either.
+TRANSLATIONS = "docs/translations"
 #: SCORM 1.2 suspend_data is at most 4096 characters; see runtime/edugame.js.
 MAX_SAVE = 3900
 #: Plural forms a word can have (Unicode CLDR); "other" is always needed.
@@ -276,7 +280,7 @@ class Project(object):
                     continue
                 rel = os.path.relpath(os.path.join(root, name), self.folder).replace(os.sep, "/")
                 # lang/ goes into edugame-config.js, so the files themselves aren't needed.
-                if rel in GENERATED or rel in NOT_SHIPPED or rel == "edugame.json" or rel.startswith("lang/"):
+                if rel in GENERATED or rel in NOT_SHIPPED or rel == "edugame.json" or rel.startswith(("lang/", TRANSLATIONS + "/")):
                     continue
                 # Files that belong to packages are only in the packages that list them.
                 only = self.data.get("package_files", [])
@@ -301,7 +305,8 @@ class Project(object):
             "type": self.type,
             "version": self.version,
             "languages": self.languages,
-            "strings": self.strings,
+            "strings": {code: {k: v for k, v in words.items() if k not in PRIVATE_WORDS}
+                        for code, words in self.strings.items()},
             "color": self.color,
             "options": self.data.get("options", {}),
             # The content files in this build, so the helper only asks for files that are there.

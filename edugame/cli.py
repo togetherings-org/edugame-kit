@@ -62,6 +62,9 @@ def cmd_new(args):
         json.dump(words, f, indent=2, ensure_ascii=False)
         f.write("\n")
     _repository_files(args, words, data)
+    from . import review
+    game = projects.load(args.folder)
+    review.make(game, os.path.join(args.folder, *projects.TRANSLATIONS.split("/")))
     if args.github:
         workflows = os.path.join(args.folder, ".github", "workflows")
         os.makedirs(workflows, exist_ok=True)
@@ -231,6 +234,7 @@ def cmd_check(args):
     for key, files in sorted(projects.unknown_keys(p).items()):
         print("  %s uses the word '%s', which lang/%s.json doesn't have" % (", ".join(files[:3]), key, p.language))
     from . import contrast, review
+    _check_translations(p)
     for code, note in review.drafts(p):
         print("  note: lang/%s.json is a draft (learners don't see this; edugame review --drafts makes its spreadsheet)."
               % code)
@@ -256,6 +260,26 @@ def cmd_check(args):
     for note in repository.check(p):
         print("  note: " + note)
     print("No problems found.")
+
+
+def _check_translations(p):
+    """Every language has an up-to-date spreadsheet for translators in the repository (docs/LANGUAGES.md). A note, and
+    in GitHub's checks a warning on the pull request too."""
+    from . import review
+    if not repository.root(p.folder):
+        return                      # not a repository: like the kit's own examples
+    missing, old = review.standing(p)
+    says = []
+    if missing:
+        says.append("no spreadsheet for translators for %s" % ", ".join(missing))
+    if old:
+        says.append("the spreadsheet for translators is out of date for %s" % ", ".join(old))
+    if says:
+        text = "%s. Run: edugame review %s, and save docs/translations/ with the game." % ("; ".join(says), p.folder)
+        print("  TRANSLATIONS: " + text)
+        print("        Every language a game supports needs one (docs/LANGUAGES.md, \"The standard for every game\").")
+        if os.environ.get("GITHUB_ACTIONS"):
+            print("::warning title=Spreadsheets for translators::" + text)
 
 
 def _languages(args):
@@ -330,6 +354,9 @@ def cmd_translate(args):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             words = json.load(f)
+    elif code.split("-")[0] != p.language.split("-")[0]:
+        from . import review
+        words["_draft"] = review.NEW_DRAFT      # until a fluent speaker has checked it (never shown to players)
     if "_language" not in words:
         rtl = code.split("-")[0].lower() in ("ar", "fa", "he", "ps", "ur", "yi", "dv", "ckb")
         words["_language"] = {"name": code, "dir": "rtl" if rtl else "ltr"}  # write the name in the language itself
@@ -347,6 +374,8 @@ def cmd_translate(args):
             f.write("\n")
     print("lang/%s.json has %d words to translate (copied from %s). Put the language's own name in _language."
           % (code, len(added), p.language))
+    print("It's marked as a draft (\"_draft\"), which players never see: take that out once a fluent speaker has checked it.")
+    print("When it's translated, run edugame review %s: it makes the spreadsheet for translators to check." % args.folder)
     if p.content_dirs:
         print("Content folders (%s) may need lang/%s.json files or editions too: see docs/LANGUAGES.md."
               % (", ".join(p.content_dirs), code))
@@ -484,7 +513,7 @@ def cmd_review(args):
             print("Run edugame review again to bring the spreadsheets up to date.")
         return
     only = [c.strip() for c in args.languages.split(",")] if args.languages else None
-    out = args.out or os.path.join(args.folder, "docs", "translations")
+    out = args.out or review.place(p)
     changed = review.make(p, out, only, args.drafts, check=args.check)
     if args.check:
         if changed:

@@ -1,0 +1,282 @@
+﻿File,Key,English,Translation,Suggestion,Note for translators
+edugame/runtime/edugame.js,_draft,"DRAFT: no fluent speaker has checked this language yet. Please read every row, and write a better wording under Suggestion where one is needed.",No fluent speaker has checked this yet.,,About the whole spreadsheet: nothing to translate in this row.
+edugame/runtime/edugame.js,kit.how_to_play,How to play,Comment jouer,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.keys_title,Keyboard,Clavier,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.keys_help,? /,? /,,"The keys that open the panel, not words: leave it as it is."
+edugame/runtime/edugame.js,kit.keys_help_does,This panel,Ce panneau,,"What the ? key does, in the list of keys."
+edugame/runtime/edugame.js,kit.keys_close,Close,Fermer,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about,About,À propos,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about_title,About {game},À propos de {game},,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about_fonts,Fonts: {fonts}. SIL Open Font License.,Polices : {fonts}. Licence SIL Open Font License.,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about_credits,Credits,Crédits,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about_version,Version {version},Version {version},,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about_license,License: {license},Licence : {license},,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about_authors,Made by {authors},Créé par {authors},,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.about_kit,Made with {link}.,Fait avec {link}.,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.text_size,Text size,Taille du texte,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.text_normal,Normal,Normale,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.text_larger,Larger,Plus grande,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.text_largest,Largest,La plus grande,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.help,Help,Aide,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.help_auto,Until I know it,Tant que je ne le connais pas,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.help_on,Always,Toujours,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.help_off,Never,Jamais,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.options,Options,Options,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.options_title,Options,Options,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.appearance,Appearance,Apparence,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.theme_light,Light,Clair,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.theme_dark,Dark,Sombre,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.theme_auto,Auto,Auto,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.theme_auto_hint,(follows this device's light or dark setting),(suit le réglage clair ou sombre de cet appareil),,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.language,Language,Langue,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.apply,Apply,Appliquer,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.back,Back,Retour,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.menu,Menu,Menu,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.play,Play,Jouer,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.play_in,Play in:,Jouer en :,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.kept_saved,Your progress is kept in this browser.,Ta progression est gardée dans ce navigateur.,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.kept_scored,Your results are kept in this browser.,Tes résultats sont gardés dans ce navigateur.,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.views,Views for this page: {n},Vues de cette page : {n},,At the bottom of a game's page on the website. {n} is a number.
+edugame/runtime/edugame.js,kit.views_stats,stats by {name},statistiques par {name},,"A link, after ""Views for this page: 1,234"". {name} is the counter's name."
+edugame/runtime/edugame.js,kit.get_title,Download {game},Télécharger {game},,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_download,Download {game} from the {link}. The same zip works in:,Téléchargez {game} depuis la {link}. Le même zip fonctionne dans :,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_download_link,latest release,dernière version,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_kolibri,**Kolibri**: upload it to a channel in Kolibri Studio,**Kolibri** : importez-le dans une chaîne de Kolibri Studio,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_scorm,**Moodle** and other learning systems: add it as a SCORM package,**Moodle** et les autres plateformes d'apprentissage : ajoutez-le comme paquet SCORM,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_rachel,**RACHEL**: unzip it into the modules folder,**RACHEL** : décompressez-le dans le dossier des modules,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_standalone,"To use it without Kolibri or the internet, download {file}, unzip it and open index.html.","Pour l'utiliser sans Kolibri ni internet, téléchargez {file}, décompressez-le et ouvrez index.html.",,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_code,{link} is on GitHub.,{link} est sur GitHub.,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.get_code_link,{game}'s code,Le code de {game},,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.menu_heading,Lessons,Leçons,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.menu_done,{n} of {total} done,{n} sur {total} terminées,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.menu_next,Next,Suivante,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.menu_optional,Optional,Facultative,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.keys_menu_move,Go to the nearest lesson that way,Aller à la leçon la plus proche dans ce sens,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.keys_menu_ends,The first or last lesson,La première ou la dernière leçon,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.keys_menu_number,Open the lesson with that number,Ouvrir la leçon qui porte ce numéro,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.keys_menu_number_card,"Open the lesson with that number, in this group","Ouvrir la leçon qui porte ce numéro, dans ce groupe",,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.keys_menu_mark,Open the lesson with that letter or sign,Ouvrir la leçon qui porte cette lettre ou ce signe,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.menu_more,More are ready in: {names}. Choose a language in Options.,D'autres existent en : {names}. Choisis une langue dans Options.,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.save_problem_title,Your progress couldn't be loaded,Ta progression n'a pas pu être chargée,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.save_unreadable,"Your saved progress is damaged, so this game can't read it. It's kept as it is until you choose to start over.","Ta progression enregistrée est abîmée, alors ce jeu ne peut pas la lire. Elle est gardée telle quelle jusqu'à ce que tu choisisses de recommencer.",,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.save_newer,"Your progress was saved by a newer version of this game. Play it on a device that has the newer version, or ask whoever looks after this one to update it.","Ta progression a été enregistrée par une version plus récente de ce jeu. Joue sur un appareil qui a la nouvelle version, ou demande à la personne qui s'occupe de celui-ci de le mettre à jour.",,For someone whose progress was saved by a newer version of the game.
+edugame/runtime/edugame.js,kit.save_play_without,Play without saving,Jouer sans enregistrer,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,kit.save_start_over,Start over,Recommencer,,"In every game: the header, Options, About, and other panels."
+edugame/runtime/edugame.js,_names [Enter],Enter,Entrée,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Return],Return,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Space],Space,Espace,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Tab],Tab,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Shift],Shift,Maj,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Ctrl],Ctrl,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Control],Control,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Alt],Alt,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Option],Option,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Cmd],Cmd,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Command],Command,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Esc],Esc,Échap,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Escape],Escape,Échap,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Backspace],Backspace,Retour arrière,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Delete],Delete,Suppr,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Del],Del,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Insert],Insert,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Home],Home,Début,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [End],End,Fin,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Page Up],Page Up,Page préc.,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Page Down],Page Down,Page suiv.,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [PgUp],PgUp,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [PgDn],PgDn,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Arrows],Arrows,Flèches,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Arrow],Arrow,Flèche,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Caps Lock],Caps Lock,Verr. maj,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [AltGr],AltGr,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Fn],Fn,,,"Agreed name (Keys): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [English],English,anglais,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [French],French,français,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Spanish],Spanish,espagnol,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Portuguese],Portuguese,portugais,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Krio],Krio,krio,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Arabic],Arabic,arabe,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Swahili],Swahili,swahili,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Kiswahili],Kiswahili,kiswahili,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [German],German,allemand,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Italian],Italian,italien,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Chinese],Chinese,chinois,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Japanese],Japanese,japonais,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Korean],Korean,coréen,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Hindi],Hindi,hindi,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Bengali],Bengali,bengali,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Russian],Russian,russe,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Latin],Latin,latin,,"Agreed name (Languages): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Gallium],Gallium,,,"Agreed name (Keyboards): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Edugame Kit],Edugame Kit,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Kolibri],Kolibri,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Edugame Hub],Edugame Hub,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Moodle],Moodle,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [RACHEL],RACHEL,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Lit Typing],Lit Typing,Dactylo Lit,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Singe Maps],Singe Maps,Cartes Singe,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Wick Clocks],Wick Clocks,Horloges Wick,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Flame Music],Flame Music,Musique Flame,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Sparkle],Sparkle,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Bobo na Mi],Bobo na Mi,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/runtime/edugame.js,_names [Plenty Heaps],Plenty Heaps,,,"Agreed name (Games and apps): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/templates/saved/lang/fr.json,title,My game,Mon jeu,,
+edugame/templates/saved/lang/fr.json,description,Solve sums to open the next level. Your level is saved.,Résous des additions pour ouvrir le niveau suivant. Ton niveau est enregistré.,,
+edugame/templates/saved/lang/fr.json,level,Level {n} of {total},Niveau {n} sur {total},,
+edugame/templates/saved/lang/fr.json,question,What is {a} + {b}?,Combien font {a} + {b} ?,,
+edugame/templates/saved/lang/fr.json,right,Right! Level {n} is open.,Bravo ! Le niveau {n} est ouvert.,,
+edugame/templates/saved/lang/fr.json,wrong,Not quite. Try again.,Pas tout à fait. Essaie encore.,,
+edugame/templates/saved/lang/fr.json,all_done,You finished every level.,Tu as fini tous les niveaux.,,
+edugame/templates/saved/lang/fr.json,start_over,Start over,Recommencer,,
+edugame/templates/saved/lang/fr.json,saved_where,Saved: {where},Enregistré : {where},,
+edugame/templates/saved/lang/fr.json,where_account,your account,ton compte,,
+edugame/templates/saved/lang/fr.json,where_journal,the Journal,le Journal,,
+edugame/templates/saved/lang/fr.json,where_browser,this browser,ce navigateur,,
+edugame/templates/saved/lang/fr.json,_names [Journal],Journal,,,"Agreed name (In the game): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."
+edugame/templates/scored/lang/fr.json,title,My game,Mon jeu,,
+edugame/templates/scored/lang/fr.json,description,"Add up, three levels of sums. Each level keeps your best round.","Additionne, sur trois niveaux. Chaque niveau garde ta meilleure partie.",,
+edugame/templates/scored/lang/fr.json,score_label,Right answers,Bonnes réponses,,
+edugame/templates/scored/lang/fr.json,score_unit,right,bonnes,,
+edugame/templates/scored/lang/fr.json,time_label,Time,Temps,,
+edugame/templates/scored/lang/fr.json,plays_label,Times played,Parties jouées,,
+edugame/templates/scored/lang/fr.json,level_label,Level,Niveau,,
+edugame/templates/scored/lang/fr.json,all_levels,All levels,Tous les niveaux,,
+edugame/templates/scored/lang/fr.json,levels_passed,Levels passed,Niveaux réussis,,
+edugame/templates/scored/lang/fr.json,intro,"Answer ten sums in a round. Get 8 right to pass a level. Fewer mistakes win, then faster times.","Réponds à dix additions par partie. Il faut 8 bonnes réponses pour réussir un niveau. Le moins d'erreurs gagne, puis le temps le plus court.",,
+edugame/templates/scored/lang/fr.json,levels_label,Levels,Niveaux,,
+edugame/templates/scored/lang/fr.json,level.to_10,Sums to 10,Additions jusqu'à 10,,
+edugame/templates/scored/lang/fr.json,level.to_20,Sums to 20,Additions jusqu'à 20,,
+edugame/templates/scored/lang/fr.json,level.to_100,Sums to 100,Additions jusqu'à 100,,
+edugame/templates/scored/lang/fr.json,best,Best: {right} of {total} right in {time},Meilleur résultat : {right} sur {total} en {time},,
+edugame/templates/scored/lang/fr.json,not_played,Not played yet,Pas encore joué,,
+edugame/templates/scored/lang/fr.json,passed_badge,✓ Passed,✓ Réussi,,
+edugame/templates/scored/lang/fr.json,next_badge,Next,Suivant,,
+edugame/templates/scored/lang/fr.json,progress,Sum {n} of {total},Addition {n} sur {total},,
+edugame/templates/scored/lang/fr.json,levels_button,Levels,Niveaux,,
+edugame/templates/scored/lang/fr.json,question,What is {a} + {b}?,Combien font {a} + {b} ?,,
+edugame/templates/scored/lang/fr.json,ok,OK,OK,,
+edugame/templates/scored/lang/fr.json,hint,Start at {big} and count on {small}.,Pars de {big} et compte encore {small}.,,
+edugame/templates/scored/lang/fr.json,right,Right!,Bravo !,,
+edugame/templates/scored/lang/fr.json,wrong,Not quite: it's {answer}.,Pas tout à fait : c'est {answer}.,,
+edugame/templates/scored/lang/fr.json,result,You got {right} of {total} right in {time}.,Tu as {right} bonnes réponses sur {total} en {time}.,,
+edugame/templates/scored/lang/fr.json,passed,You passed this level!,Tu as réussi ce niveau !,,
+edugame/templates/scored/lang/fr.json,not_passed,Get {pass} right to pass this level. Try again!,Il faut {pass} bonnes réponses pour réussir ce niveau. Essaie encore !,,
+edugame/templates/scored/lang/fr.json,new_best,That's your best yet!,C'est ton meilleur résultat !,,
+edugame/templates/scored/lang/fr.json,next_level,Next level,Niveau suivant,,
+edugame/templates/scored/lang/fr.json,again,Play again,Rejouer,,
+examples/memory-match/lang/fr.json,title,Memory Match,Paires de cartes,,
+examples/memory-match/lang/fr.json,description,Turn over two cards at a time and find every matching pair.,Retourne deux cartes à la fois et trouve toutes les paires.,,
+examples/memory-match/lang/fr.json,how_to_play [0],"Turn over two cards at a time. If they match, they stay face up.","Retourne deux cartes à la fois. Si elles vont ensemble, elles restent visibles.",,
+examples/memory-match/lang/fr.json,how_to_play [1],Find every pair in as few moves as you can.,Trouve toutes les paires en aussi peu de coups que possible.,,
+examples/memory-match/lang/fr.json,score_label,Moves,Coups,,
+examples/memory-match/lang/fr.json,score_unit,moves,coups,,
+examples/memory-match/lang/fr.json,moves,moves,coups,,
+examples/memory-match/lang/fr.json,of,of,sur,,
+examples/memory-match/lang/fr.json,pairs,pairs,paires,,
+examples/memory-match/lang/fr.json,cards,Cards,Cartes,,
+examples/memory-match/lang/fr.json,rule,Turn over two cards at a time. Find every pair in as few moves as you can.,Retourne deux cartes à la fois. Trouve toutes les paires en le moins de coups possible.,,
+examples/memory-match/lang/fr.json,minutes,You have {n} minutes.,Tu as {n} minutes.,,
+examples/memory-match/lang/fr.json,best,Your best: {n} moves.,Ton meilleur : {n} coups.,,
+examples/memory-match/lang/fr.json,card_down,"Card {n}, face down","Carte {n}, face cachée",,
+examples/memory-match/lang/fr.json,card_up,"Card {n}, {name}","Carte {n}, {name}",,
+examples/memory-match/lang/fr.json,all_found,All pairs found!,Toutes les paires sont trouvées !,,
+examples/memory-match/lang/fr.json,summary,You found {pairs} pairs in {moves} moves and {time}. A perfect game takes {pairs} moves.,Tu as trouvé {pairs} paires en {moves} coups et {time}. Une partie parfaite prend {pairs} coups.,,
+examples/memory-match/lang/fr.json,new_best,That's your best yet.,C'est ton meilleur résultat.,,
+examples/memory-match/lang/fr.json,rank,Your best result is number {rank} of {of} on the scoreboard.,Ton meilleur résultat est numéro {rank} sur {of} au tableau des scores.,,
+examples/memory-match/lang/fr.json,again,Play again,Rejouer,,
+examples/memory-match/lang/fr.json,exit,Back to games,Retour aux jeux,,
+examples/memory-match/lang/fr.json,time_up,Time's up,Temps écoulé,,
+examples/memory-match/lang/fr.json,time_up_text,You found {found} of {pairs} pairs.,Tu as trouvé {found} paires sur {pairs}.,,
+examples/memory-match/lang/fr.json,Circle,circle,cercle,,
+examples/memory-match/lang/fr.json,Square,square,carré,,
+examples/memory-match/lang/fr.json,Triangle,triangle,triangle,,
+examples/memory-match/lang/fr.json,Diamond,diamond,losange,,
+examples/memory-match/lang/fr.json,Star,star,étoile,,
+examples/memory-match/lang/fr.json,Heart,heart,cœur,,
+examples/memory-match/lang/fr.json,Hexagon,hexagon,hexagone,,
+examples/memory-match/lang/fr.json,Cross,cross,croix,,
+examples/memory-match/lang/fr.json,Moon,moon,lune,,
+examples/memory-match/lang/fr.json,Drop,drop,goutte,,
+examples/memory-match/lang/fr.json,Ring,ring,anneau,,
+examples/memory-match/lang/fr.json,Bolt,lightning bolt,éclair,,
+examples/memory-match/lang/fr.json,option_speed,Wrong cards stay face up,Les cartes fausses restent visibles,,
+examples/memory-match/lang/fr.json,speed_normal,A moment,Un instant,,
+examples/memory-match/lang/fr.json,speed_slow,Longer,Plus longtemps,,
+examples/number-hunt/lang/fr.json,title,Number Hunt,Chasse au nombre,,
+examples/number-hunt/lang/fr.json,description,Find the secret number in as few guesses as you can.,Trouve le nombre secret en le moins d'essais possible.,,
+examples/number-hunt/lang/fr.json,score_label,Guesses,Essais,,
+examples/number-hunt/lang/fr.json,score_unit,guesses,essais,,
+examples/number-hunt/lang/fr.json,intro,I'm thinking of a number from 1 to {high}. After each guess I'll tell you whether my number is higher or lower. Find it in as few guesses as you can.,"Je pense à un nombre de 1 à {high}. Après chaque essai, je te dis si mon nombre est plus grand ou plus petit. Trouve-le en le moins d'essais possible.",,
+examples/number-hunt/lang/fr.json,start,Start,Commencer,,
+examples/number-hunt/lang/fr.json,first_counts,Your first attempt is the one that counts on the scoreboard.,Ton premier essai est celui qui compte au tableau des scores.,,
+examples/number-hunt/lang/fr.json,practice_now,"You've already played your counted attempt, so this one is practice.","Tu as déjà joué la partie qui compte, alors celle-ci est pour t'entraîner.",,
+examples/number-hunt/lang/fr.json,minutes,You have {n} minutes.,Tu as {n} minutes.,,
+examples/number-hunt/lang/fr.json,perfect,A perfect strategy needs at most {n} guesses.,"Avec la meilleure méthode, il faut au plus {n} essais.",,
+examples/number-hunt/lang/fr.json,best,Your best: {n} guesses.,Ton meilleur : {n} essais.,,
+examples/number-hunt/lang/fr.json,first_guess,Make your first guess.,Propose un premier nombre.,,
+examples/number-hunt/lang/fr.json,your_guess,Your guess,Ton nombre,,
+examples/number-hunt/lang/fr.json,guess,Guess,Essayer,,
+examples/number-hunt/lang/fr.json,guess_range,Guess a whole number from {low} to {high}.,Propose un nombre entier de {low} à {high}.,,
+examples/number-hunt/lang/fr.json,too_low,{n} is too low. My number is higher.,"{n}, c'est trop petit. Mon nombre est plus grand.",,
+examples/number-hunt/lang/fr.json,too_high,{n} is too high. My number is lower.,"{n}, c'est trop grand. Mon nombre est plus petit.",,
+examples/number-hunt/lang/fr.json,go_higher,{n}: go higher,{n} : plus grand,,
+examples/number-hunt/lang/fr.json,go_lower,{n}: go lower,{n} : plus petit,,
+examples/number-hunt/lang/fr.json,found_it,{n}: found it,{n} : trouvé,,
+examples/number-hunt/lang/fr.json,your_guesses,Your guesses,Tes essais,,
+examples/number-hunt/lang/fr.json,found,Found it!,Trouvé !,,
+examples/number-hunt/lang/fr.json,you_found_it,You found it!,Tu l'as trouvé !,,
+examples/number-hunt/lang/fr.json,summary_one,The number was {n}. You took 1 guess in {time}.,Le nombre était {n}. Tu as fait 1 essai en {time}.,,
+examples/number-hunt/lang/fr.json,summary,The number was {n}. You took {guesses} guesses in {time}.,Le nombre était {n}. Tu as fait {guesses} essais en {time}.,,
+examples/number-hunt/lang/fr.json,new_best,That's your best yet.,C'est ton meilleur résultat.,,
+examples/number-hunt/lang/fr.json,practice,This was practice: your first attempt is the one that counts.,C'était pour t'entraîner : c'est ton premier essai qui compte.,,
+examples/number-hunt/lang/fr.json,rank,You're number {rank} of {of} on the scoreboard.,Tu es numéro {rank} sur {of} au tableau des scores.,,
+examples/number-hunt/lang/fr.json,board_name,Name,Nom,,
+examples/number-hunt/lang/fr.json,board_time,Time,Temps,,
+examples/number-hunt/lang/fr.json,you,{name} (you),{name} (toi),,
+examples/number-hunt/lang/fr.json,again,Play again,Rejouer,,
+examples/number-hunt/lang/fr.json,exit,Back to games,Retour aux jeux,,
+examples/number-hunt/lang/fr.json,not_saved,Couldn't save your result,Ton résultat n'a pas pu être enregistré,,
+examples/number-hunt/lang/fr.json,time_up,Time's up,Temps écoulé,,
+examples/number-hunt/lang/fr.json,time_up_text,You ran out of time on this attempt.,Le temps de cette partie est écoulé.,,
+examples/quick-sums/lang/fr.json,title,Quick Sums,Quick Sums,,
+examples/quick-sums/lang/fr.json,description,"Add up quickly: three levels of sums, ten in a round.","Additionne vite : trois niveaux, dix additions par partie.",,
+examples/quick-sums/lang/fr.json,score_label,Right answers,Bonnes réponses,,
+examples/quick-sums/lang/fr.json,score_unit,right,bonnes,,
+examples/quick-sums/lang/fr.json,time_label,Time,Temps,,
+examples/quick-sums/lang/fr.json,plays_label,Times played,Parties jouées,,
+examples/quick-sums/lang/fr.json,level_label,Level,Niveau,,
+examples/quick-sums/lang/fr.json,all_levels,All levels,Tous les niveaux,,
+examples/quick-sums/lang/fr.json,levels_passed,Levels passed,Niveaux réussis,,
+examples/quick-sums/lang/fr.json,intro,"Answer ten sums in a round. Get 8 right to pass a level. Fewer mistakes win, then faster times.","Réponds à dix additions par partie. Il faut 8 bonnes réponses pour réussir un niveau. Le moins d'erreurs gagne, puis le temps le plus court.",,
+examples/quick-sums/lang/fr.json,levels_label,Levels,Niveaux,,
+examples/quick-sums/lang/fr.json,level.to_10,Sums to 10,Additions jusqu'à 10,,
+examples/quick-sums/lang/fr.json,level.to_20,Sums to 20,Additions jusqu'à 20,,
+examples/quick-sums/lang/fr.json,level.to_100,Sums to 100,Additions jusqu'à 100,,
+examples/quick-sums/lang/fr.json,best,Best: {right} of {total} right in {time},Meilleur résultat : {right} sur {total} en {time},,
+examples/quick-sums/lang/fr.json,not_played,Not played yet,Pas encore joué,,
+examples/quick-sums/lang/fr.json,passed_badge,Passed,Réussi,,
+examples/quick-sums/lang/fr.json,next_badge,Next,Suivant,,
+examples/quick-sums/lang/fr.json,progress,Sum {n} of {total},Addition {n} sur {total},,
+examples/quick-sums/lang/fr.json,levels_button,Levels,Niveaux,,
+examples/quick-sums/lang/fr.json,question,What is {a} + {b}?,Combien font {a} + {b} ?,,
+examples/quick-sums/lang/fr.json,ok,OK,OK,,
+examples/quick-sums/lang/fr.json,hint,Start at {big} and count on {small}.,Pars de {big} et compte encore {small}.,,
+examples/quick-sums/lang/fr.json,right,Right!,Bravo !,,
+examples/quick-sums/lang/fr.json,wrong,Not quite: it's {answer}.,Pas tout à fait : c'est {answer}.,,
+examples/quick-sums/lang/fr.json,result,You got {right} of {total} right in {time}.,Tu as {right} bonnes réponses sur {total} en {time}.,,
+examples/quick-sums/lang/fr.json,passed,You passed this level!,Tu as réussi ce niveau !,,
+examples/quick-sums/lang/fr.json,not_passed,Get {pass} right to pass this level. Try again!,Il faut {pass} bonnes réponses pour réussir ce niveau. Essaie encore !,,
+examples/quick-sums/lang/fr.json,new_best,That's your best yet!,C'est ton meilleur résultat !,,
+examples/quick-sums/lang/fr.json,next_level,Next level,Niveau suivant,,
+examples/quick-sums/lang/fr.json,again,Play again,Rejouer,,
+examples/quick-sums/lang/fr.json,how_to_play [0],Answer ten sums in a round. Get 8 right to pass a level.,Réponds à dix additions par partie. Il faut 8 bonnes réponses pour réussir un niveau.,,
+examples/quick-sums/lang/fr.json,how_to_play [1],"Fewer mistakes win, then faster times.","Le moins d'erreurs gagne, puis le temps le plus court.",,
+examples/quick-sums/lang/fr.json,done_count [one],{n} of {total} levels passed,{n} niveau réussi sur {total},,
+examples/quick-sums/lang/fr.json,done_count [other],{n} of {total} levels passed,{n} niveaux réussis sur {total},,
+examples/quick-sums/lang/fr.json,out_of,{right} of {total},{right} sur {total},,
+examples/quick-sums/lang/fr.json,keys.round,In a round,Pendant une partie,,
+examples/quick-sums/lang/fr.json,keys.levels_page,On the levels page,Sur la page des niveaux,,
+examples/quick-sums/lang/fr.json,keys.answer,Give your answer,Donner ta réponse,,
+examples/quick-sums/lang/fr.json,keys.levels,Back to the levels,Revenir aux niveaux,,
+examples/quick-sums/lang/fr.json,keys.open_level,Open the level with that number,Ouvrir le niveau qui a ce numéro,,
+examples/quick-sums/lang/fr.json,_names [Quick Sums],Quick Sums,,,"Agreed name (Games): write the name people use for it in this language, the same each time. For a key: what's printed on it when it has words, or else the name manuals use. Leave it as it is when it's the same as in English."

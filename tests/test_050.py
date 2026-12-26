@@ -209,10 +209,8 @@ def test_every_kit_word_is_in_every_kit_language():
     block = text[text.index("var KIT_WORDS = {"):text.index("\n  };", text.index("var KIT_WORDS = {"))]
     parts = re.split(r"\n    \"?([\w-]+)\"?: \{", block)[1:]
     keys = {parts[i]: set(re.findall(r'"(kit\.[^"]+)":', parts[i + 1])) for i in range(0, len(parts), 2)}
-    # Spanish never had the save-problem panel's words (they fall back to English)
-    later = {k for k in keys["en"] if k.startswith("kit.save")}
     for code in ("fr", "es", "pt"):
-        assert keys["en"] - keys[code] - (later if code == "es" else set()) == set(), code
+        assert keys["en"] - keys[code] == set(), code
     # pt-BR has only the words Brazil says differently: the rest come from pt
     assert keys["pt-BR"] and keys["pt-BR"] <= keys["pt"]
     assert "school" not in block.lower() and "teacher" not in block.lower()
@@ -358,3 +356,107 @@ def test_menu_headings_and_names_are_checked(tmp_path):
     assert "one: config.menu.picture must be" in text
     for word in ("menu.first", "menu.nope", "menu.short"):
         assert "needs the word %s" % word in text, text
+
+
+# ---------------------------------------------------------------- the standard for translations
+
+def test_a_draft_says_so_in_its_spreadsheet_but_never_to_players(tmp_path):
+    folder = game_with_draft(tmp_path)
+    p = projects.load(folder)
+    rows = review.rows(p, "fr")
+    assert rows[0][1] == "_draft" and rows[0][2].startswith("DRAFT") and rows[0][3] == "Made without a native speaker."
+    config = json.dumps(p.config())
+    assert "_draft" not in config and "native speaker" not in config and "_notes" not in config
+    review.make(p, os.path.join(folder, "docs", "translations"))
+    assert not [f for f in projects.load(folder).files() if f.startswith("docs/translations")]
+    assert review.apply(p, os.path.join(folder, "docs", "translations", "fr.csv")) == ([], [])
+
+
+def test_check_asks_for_a_spreadsheet_for_every_language(tmp_path, capsys, monkeypatch):
+    folder = str(tmp_path / "game")
+    cli.main(["new", folder, "--github"])
+    path = os.path.join(folder, "docs", "translations", "fr.csv")
+    assert os.path.exists(path)                             # a new game starts with it
+    capsys.readouterr()
+    cli.main(["check", folder])
+    assert "TRANSLATIONS" not in capsys.readouterr().out
+    os.remove(path)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    cli.main(["check", folder])
+    out = capsys.readouterr().out
+    assert "no spreadsheet for translators for fr" in out and "::warning" in out
+    cli.main(["review", folder])
+    lang = os.path.join(folder, "lang", "en.json")
+    words = json.load(open(lang, encoding="utf-8"))
+    words["extra"] = "One more word"
+    json.dump(words, open(lang, "w", encoding="utf-8"), ensure_ascii=False)
+    capsys.readouterr()
+    cli.main(["check", folder])
+    assert "out of date for fr" in capsys.readouterr().out
+    cli.main(["translate", folder, "es"])
+    assert json.load(open(os.path.join(folder, "lang", "es.json"), encoding="utf-8"))["_draft"] == review.NEW_DRAFT
+
+
+def test_plural_forms_only_a_translation_has(tmp_path):
+    folder = copy_game("saved", tmp_path)
+    path = os.path.join(folder, "lang", "fr.json")
+    words = json.load(open(path, encoding="utf-8"))
+    words["level"] = {"one": "{n} niveau sur {total}", "other": "{n} niveaux sur {total}"}
+    json.dump(words, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    p = projects.load(folder)
+    table = [review.COLUMNS] + review.rows(p, "fr")
+    row = [r for r in table if r[1] == "level [other]"][0]
+    assert row[3] == "{n} niveaux sur {total}" and "{n}" in row[2]
+    row[4] = "niveaux {n} sur {total}"
+    back = str(tmp_path / "fr.csv")
+    write_csv(back, table)
+    assert len(review.apply(p, back)[0]) == 1
+    assert json.load(open(path, encoding="utf-8"))["level"]["other"] == "niveaux {n} sur {total}"
+
+
+def _kit_translations():
+    import importlib.util
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    spec = importlib.util.spec_from_file_location("kit_translations", os.path.join(root, "tools", "kit_translations.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_kits_own_spreadsheets():
+    kit = _kit_translations()
+    assert kit.make(check=True) == [], "run python tools/kit_translations.py"
+    rows = kit.rows("fr")
+    assert rows[0][1] == "_draft"
+    assert not [r for r in rows if r[1].startswith("kit.") and not r[3]], "every kit word is in French"
+    assert set(kit.words(kit._text(), "en")) == set(review.kit_words()[0])
+
+
+def test_the_kits_words_go_back_where_they_were(tmp_path, monkeypatch):
+    kit = _kit_translations()
+    before = kit._text()
+    copy = tmp_path / "edugame.js"
+    copy.write_text(before, encoding="utf-8")
+    monkeypatch.setattr(kit, "RUNTIME", str(copy))
+    monkeypatch.setattr(kit, "GAMES", ())
+    table = [review.COLUMNS] + [r for r in kit.rows("es") if r[0] == kit.FILE]
+    back = str(tmp_path / "es.csv")
+    write_csv(back, table)
+    assert kit.apply(back) == ([], []) and copy.read_text(encoding="utf-8") == before      # nothing changed, nothing written
+    for r in table:
+        if r[1] == "kit.apply":
+            r[4] = 'Usar "esto"'
+        if r[1] == "kit.save_start_over":
+            r[4] = "Reiniciar"
+        if r[1] == "kit.get_title":
+            r[4] = "Descargar"                              # without {game}: refused
+        if r[1] == "_names [Tab]":
+            r[4] = "Tabulador"
+    write_csv(back, table)
+    done, problems = kit.apply(back)
+    assert len(done) == 3 and len(problems) == 1
+    words = kit.words(kit._text(), "es")
+    added = kit.put_word(kit._text(), "pt-BR", "kit.play", "Jogar já")          # a word it didn't have
+    assert kit.words(added, "pt-BR")["kit.play"] == "Jogar já" and kit.words(added, "pt") == kit.words(before, "pt")
+    assert words["kit.apply"] == 'Usar "esto"' and words["kit.save_start_over"] == "Reiniciar"
+    assert '"Tab": "Tabulador"' in kit._text() and kit.words(kit._text(), "fr") == kit.words(before, "fr")

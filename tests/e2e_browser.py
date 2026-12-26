@@ -425,6 +425,8 @@ def check_pages_counting(browser, shots):
                 page.goto(base + "play/?lang=fr")                   # an old link: to the game, in French
                 page.wait_for_url(base + "?lang=fr")
                 page.locator("html[lang=fr]").wait_for()
+                page.locator("[data-eg=footer] [data-eg=views]:has-text('Vues de cette page')").wait_for()
+                assert page.locator("[data-eg=views] a").inner_text() == "statistiques par GoatCounter"
             page.close()
         phone = browser.new_page(viewport={"width": 390, "height": 800}, is_mobile=True)
         _stub_counting(phone)

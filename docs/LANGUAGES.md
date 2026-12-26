@@ -127,6 +127,25 @@ making again: listen for the change.
 EduGame.on("languagechange", function (e) { showIntro(); });   // e.language: "fr"
 ```
 
+### The standard for every game
+
+Every game made with the kit keeps to this, for **every language it supports** but its default one:
+
+1. **Its words are in language files,** never in the code, with `_notes` in the default language wherever a short text could be
+   read two ways ("Play": a game or a tune?).
+2. **A spreadsheet for translators is saved with the game,** `docs/translations/<code>.csv`, so anyone who speaks the language can
+   check it without knowing how the game is built. `edugame review .` makes them all: run it whenever words change.
+   `edugame check` says when one is missing or out of date, and GitHub's checks put a warning on the pull request.
+3. **A language no fluent speaker has checked is a draft:** its file has `"_draft"`, and the first row of its spreadsheet says so.
+   That covers anything translated by Claude or another program, however good it looks. French is no exception.
+4. **Players never see that it's a draft:** not in the game, its menu, its web page, or the list of languages. The build leaves the
+   mark out of the zips.
+5. **When a fluent speaker has checked all of it,** put their changes in, take `"_draft"` out, and thank them in the credits if they
+   like.
+
+To make the check fail instead of warn, add it to the game's tests in `.github/workflows/build.yml`:
+`tests: edugame review . --check`.
+
 ### Reviewing a language
 
 A language expert can review a language without knowing how the game is built:
@@ -135,7 +154,7 @@ A language expert can review a language without knowing how the game is built:
 edugame review my-game                    # docs/translations/<code>.csv for each language but the default
 edugame review my-game --drafts           # only the drafts
 edugame review my-game --apply es.csv     # put a returned spreadsheet's changes in
-edugame review my-game --check            # in the Build workflow's tests: fails when they're out of date
+edugame review my-game --check            # fails when they're out of date
 ```
 
 Each spreadsheet has a row per piece of text: **File**, **Key**, **English**, the **Translation** now, an empty
@@ -148,9 +167,13 @@ row it left as it was. A spreadsheet that comes back twice is safe: the second t
 spreadsheets again afterwards. A guide for reviewers to copy into a game's docs is Singe Maps' docs/LANGUAGES.md,
 "Reviewing a draft".
 
-**Drafts.** A language made without a native speaker is a draft: put `"_draft"` in its file, with a note saying why.
-`edugame check` lists drafts, and `edugame review --drafts` makes their spreadsheets; learners see nothing (the
-language's name stays its own name). Take `"_draft"` out once a native speaker has checked the whole language.
+**Drafts.** `"_draft"` in a language's file holds a note saying why it's one. `edugame translate` puts it in a new language by
+itself, `edugame check` lists drafts, and `edugame review --drafts` makes only their spreadsheets.
+
+**The kit's own words** (Options, About, How to play, Download ...) are in French, Spanish, and Portuguese. Their spreadsheets are in the
+kit's repository, in [docs/translations](translations), with the agreed names and the words of the starter games and examples:
+`python tools/kit_translations.py` makes them, and `--apply fr.csv` puts changes back. So a game's own spreadsheet leaves the
+kit's words out, unless the kit doesn't have that language.
 
 ### Fonts for other scripts
 
