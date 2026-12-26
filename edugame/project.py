@@ -443,6 +443,7 @@ def load(folder, making_font=False):
                 problems.append('%s must load %s: <script src="%s"></script>' % (entry, script, script))
     _check_more(data, folder, problems, languages)
     _check_release(data, problems)
+    _check_translations(data, problems)
     _check_pages(data, folder, problems)
     for name in GENERATED:
         if os.path.exists(os.path.join(folder, name)):
@@ -559,6 +560,25 @@ def _check_release(data, problems):
     if languages is not None and (not isinstance(languages, list) or not languages or
                                   any(c not in data.get("languages", []) for c in languages)):
         problems.append("release.languages must list some of the game's languages, the ones that get a file of their own.")
+
+
+def _check_translations(data, problems):
+    """The translations section: which parts of a content folder's editions are words for a translator to check."""
+    if "translations" not in data:
+        return
+    given = data["translations"]
+    sections = given.get("sections") if isinstance(given, dict) and set(given) <= {"sections"} else None
+    ok = isinstance(sections, dict) and all(
+        parts and (isinstance(parts, list) and all(isinstance(p, str) and p for p in parts)
+                   or isinstance(parts, dict) and all(isinstance(n, str) for n in parts.values()))
+        for parts in sections.values())
+    if not ok:
+        problems.append('translations must be like {"sections": {"lessons": ["title", "intro.paragraphs", "advice"]}} '
+                        '(docs/LANGUAGES.md, "Editions in the spreadsheets").')
+        return
+    for folder in sections:
+        if not any(folder == c or folder.startswith(c.rstrip("/") + "/") for c in data.get("content", []) or []):
+            problems.append('translations.sections: %s isn\'t in one of the "content" folders.' % folder)
 
 
 def _check_more(data, folder, problems, languages):
