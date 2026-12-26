@@ -1,6 +1,6 @@
 """Game icons: checks against docs/ICONS.md, and the sizes and shapes each platform needs.
 
-An icon is one SVG (edugame.json's "icon"): a coloured rounded square with a flat picture on it. `check`
+An icon is one SVG (edugame.json's "icon"): a rounded square with a picture on it, in any style. `check`
 reads it and returns notes; `make` writes the other sizes and a wide 16:9 card (Kolibri; the game's and its packages'
 own pictures when edugame.json's "icon_wide" names them) as SVG, and PNGs of each when `rsvg-convert` is installed (librsvg; optional, like
 libzim for ZIM files). Standard library only.
@@ -87,8 +87,9 @@ def view_box(root):
 
 
 def _drawn(root):
-    """Shapes in drawing order (skipping <title>, <desc>, <defs>, and comments)."""
-    skip = {"title", "desc", "defs", "metadata", "style"}
+    """Shapes in drawing order (skipping <title>, <desc>, <defs>, comments, and whatever other shapes only refer to)."""
+    skip = {"title", "desc", "defs", "metadata", "style", "linearGradient", "radialGradient", "pattern", "filter", "mask",
+            "clipPath", "symbol", "marker"}
     out = []
 
     def walk(el):
@@ -104,6 +105,24 @@ def _drawn(root):
                 out.append(child)
     walk(root)
     return out
+
+
+def _fill_colours(root, value):
+    """The colours a fill is made of: one, or each of a gradient's. None when it's something else (a pattern)."""
+    plain = _colour(value)
+    if plain:
+        return [plain]
+    byid = {el.get("id"): el for el in root.iter() if el.get("id")}
+    m = re.match(r"""\s*url\(\s*["']?#([^"')]+)""", value or "")
+    el, seen = byid.get(m.group(1)) if m else None, set()
+    while el is not None and id(el) not in seen and _local(el.tag) in ("linearGradient", "radialGradient"):
+        seen.add(id(el))
+        stops = [_colour(_style(s).get("stop-color", "#000000")) for s in el if isinstance(s.tag, str) and _local(s.tag) == "stop"]
+        if stops:
+            return stops if all(stops) else None
+        link = next((v for k, v in el.attrib.items() if k.endswith("href")), "")     # a gradient can take another's colours
+        el = byid.get(link.lstrip("#"))
+    return None
 
 
 def background(root):
@@ -158,9 +177,9 @@ def _not_inside(root, name):
         notes.append("%s uses <text>, which looks different on each device (fonts differ): draw letters as shapes "
                      "(paths)." % name)
     for bad, why in (("image", "pictures from other files"), ("script", "scripts"),
-                     ("foreignObject", "HTML inside the SVG"), ("filter", "filters (blur, shadows)")):
+                     ("foreignObject", "HTML inside the SVG")):
         if bad in names:
-            notes.append("%s uses <%s>: icons are flat shapes, without %s." % (name, bad, why))
+            notes.append("%s uses <%s>, which doesn't work everywhere: draw it with shapes, without %s." % (name, bad, why))
     for el in root.iter():
         for k, v in el.attrib.items():
             if k.endswith("href") and re.match(r"\s*(https?:)?//", v):
@@ -185,17 +204,17 @@ def check_svg(data, name="icon.svg"):
                      "(<rect width=\"64\" height=\"64\" rx=\"14\" .../> first), so it shows on light and dark pages."
                      % name)
     else:
-        _el, fill, radius = bg
+        _el, _fill, radius = bg
         side = min(w, h)
         if not CORNERS[0] <= radius / side <= CORNERS[1]:
             notes.append("%s: the background square's corners are %.0f%% of its side; use about 22%% (rx=\"14\" on 64)."
                          % (name, 100 * radius / side))
-        if fill is None:
-            notes.append("%s: the background square has no plain colour (gradients and patterns aren't used)." % name)
-        else:
+        colours = _fill_colours(root, _style(_el).get("fill", "#000000"))
+        if colours:                                       # a gradient counts by the part that's hardest to see
             edges = _edges(root)
             for theme, page in PAGES:
                 pc = contrast.parse_colour(page)
+                fill = min(colours, key=lambda c: contrast.ratio(c, pc))
                 r = contrast.ratio(fill, pc)
                 if r >= EDGE_RATIO or any(contrast.ratio(e, pc) >= EDGE_RATIO for e in edges):
                     continue

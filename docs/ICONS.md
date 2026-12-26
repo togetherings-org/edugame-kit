@@ -5,18 +5,18 @@ Spot's home page, Kolibri, Moodle, RACHEL, Sugarizer, Kiwix, and phones' home sc
 pages, from 32 pixels up. The kit checks it (`edugame check` and `edugame icons --check`) and makes every size and
 shape those places need from it (`edugame icons`).
 
-This style comes from the icons already drawn for Edugame Kit and Edugame Hub games (Flame Music, Sparkle, Talking
-Pages, Faya Digital Skills, Smoke Signals, Wiki Blaze): follow them.
+Each game's icon has a style of its own. What they share is the shape, and being clear wherever they're shown: that's what this
+page is about.
 
 ## The shape
 
 - **A square drawing,** `viewBox="0 0 64 64"` (any square works; 64 is the house size).
-- **A coloured rounded square fills it,** drawn first: `<rect width="64" height="64" rx="14" fill="..."/>`. Corners are
+- **A rounded square fills it,** drawn first: `<rect width="64" height="64" rx="14" fill="..."/>`. Corners are
   about 22% of the side (14 on 64). The icon brings its own background, so it looks the same on any page.
 - **The square's colour** is usually the game's `"color"` in `edugame.json`: a strong colour, mid-tone or deep (burnt
   orange `#c2410c`, forest green `#1e6b46`, slate `#475569`, ocean blue `#2d5d8a`, navy `#1f2a5c`).
-- **It shows on light and dark pages:** the square needs at least 1.5:1 against a white page and against the kit's dark
-  page (`#1d232b`). A very dark square (navy, near black) gets a lighter **edge**: draw it 1 unit in, with a 2-unit
+- **It shows on light and dark pages:** the square (every part of it, if it's a gradient) needs at least 1.5:1 against a
+  white page and against the kit's dark page (`#1d232b`). A very dark square (navy, near black) gets a lighter **edge**: draw it 1 unit in, with a 2-unit
   stroke of a lighter shade of the same colour:
 
   ```svg
@@ -29,13 +29,12 @@ Pages, Faya Digital Skills, Smoke Signals, Wiki Blaze): follow them.
 
 - **One clear idea** that says what the game is about: a note in a flame (music), a book (reading), a phone (digital
   skills), puffs of smoke (a message passed on), a trail from A to Z (a race between articles).
-- **Flat shapes in two to four colours** on the square: no gradients, shadows, blurs, or outlines round everything. Thin
-  lines only where they're part of the drawing (a clock's hands, lines of text).
-- **Light shapes on the coloured square** carry most pictures: cream and off-white (`#fff8ef`, `#f6f7f2`, `#e2e8f0`),
-  with one or two stronger colours.
+- **Any style:** flat shapes, gradients, shadows, soft edges, and textures are all fine.
+- **It stands out from the square:** light shapes on a strong colour, or dark ones on a pale one.
 - **A warm amber or fire accent** is the family's mark where it fits: `#fbbf24`, `#ffb300`, `#f5a524`, `#e69f00`
   (a flame, a highlighted line, a star, the light of a beacon). It's an accent, not a rule.
-- **Bold enough to read at 32 pixels:** big shapes, few details. Look at it small before deciding.
+- **Clear at 32 pixels:** a big main shape. Look at it small before deciding, since small details and soft edges can blur
+  together.
 - **Inside the safe area:** keep the important parts within about 6 to 58 on 64, so phones that cut icons into circles
   keep them (the kit's "maskable" shapes add room as well).
 - **Colours that don't depend on red and green alone,** for colour-blind players. The Okabe-Ito colours (`#e69f00`,
@@ -53,9 +52,12 @@ Pages, Faya Digital Skills, Smoke Signals, Wiki Blaze): follow them.
 
 ## Files
 
-- **Everything inside the one file:** no pictures from other files, fonts, scripts, filters, or links to other servers.
+- **Everything inside the one file:** no pictures from other files, fonts, scripts, or links to other servers.
+- **With a blur or a shadow, look at the PNGs too** (`edugame icons`). `rsvg-convert`, which makes them, leaves out anything past
+  the picture's edge before it blurs, so a blurred frame round the outside comes out paler than in a browser. Blur something
+  that's inside the picture instead: Flame Music's `tools/pictures.py` does.
 - **Small:** a few kilobytes is plenty (pixel art can be more).
-- Credit icons drawn from an icon set in `CREDITS.md`. Permissive sets that suit this style: [Lucide](https://lucide.dev)
+- Credit icons drawn from an icon set in `CREDITS.md`. Some permissive sets: [Lucide](https://lucide.dev)
   (ISC), [Tabler](https://tabler.io/icons) (MIT), [Phosphor](https://phosphoricons.com) (MIT), and
   [Material Symbols](https://fonts.google.com/icons) (Apache 2.0). Fill and recolour their shapes to match.
 

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.10.1
+
+### What games need to do
+
+- **Nothing.**
+
+### Changes
+
+- **Icons and wide pictures can be in any style** (docs/ICONS.md): gradients, shadows, and blurs are fine, and `edugame check` and
+  `edugame icons --check` have no notes about them any more. The guide says what to watch for with blurs in the PNGs.
+- **An icon's square can be a gradient:** the check that it shows on light and dark pages counts the part that's hardest to see.
+
 ## 0.10.0
 
 ### What games need to do

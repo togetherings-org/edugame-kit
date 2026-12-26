@@ -35,6 +35,26 @@ def test_light_square_needs_an_edge():
     assert any("hard to see on light pages" in n for n in icons.check_svg(light))
 
 
+GRADIENT = ('<linearGradient id="g"><stop stop-color="%s"/><stop offset="1" style="stop-color:%s"/></linearGradient>'
+            '<radialGradient id="h" href="#g"/>')
+
+
+def test_any_style_is_fine():
+    """Gradients, blurs, and masks have no notes, in icons or in wide pictures, inside <defs> or not."""
+    blur = '<filter id="b"><feGaussianBlur stdDeviation="2"/></filter><mask id="m"><rect width="64" height="64"/></mask>'
+    for defs in ("<defs>%s</defs>", "%s"):
+        svg = GOOD.replace("<rect", defs % (GRADIENT % ("#c2410c", "#b45309") + blur) + "<rect", 1)
+        svg = svg.replace('fill="#c2410c"', 'fill="url(#h)"').replace("<circle", '<circle filter="url(#b)" mask="url(#m)"')
+        assert icons.check_svg(svg) == []
+        assert icons.check_wide(svg.replace("0 0 64 64", "0 0 160 90", 1), "wide.svg") == []
+
+
+def test_a_gradient_square_counts_by_its_worst_part():
+    svg = GOOD.replace("<rect", "<defs>%s</defs><rect" % (GRADIENT % ("#c2410c", "#ffffff")), 1).replace('fill="#c2410c"', 'fill="url(#g)"')
+    notes = icons.check_svg(svg)
+    assert len(notes) == 1 and "(#ffffff) is hard to see on light pages" in notes[0]
+
+
 def test_text_and_outside_links():
     svg = GOOD.replace("</svg>", '<text x="10" y="10">A</text><image href="https://example.org/a.png"/></svg>')
     notes = icons.check_svg(svg)
