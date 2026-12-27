@@ -624,6 +624,8 @@ def _check_more(data, folder, problems, languages):
         if "config" in p and not isinstance(p["config"], dict):
             problems.append("%s.config must be an object." % where)
         _check_wide(p.get("icon_wide"), where + ".icon_wide", folder, problems)
+        if "catalogue" in p:
+            catalogue.check_package(p["catalogue"], problems, where)
 
 
 

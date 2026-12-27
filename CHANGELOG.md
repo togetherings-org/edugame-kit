@@ -13,6 +13,10 @@
   more or fewer paragraphs than the English. `edugame review . --apply` puts them back.
 - `edugame review . --apply` keeps each file's own indentation.
 - **French:** the Download section calls the reader "tu", like the rest of the kit (togetherings-org/plans#82).
+- **A package can have Kolibri's labels of its own** (`"catalogue": {"kolibri": {...}}` in its entry in `packages`), in place of the
+  game's, group by group: a set of easy maps, or the first lessons, marked for beginners (Kolibri's `for_beginners` need) and the rest
+  not. `edugame check` checks them, and `edugame.catalogue.for_package()` gives a package's whole catalogue section, for a site or
+  the script that uploads to Kolibri Studio.
 
 ## 0.11.1
 

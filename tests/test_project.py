@@ -176,3 +176,20 @@ def test_the_catalogue_section_is_checked(tmp_path):
     assert "'maths' isn't one of Kolibri's categories" in problems(folder)
     edit(folder, catalogue={"category": "game"})
     assert "give at least one of Kolibri's categories" in problems(folder)
+
+
+def test_a_package_can_have_kolibri_labels_of_its_own(tmp_path):
+    from edugame import catalogue
+    game = {"category": "game", "kolibri": {"categories": ["social_sciences"], "activities": ["practice"]}, "players": "solo"}
+    easy = {"id": "easy", "catalogue": {"kolibri": {"needs": ["for_beginners"], "levels": ["lower_primary"]}}}
+    mixed = catalogue.for_package(game, easy)
+    assert mixed["kolibri"] == {"categories": ["social_sciences"], "activities": ["practice"], "needs": ["for_beginners"],
+                                "levels": ["lower_primary"]}
+    assert mixed["players"] == "solo" and game["kolibri"] == {"categories": ["social_sciences"], "activities": ["practice"]}
+    assert catalogue.for_package(game, {"id": "hard"}) == game        # no labels of its own: the game's
+    found = []
+    catalogue.check_package(easy["catalogue"], found, "packages[0]")
+    assert found == []
+    catalogue.check_package({"kolibri": {"needs": ["beginners"]}, "themes": ["x"]}, found, "packages[0]")
+    assert any("'beginners' isn't one of Kolibri's needs" in p for p in found), found
+    assert any("not 'themes'" in p for p in found), found
