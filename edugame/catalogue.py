@@ -11,6 +11,13 @@
 
 The subtitle ("Typing lessons") is a word like the title: "subtitle" in each lang/<code>.json.
 
+A package (one zip: one resource in Kolibri) can have Kolibri's labels of its own, which take the place of the game's, group by
+group: the first lessons for beginners, say, and the rest not.
+
+    "packages": [{"id": "lesson-1", "catalogue": {"kolibri": {"needs": ["for_beginners"], "levels": ["lower_primary"]}}}]
+
+for_package() gives a package's whole catalogue section, for a site or a script that uploads to Kolibri Studio.
+
 Kolibri's labels are Learning Equality's (le-utils, le_utils/constants/labels), written as their names in lower case:
 the same ones Kolibri Studio sets and Kolibri's Learn page filters by.
 """
@@ -48,6 +55,46 @@ KOLIBRI_LABELS = {
 }
 
 
+def kolibri_problems(kolibri, where, problems):
+    """Adds what's wrong with a "kolibri" object of labels."""
+    if not isinstance(kolibri, dict):
+        problems.append('%s.kolibri must be like {"categories": ["music"], "activities": ["practice"]}.' % where)
+        return False
+    for group, names in kolibri.items():
+        if group not in KOLIBRI_LABELS:
+            problems.append("%s.kolibri: Kolibri's labels are %s, not %r." % (where, ", ".join(KOLIBRI_LABELS), group))
+        elif not isinstance(names, list) or not names:
+            problems.append("%s.kolibri.%s must be a list of Kolibri's %s." % (where, group, group))
+        else:
+            for n in names:
+                if n not in KOLIBRI_LABELS[group]:
+                    problems.append("%s.kolibri.%s: %r isn't one of Kolibri's %s (le-utils)." % (where, group, n, group))
+    return True
+
+
+def check_package(section, problems, where):
+    """Adds what's wrong with a package's own catalogue section: only Kolibri's labels."""
+    if not isinstance(section, dict):
+        problems.append('%s.catalogue must be like {"kolibri": {"needs": ["for_beginners"]}}.' % where)
+        return
+    for key in section:
+        if key != "kolibri":
+            problems.append("%s.catalogue: a package can only have Kolibri's labels of its own (\"kolibri\"), not %r: "
+                            "the rest is the game's." % (where, key))
+    if "kolibri" in section:
+        kolibri_problems(section["kolibri"], where + ".catalogue", problems)
+
+
+def for_package(game, package):
+    """A package's catalogue section: the game's, with the package's own Kolibri labels in place of the game's, group by
+    group. game: edugame.json's "catalogue" (or None); package: its entry in "packages"."""
+    out = dict(game or {})
+    own = (package or {}).get("catalogue", {}).get("kolibri")
+    if own:
+        out["kolibri"] = dict(out.get("kolibri") or {}, **own)
+    return out
+
+
 def _names(value):
     return isinstance(value, list) and all(isinstance(v, str) and NAME_RE.match(v) for v in value)
 
@@ -66,18 +113,7 @@ def check(section, problems, where="catalogue"):
         problems.append("%s.category must be lesson, game, or tool: a lesson teaches step by step, a game is for "
                         "practice or play, and a tool is used with your own material." % where)
     kolibri = section.get("kolibri", {})
-    if not isinstance(kolibri, dict):
-        problems.append('%s.kolibri must be like {"categories": ["music"], "activities": ["practice"]}.' % where)
-    else:
-        for group, names in kolibri.items():
-            if group not in KOLIBRI_LABELS:
-                problems.append("%s.kolibri: Kolibri's labels are %s, not %r." % (where, ", ".join(KOLIBRI_LABELS), group))
-            elif not isinstance(names, list) or not names:
-                problems.append("%s.kolibri.%s must be a list of Kolibri's %s." % (where, group, group))
-            else:
-                for n in names:
-                    if n not in KOLIBRI_LABELS[group]:
-                        problems.append("%s.kolibri.%s: %r isn't one of Kolibri's %s (le-utils)." % (where, group, n, group))
+    if kolibri_problems(kolibri, where, problems):
         if section.get("category") in ("lesson", "game") and not kolibri.get("categories"):
             problems.append("%s.kolibri.categories: give at least one of Kolibri's categories (they decide the "
                             "game's subject on a games site)." % where)

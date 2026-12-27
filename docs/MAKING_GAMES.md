@@ -114,7 +114,7 @@ acronyms (Kolibri, RACHEL) are fine, and a game lists its own names in `_names` 
 | `translations` | no | Which parts of a lesson written for each language go in the spreadsheets for translators ([LANGUAGES.md](LANGUAGES.md#editions-in-the-spreadsheets)). |
 | `fonts` | no | `{"text": "atkinson"}` for text in a font made for reading, inside the game, and `"mono": true` for one with letters of equal width ([FONTS.md](FONTS.md)). Without it, the device's own font. |
 | `look` | no | `{"style": "bold"}` for the kit's bold look, with colours, a title font, a mascot and progress pictures of the game's own ([LOOK.md](LOOK.md)). Without it, the plainer style. |
-| `packages`, `package_files` | no | Several zips from one folder, each with part of the content. |
+| `packages`, `package_files` | no | Several zips from one folder, each with part of the content. A package can have Kolibri's labels of its own (`catalogue`, below). |
 | `authors`, `license` | no | Shown by platforms that list them (below). |
 | `catalogue` | no | How a games site lists the game: lesson, game, or tool, Kolibri's categories, and so on (below). |
 
@@ -161,6 +161,18 @@ so a mistake shows up in the game's own pull request rather than when the site i
 
 The subtitle (what it is, in a few words: "Typing lessons") is a word like the title: `"subtitle"` in each
 `lang/<code>.json`.
+
+**A package's own Kolibri labels.** Each package is a resource of its own in Kolibri, so it can have Kolibri's labels of its own,
+in place of the game's, group by group: the first typing lessons, or a set of easy maps, for beginners, and the rest not.
+Only `kolibri` goes there; everything else is the game's.
+
+```json
+"packages": [
+  {"id": "globe-basics", "catalogue": {"kolibri": {"needs": ["for_beginners"], "levels": ["lower_primary", "upper_primary"]}}}
+]
+```
+
+A site or a script that uploads to Kolibri Studio gets a package's whole section with `edugame.catalogue.for_package(game, package)`.
 
 ### `release`
 
