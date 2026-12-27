@@ -2,7 +2,8 @@
 Adds a game's zip to a new channel in a throwaway Kolibri, and makes a learner (if there isn't one).
 
 Runs inside Kolibri (edugame kolibri-test runs it with `kolibri manage shell`), with:
-EDUGAME_ZIP (the zip), EDUGAME_TITLE, EDUGAME_LEARNER and EDUGAME_PASSWORD.
+EDUGAME_ZIP (the zip), EDUGAME_TITLE, EDUGAME_LEARNER, EDUGAME_PASSWORD and EDUGAME_COMPLETION
+(Studio's completion setting: "determined_by_resource", or "reference" for a game that never finishes).
 
 This is what importing a channel from Kolibri Studio does, done by hand: the zip goes into
 Kolibri's content storage under its checksum, and a channel with one HTML5 resource points at
@@ -40,7 +41,9 @@ root = ContentNode.objects.create(
     title="%s test channel" % title, kind="topic", available=True, lang=english)
 node = ContentNode.objects.create(
     id=uuid.uuid4().hex, content_id=uuid.uuid4().hex, channel_id=channel_id, parent=root,
-    title=title, kind="html5", available=True, lang=english)
+    title=title, kind="html5", available=True, lang=english,
+    options={"completion_criteria": {"model": os.environ.get("EDUGAME_COMPLETION") or "determined_by_resource",
+                                     "threshold": None, "learner_managed": False}})
 File.objects.create(id=uuid.uuid4().hex, local_file=local, contentnode=node, preset="html5_zip", lang=english)
 ChannelMetadata.objects.create(id=channel_id, name="%s test channel" % title, root=root, version=1)
 try:  # newer Kolibris keep a few summary fields on the channel (languages, size, ...)

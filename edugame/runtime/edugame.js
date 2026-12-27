@@ -25,7 +25,8 @@
  *   EduGame.startOver()         -> Promise; after a save problem, saving starts again, from nothing
  *   EduGame.on("leave", fn)     the page is closing: make the last save here (Kolibri Learn drops it,
  *                               so save as the learner plays too: docs/HELPER.md)
- *   EduGame.complete()          the learner has finished the activity (sets SCORM status "passed")
+ *   EduGame.complete()          the learner has finished the activity (sets SCORM status "passed"; does
+ *                               nothing in a game with "completes": false, which never finishes)
  *   EduGame.start({board})      Scored Games: a round begins (the helper times it); board = the level
  *   EduGame.finish(score, {board, passed, complete})
  *                               Scored Games: the round ended. `score` is a number, or an object with
@@ -120,7 +121,9 @@
  * KOLIBRI. Scores are never sent to Kolibri itself: Kolibri reads a SCORM score
  * as how much of a resource is done, so a game would only count as done at 100.
  * In Kolibri the helper only sets the status: "incomplete", then "passed"
- * (Kolibri ignores "completed"). Other learning systems get a 0-100 grade in
+ * (Kolibri before 0.20 ignores "completed"). A game that never finishes
+ * ("completes": false in edugame.json) stays "not attempted" there: nothing done,
+ * so Kolibri shows no progress, however long it's played. Other learning systems get a 0-100 grade in
  * cmi.core.score.raw when scoring.grade says how to work it out.
  *
  * Kolibri can add its SCORM connection a moment after the game has loaded, so
@@ -628,6 +631,7 @@
     }
     function commit() { try { api.LMSCommit(""); } catch (e) { /* the system may not need it */ } }
     var finished = false;
+    var completes = config.completes !== false;
     return {
       name: "scorm",
       open: function () {
@@ -635,7 +639,11 @@
         // A new resource starts "not attempted" in SCORM 1.2, but Kolibri answers "" (nothing set
         // yet): both mean the learner is starting, so the resource becomes "incomplete".
         var status = get("cmi.core.lesson_status");
-        if (!status || status === "not attempted") set("cmi.core.lesson_status", "incomplete");
+        // A game that never finishes is always "not attempted" in Kolibri, which shows "incomplete" as half done. It has
+        // to be set: with no status, Kolibri counts the time instead, and the game is done after 5 minutes. Other
+        // systems get "incomplete": SCORM 1.2 doesn't let a resource say "not attempted".
+        if (!completes && inKolibri()) set("cmi.core.lesson_status", "not attempted");
+        else if (!status || status === "not attempted") set("cmi.core.lesson_status", "incomplete");
         // "suspend": the learner will come back, so keep suspend_data for next time. Without it,
         // some systems (Moodle) start a fresh attempt next time, and the save is gone.
         set("cmi.core.exit", "suspend");
@@ -663,9 +671,9 @@
         commit();
         try { api.LMSFinish(""); } catch (e) { /* closed already */ }
       },
-      // "passed", never "completed": Kolibri ignores "completed".
+      // "passed", never "completed": Kolibri before 0.20 ignores "completed".
       complete: function () { set("cmi.core.lesson_status", "passed"); commit(); },
-      finish: function (round, kept, passed, completes) {
+      finish: function (round, kept, passed, done) {
         var p = inKolibri() ? null : percent(kept);
         if (p !== null) {
           set("cmi.core.score.min", 0);
@@ -674,7 +682,7 @@
           var old = parseFloat(get("cmi.core.score.raw"));
           if (isNaN(old) || p > old) set("cmi.core.score.raw", p);
         }
-        if (passed && completes) set("cmi.core.lesson_status", "passed");
+        if (passed && done && completes) set("cmi.core.lesson_status", "passed");
         commit();
         return Promise.resolve(null);
       }
@@ -1744,6 +1752,7 @@
   }
 
   function complete() {
+    if (config.completes === false) return;   // the game never finishes (edugame.json)
     announce("complete");
     markDone();
     ready().then(function () { if (backend.complete) backend.complete(); });

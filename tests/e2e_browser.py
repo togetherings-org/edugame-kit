@@ -15,6 +15,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 import threading
@@ -52,6 +53,41 @@ def binary_search(frame):
         else:
             high = guess - 1
     raise AssertionError("Number Hunt didn't end")
+
+
+def check_never_finishes(page):
+    """A game with "completes": false: nothing it does marks it as done, and in Kolibri it stays "not attempted"."""
+    work = tempfile.mkdtemp()
+    folder = os.path.join(work, "game")
+    shutil.copytree(LESSONS, folder)
+    path = os.path.join(folder, "edugame.json")
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    data["completes"] = False
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    server, base = serve(folder)
+    status = ("s => (JSON.parse(localStorage.getItem('edugame-test-scorm:org.example.lessons-test') || '{}')"
+              "['cmi.core.lesson_status']) === s")
+    try:
+        frame = test_page(page, base, "scorm")
+        page.wait_for_function(status, arg="incomplete", timeout=5000)     # a learning system that isn't Kolibri
+        for kolibri in (False, True):
+            want = "not attempted" if kolibri else "incomplete"
+            if kolibri:
+                page.locator("#as-kolibri").check()
+                page.locator("#reset").click()
+                page.wait_for_function(status, arg=want, timeout=5000)
+            frame.locator("#out:has-text('ready')").wait_for()
+            assert finish_lesson(frame, "l1", 95, 15)["kept"] == {"acc": 95, "wpm": 15, "plays": 1}   # results are kept as usual
+            frame.locator("#all").click()                                   # EduGame.complete() does nothing
+            page.wait_for_timeout(500)
+            saved = lessons_cmi(page)
+            assert saved["cmi.core.lesson_status"] == want and json.loads(saved["cmi.suspend_data"])["l1"] == [95, 15, 1], saved
+        page.goto("about:blank")
+    finally:
+        server.shutdown()
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def test_page(page, base, mode, lang=None):
@@ -1274,6 +1310,7 @@ def main():
             check_late_scorm(page, saved_url)
             check_save_problem(page, saved_url, shots)
             check_lessons(page, lessons_url)
+            check_never_finishes(page)
             check_options(browser, memory_url, shots)
             # Phone width: the test page and the games fit.
             phone = browser.new_page(viewport={"width": 390, "height": 800}, is_mobile=True)

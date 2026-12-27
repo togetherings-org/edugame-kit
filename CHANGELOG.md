@@ -6,10 +6,16 @@
 
 - **A game with the bold look and buttons of its own:** put their words in the font for reading, not the title font (docs/LOOK.md, "Buttons"). Buttons
   with the kit's `eg-button` class change by themselves: check that their words still fit.
-- **Nothing** for a game without the bold look.
+- **A game that never finishes** (a daily puzzle, say) can have `"completes": false` in `edugame.json`, and Reference as its completion setting in
+  Kolibri Studio (docs/HELPER.md, "Games that never finish").
+- **Any game uploaded to Kolibri Studio by hand:** set its completion to **Determined by the resource**. Studio starts with a time, 5 minutes, and from
+  Kolibri 0.20 that wins over what the game says (docs/platforms/KOLIBRI.md, "When a resource is done").
 
 ### Changes
 
+- **`"completes": false` is for games that never finish.** Kolibri shows no progress for them, however long they're played, in place of half done or a
+  "Completed" that isn't true. A package can have its own. A game without it works as before.
+- `edugame kolibri-test` gives the game's channel the completion setting that Studio should have, and checks that a game that never finishes stays at nothing done.
 - **Buttons are in the font for reading, in bold, on the bold look.** The gold button was in the title font, which went against docs/FONTS.md,
   and the others weren't bold. The Play button on a game's download page and the buttons in the kit's panels follow too. Names of lessons and
   levels on their cards are still in the title font.

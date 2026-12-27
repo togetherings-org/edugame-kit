@@ -97,6 +97,8 @@ once everything it asks for is reached. The result is kept, and scoreboards get 
 too: the learner's saved results may already be enough. Singe Maps does this: a continent is finished with its final
 review.
 
+A game that's never finished, like a daily puzzle, says `"completes": false` in `edugame.json` instead: [HELPER.md](HELPER.md#games-that-never-finish).
+
 ## Levels and lessons
 
 A game with levels (lessons, maps, puzzles) can keep a result for each, and Edugame Hub shows a
@@ -162,7 +164,7 @@ order of `fields` once learners have played; add new fields at the end.
 
 **Kolibri itself gets no score.** Kolibri reads a SCORM score as how much of a resource is done,
 so a resource would only count as done at 100. In Kolibri, the helper only sets the status:
-`incomplete`, then `passed`. Its scoreboards come from Edugame Hub instead.
+`incomplete`, then `passed` (or `not attempted` for a [game that never finishes](HELPER.md#games-that-never-finish)). Its scoreboards come from Edugame Hub instead.
 
 **Other learning systems** (Moodle and the rest) get a 0-100 grade in `cmi.core.score.raw` when
 `scoring.grade` says how: `field` (the first ranked field if left out), the value for 100%

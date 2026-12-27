@@ -28,6 +28,7 @@ edugame.json::
       "icon_wide": "art/wide.svg",       a wide (16:9) picture for Kolibri, if it has its own (packages too)
       "look": {"style": "bold", ...},    the bold look, its colours, title font and pictures (docs/LOOK.md)
       "fonts": {"text": "atkinson"},     an easy-to-read font for all the game's text (docs/FONTS.md)
+      "completes": false,                a game that never finishes, like a daily puzzle (packages too; docs/HELPER.md)
       "scoring": {"order": "asc", "tiebreak": "seconds", "min": 1, "max": 1000},   (see scoring.py)
       "settings": [...],                 options coaches can change in Edugame Hub
       "options": {"theme": "auto", "header": true},   the Options button and panel (see edugame.js)
@@ -137,6 +138,12 @@ class Project(object):
         self.authors = data.get("authors", [])
         self.license = data.get("license", "")
         self.separate_languages = [c for c in data.get("separate_languages", []) if c in self.languages]
+
+    @property
+    def completes(self):
+        """False for a game (or a package) that never finishes: "completes" in edugame.json. A package's own comes first."""
+        whole = self.data.get("completes", True)
+        return self.package.get("completes", whole) if self.package else whole
 
     def text(self, key, language=None, default=""):
         """A word, as text: in ``language`` (or the default), then its base language, then the default."""
@@ -320,6 +327,8 @@ class Project(object):
         fonts = textfonts.credits(self)
         if fonts:
             cfg["fonts"] = fonts      # the fonts in use, for the About panel
+        if not self.completes:
+            cfg["completes"] = False
         if self.package:
             cfg["package"] = {"id": self.package["id"], "title": self.package.get("title") or "title",
                               "config": self.package.get("config", {})}
@@ -430,6 +439,7 @@ def load(folder, making_font=False):
         elif value is not None and not os.path.isfile(os.path.join(folder, value)):
             problems.append("%s: %s isn't in the game folder." % (key, value))
     _check_wide(data.get("icon_wide"), "icon_wide", folder, problems)
+    _check_completes(data, "completes", problems)
     look.check(data, folder, problems, making_font)
     textfonts.check(data, problems)
     entry = data.get("entry", "index.html")
@@ -481,6 +491,11 @@ def load(folder, making_font=False):
     if problems:
         raise ProjectError(problems)
     return Project(folder, data, strings)
+
+
+def _check_completes(section, where, problems):
+    if not isinstance(section.get("completes", True), bool):
+        problems.append('%s must be true or false (false: the game never finishes, like a daily puzzle).' % where)
 
 
 def _check_wide(value, where, folder, problems):
@@ -624,6 +639,7 @@ def _check_more(data, folder, problems, languages):
         if "config" in p and not isinstance(p["config"], dict):
             problems.append("%s.config must be an object." % where)
         _check_wide(p.get("icon_wide"), where + ".icon_wide", folder, problems)
+        _check_completes(p, where + ".completes", problems)
         if "catalogue" in p:
             catalogue.check_package(p["catalogue"], problems, where)
 
