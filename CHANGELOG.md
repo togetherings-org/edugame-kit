@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.11.3
+
+### What games need to do
+
+- **A game with the bold look and buttons of its own:** put their words in the font for reading, not the title font (docs/LOOK.md, "Buttons"). Buttons
+  with the kit's `eg-button` class change by themselves: check that their words still fit.
+- **Nothing** for a game without the bold look.
+
+### Changes
+
+- **Buttons are in the font for reading, in bold, on the bold look.** The gold button was in the title font, which went against docs/FONTS.md,
+  and the others weren't bold. The Play button on a game's download page and the buttons in the kit's panels follow too. Names of lessons and
+  levels on their cards are still in the title font.
+
 ## 0.11.2
 
 ### What games need to do

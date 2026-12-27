@@ -233,7 +233,7 @@ def _front_keys(project):
 #: The front page of a game on the bold look: its words are on the look's page, and Download and the packages on its paper.
 FRONT_LOOK = """<style>
   body, .desc, .note, .langs, footer { color: var(--eg-on-page); font-family: var(--eg-body-font); }
-  .play { background: var(--eg-next); color: var(--eg-on-next); border: 2px solid var(--eg-edge); font-family: var(--eg-title-font); font-weight: 400; }
+  .play { background: var(--eg-next); color: var(--eg-on-next); border: 2px solid var(--eg-edge); }
   .play:hover, .play:focus-visible { background: var(--eg-hover); color: var(--eg-on-hover); }
   .play:focus-visible { outline-color: var(--eg-head-focus); }
   .get, .package { background: var(--eg-paper); color: var(--eg-ink); border-radius: 16px; }

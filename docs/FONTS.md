@@ -23,7 +23,7 @@ New games made with `edugame new` start with it. A game that doesn't choose a fo
 | **Atkinson Hyperlegible Next** (`"text": "atkinson"`) | Everything people read: explanations, questions, answers, buttons, scores, labels. It was made by the Braille Institute for people with low vision: letters that are easy to mix up (I l 1, O 0, B 8) each have a shape of their own. Its zero has a slash. |
 | **Andika** (`"text": "andika"`) | The same, for people learning to read, in almost any language written with Latin letters. It was made by SIL, with simple shapes like the ones taught in schools (a one-storey a). |
 | **Atkinson Hyperlegible Mono** (`"mono": true`) | Where every letter needs the same width: sentences to type, code, and columns of letters. In CSS: `var(--eg-mono-font)`. Not for ordinary text, which is slower to read in it. |
-| **A title font of the game's own** | A few big, short words: the game's name, a lesson's title, "You passed!". This is where a game gets its character. See [LOOK.md](LOOK.md#the-title-font). |
+| **A title font of the game's own** | A few big, short words: the game's name, a lesson's title, "You passed!". Never a button. This is where a game gets its character. See [LOOK.md](LOOK.md#the-title-font). |
 | **The kit's symbols** | ✓ ✗ ★ ⓘ ⚙ and arrows. They always come from the kit's symbol font, whatever font is beside them, so they look the same everywhere. |
 
 **Some advice**

@@ -164,6 +164,19 @@ def test_every_variable_the_styles_use_is_there():
     assert used - made - {"--eg-badge"} <= set(contrast.KIT["light"]), used - made      # (or it's one of the kit's own)
 
 
+def test_no_button_is_in_the_title_font():
+    """docs/LOOK.md, "Buttons": they're in the font for reading. (.eg-menu-name and .name are a lesson's name on its card: a title.)"""
+    with open(os.path.join(ROOT, "edugame", "pages.py"), encoding="utf-8") as f:
+        styles = [f.read()]
+    for name in ("look.css", "look-menu.css"):
+        with open(os.path.join(ROOT, "edugame", "runtime", name), encoding="utf-8") as f:
+            styles.append(f.read())
+    rules = [(who.strip(), what) for css in styles for who, what in re.findall(r"([^{}]+)\{([^{}]*)\}", css)]
+    buttons = [(who, what) for who, what in rules if re.search(r"button|eg-next|eg-primary|\.play\b", who)]
+    assert len(buttons) > 15
+    assert [who for who, what in buttons if "--eg-title-font" in what] == []
+
+
 def test_a_gradient_counts_by_its_worst_part():
     css = "body { background: #ffffff; } .go { background: linear-gradient(180deg, #104070, %s 60%%); color: #ffffff; }"
     assert contrast.check_css(css % "#0a2a4a") == []
