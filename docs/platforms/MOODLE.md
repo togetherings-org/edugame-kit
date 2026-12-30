@@ -6,6 +6,9 @@ The game's zip is a **SCORM 1.2 package**.
 2. Give it a name and upload the zip (`dist/<name>-<version>.zip`) under **Package file**.
 3. Choose the settings below, and save.
 
+**A game with packages:** add each package's zip as a SCORM activity of its own (they're inside the release's bundles), so each has
+its own grade and completion. The standalone zip isn't a SCORM package.
+
 Learners open it like any SCORM activity. The helper saves their progress in their attempt.
 
 ## Settings that matter

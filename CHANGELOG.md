@@ -10,9 +10,16 @@
   Kolibri Studio (docs/HELPER.md, "Games that never finish").
 - **Any game uploaded to Kolibri Studio by hand:** set its completion to **Determined by the resource**. Studio starts with a time, 5 minutes, and from
   Kolibri 0.20 that wins over what the game says (docs/platforms/KOLIBRI.md, "When a resource is done").
+- **A game with packages and a menu page:** say in its README that its standalone zip is the one for RACHEL. If its `lang/` files have their own
+  `kit.get_rachel`, or a language the kit doesn't have, add `kit.get_rachel_whole` and `kit.get_parts` (the website's Download section).
 
 ### Changes
 
+- **The standalone zip is a RACHEL module** (#75): one entry on RACHEL's home page for the whole game, which opens its menu. Before, a game with
+  packages could only be put there one package at a time, which still works.
+- **Which zip is for what,** in the website's Download section, the bundles' and the standalone copy's README.txt, and the docs: each package's zip on
+  its own for Kolibri and Moodle, so each can be a lesson, and the standalone zip for RACHEL and computers. A game without packages
+  has one zip for all of them, as before.
 - **`"completes": false` is for games that never finish.** Kolibri shows no progress for them, however long they're played, in place of half done or a
   "Completed" that isn't true. A package can have its own. A game without it works as before.
 - `edugame kolibri-test` gives the game's channel the completion setting that Studio should have, and checks that a game that never finishes stays at nothing done.

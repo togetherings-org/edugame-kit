@@ -49,7 +49,7 @@ import re
 import shutil
 from xml.sax.saxutils import escape, quoteattr
 
-from . import build, look
+from . import build, look, platforms
 
 GOATCOUNTER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,49}$")
 
@@ -589,7 +589,8 @@ def standalone_name(project):
 
 def standalone_entries(project, languages=None, repo=None):
     """The standalone copy: [(name, bytes)]. One index.html shows every page, chosen by #address:
-    #en (the menu in English), #en/lesson-03 (a package). Every page's files are in one folder."""
+    #en (the menu in English), #en/lesson-03 (a package). Every page's files are in one folder. It's also a
+    RACHEL module: one entry on RACHEL's home page for the whole game (rachel-index.php)."""
     plan = site_plan(project, languages)
     files = {}
     configs = {}
@@ -653,8 +654,18 @@ def standalone_entries(project, languages=None, repo=None):
 """ % escape(project.title)
     out.append(("index.html", index.encode("utf-8")))
     out.append(("edugame.js", helper))
-    readme = ("%s %s\n\nOpen index.html in a web browser to play: it works without the internet.\n"
-              "Results are kept in that browser. Keep all these files together.\n" % (project.title, project.version))
+    whole = project.variant(None, languages)
+    png = build.rachel_icon(whole)
+    if png:
+        files["rachel-icon.png"] = png
+    elif whole.icon and whole.icon not in files:
+        files[whole.icon] = build._read(whole, whole.icon)
+    files["rachel-index.php"] = platforms.rachel_index(whole, "rachel-icon.png" if png else None, "index.html").encode("utf-8")
+    readme = ("%s %s\n\nThe whole game, with its menu. Keep all these files together. Results are kept in the browser.\n\n"
+              "On a computer: open index.html in a web browser. It works without the internet.\n"
+              "On RACHEL: put these files in a folder of their own in the modules folder.\n"
+              "In Kolibri or Moodle: use the zip of each part of the game instead, so its progress is saved.\n"
+              % (project.title, project.version))
     out.append(("README.txt", readme.encode("utf-8")))
     out += sorted(files.items())
     return out

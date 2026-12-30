@@ -126,7 +126,8 @@ def test_one_zim_for_a_game_with_packages(tmp_path):
         assert zim.has_entry_by_path(name), name
     pages_js = bytes(zim.get_entry_by_path("site/pages.js").get_item().content).decode()
     assert "lesson-01" in pages_js and "lesson-02" in pages_js, "every package behind the one index.html"
-    assert not zim.has_entry_by_path("README.txt") and not zim.has_entry_by_path("imsmanifest.xml")
+    for name in ("README.txt", "imsmanifest.xml", "rachel-index.php", "rachel-icon.png"):
+        assert not zim.has_entry_by_path(name), name
     assert zim.has_illustration(48)
 
 

@@ -143,6 +143,53 @@ def test_standalone_copy_is_one_page_with_every_page_at_an_address(tmp_path):
     assert cfg["package"]["id"] == "lesson-01"
 
 
+def rachel_links(page):
+    return re.findall(r'(?:href|src)="<\?php echo \$dir \?>/([^"]+)"', page)
+
+
+def test_standalone_copy_is_one_rachel_module_for_the_whole_game(tmp_path):
+    folder = with_menu(tmp_path)
+    p = projects.load(folder)
+    z = zipfile.ZipFile(pages.standalone_zip(p, str(tmp_path / "out")))
+    page = z.read("rachel-index.php").decode("utf-8")
+    assert "<h2>" in page and ">%s</a></h2>" % p.title in page and "Lesson one" not in page, "the game's title, not a package's"
+    assert "index.html" in rachel_links(page) and set(rachel_links(page)) <= set(z.namelist()), "every link is in the zip"
+    assert "imsmanifest.xml" not in z.namelist() and "edugame-hub.json" not in z.namelist()
+    assert len(z.namelist()) == len(set(z.namelist()))
+    readme = z.read("README.txt").decode("utf-8")
+    assert "On RACHEL" in readme and "In Kolibri or Moodle: use the zip of each part" in readme
+
+
+def test_the_rachel_entry_opens_index_html_whatever_the_start_page(tmp_path):
+    folder = with_menu(tmp_path)
+    os.rename(os.path.join(folder, "index.html"), os.path.join(folder, "play.html"))
+    edit(folder, lambda d: d.update(entry="play.html"))
+    z = zipfile.ZipFile(pages.standalone_zip(projects.load(folder), str(tmp_path / "out")))
+    links = rachel_links(z.read("rachel-index.php").decode("utf-8"))
+    assert "index.html" in links and "play.html" not in links and set(links) <= set(z.namelist())
+
+
+def test_the_rachel_entry_has_a_picture_without_rsvg_convert(tmp_path, monkeypatch):
+    monkeypatch.setattr(build, "rachel_icon", lambda project: None)
+    p = projects.load(with_menu(tmp_path))
+    z = zipfile.ZipFile(pages.standalone_zip(p, str(tmp_path / "out")))
+    links = rachel_links(z.read("rachel-index.php").decode("utf-8"))
+    assert "rachel-icon.png" not in z.namelist() and set(links) <= set(z.namelist())
+    assert not p.icon or p.icon in links
+
+
+def test_a_bundle_sends_rachel_to_the_standalone_copy(tmp_path):
+    folder = with_menu(tmp_path)
+    made = build.build_bundles(projects.load(folder), str(tmp_path / "out"))
+    text = zipfile.ZipFile(made[0]).read("README.txt").decode("utf-8")
+    assert "For RACHEL, use my-game-standalone-0.1.0.zip instead" in text and "Kolibri Studio" in text
+    # A release without it: each package's zip, as before
+    edit(folder, lambda d: d.update(release={"files": ["game"]}))
+    made = build.build_bundles(projects.load(folder), str(tmp_path / "out"))
+    text = zipfile.ZipFile(made[0]).read("README.txt").decode("utf-8")
+    assert "standalone" not in text and "unzipped as a RACHEL module" in text
+
+
 def test_bundle_makes_the_standalone_copy_too(tmp_path, capsys):
     folder = with_menu(tmp_path, offline="all-lessons")              # the old setting: still allowed, and the name is fixed
     out = str(tmp_path / "bundles")
