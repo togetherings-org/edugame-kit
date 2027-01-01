@@ -32,7 +32,7 @@ NOTES = {
     "kit.keys_help": "The keys that open the panel, not words: leave it as it is.",
     "kit.keys_help_does": "What the ? key does, in the list of keys.",
     "kit.save_newer": "For someone whose progress was saved by a newer version of the game.",
-    "kit.screens": "A link at the bottom of a game's page on its website, to a page for looking at each part of the game without playing it.",
+    "kit.screens": "The last link under \"Download {game}\" on a game's website, to a page for looking at each part of the game without playing it.",
     "kit.views": "At the bottom of a game's page on the website. {n} is a number.",
     "kit.views_stats": "A link, after \"Views for this page: 1,234\". {name} is the counter's name.",
 }

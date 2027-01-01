@@ -96,7 +96,7 @@ def check_screens(browser):
     try:
         folder = os.path.join(work, "game")
         shutil.copytree(NUMBER_HUNT, folder)
-        cli.main(["pages", folder, "-o", os.path.join(work, "site")])
+        cli.main(["pages", folder, "-o", os.path.join(work, "site"), "--repo", "example/number-hunt"])
         server, base = screens.serve(os.path.join(work, "site"))
         context = browser.new_context()
         errors = testing.watch(context)
@@ -105,7 +105,7 @@ def check_screens(browser):
         key = "edugame:org.togetherings.number-hunt"
         page.evaluate("k => localStorage.setItem(k, JSON.stringify({ _v: 1, main: [3, 20, 1] }))", key)
         before = page.evaluate("JSON.stringify(Object.entries(localStorage).sort())")
-        page.locator(".eg-footer a[href='screens/']").click()
+        page.locator(".eg-get a[href='screens/']").click()
         game = page.frame_locator("#game")
         game.locator("html[data-screen=start]").wait_for(state="attached")
         page.locator("#screen button[value=found]").click()

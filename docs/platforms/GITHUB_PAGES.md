@@ -54,7 +54,7 @@ The kit publishes one of its own examples this way: Number Hunt, at
 ### Every screen of the game
 
 With `"pages": {"screens": true}`, the site also has a page at `screens/` where anyone can look at each part of the game without
-playing through it, and the footer links to it: [SCREENS.md](../SCREENS.md).
+playing through it, and "Download {game}" ends with a link to it: [SCREENS.md](../SCREENS.md).
 
 ## Setting it up for a game's repository
 

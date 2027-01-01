@@ -45,7 +45,7 @@ edugame/runtime/edugame.js,kit.get_kolibri,**Kolibri**: upload it to a channel i
 edugame/runtime/edugame.js,kit.get_scorm,**Moodle** and other learning systems: add it as a SCORM package,**Moodle** y otras plataformas de aprendizaje: agrégalo como paquete SCORM,,"In every game: the header, Options, About, and other panels."
 edugame/runtime/edugame.js,kit.get_rachel,**RACHEL**: unzip it into the modules folder,**RACHEL**: descomprímelo en la carpeta de módulos,,"In every game: the header, Options, About, and other panels."
 edugame/runtime/edugame.js,kit.get_standalone,"To use it without Kolibri or the internet, download {file}, unzip it and open index.html.","Para usarlo sin Kolibri ni internet, descarga {file}, descomprímelo y abre index.html.",,"In every game: the header, Options, About, and other panels."
-edugame/runtime/edugame.js,kit.screens,See every screen of {game},Ver todas las pantallas de {game},,"A link at the bottom of a game's page on its website, to a page for looking at each part of the game without playing it."
+edugame/runtime/edugame.js,kit.screens,See every screen of {game},Ver todas las pantallas de {game},,"The last link under ""Download {game}"" on a game's website, to a page for looking at each part of the game without playing it."
 edugame/runtime/edugame.js,kit.get_code,{link} is on GitHub.,{link} está en GitHub.,,"In every game: the header, Options, About, and other panels."
 edugame/runtime/edugame.js,kit.get_code_link,{game}'s code,El código de {game},,"In every game: the header, Options, About, and other panels."
 edugame/runtime/edugame.js,kit.menu_heading,Lessons,Lecciones,,"In every game: the header, Options, About, and other panels."

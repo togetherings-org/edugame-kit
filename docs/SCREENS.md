@@ -74,7 +74,7 @@ comes in place of the kit's.
 "pages": { "screens": true }
 ```
 
-The site then has the page at `screens/`, and its footer links to it ("See every screen of ..."). The page's own buttons are in
+The site then has the page at `screens/`, and "Download {game}" on the game's page ends with a link to it ("See every screen of ..."). The page's own buttons are in
 English only. It shows answers and endings, so leave it off for a game that those would spoil.
 
 ## Games with packages

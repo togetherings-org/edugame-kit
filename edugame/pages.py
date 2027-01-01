@@ -347,7 +347,7 @@ def build_pages(project, target, goatcounter=None, repo=None, events=True):
     try:
         _build_pages(project, os.path.join(work, "site"), code, counter, repo)
         if screens.settings(project) is not None:
-            screens.make(project, os.path.join(work, "site", "screens"), site=True)     # linked from the footer (site_links)
+            screens.make(project, os.path.join(work, "site", "screens"), site=True)     # linked from "Download {game}" (site_links)
         shutil.move(os.path.join(work, "site"), target)
     finally:
         shutil.rmtree(work, ignore_errors=True)

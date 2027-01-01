@@ -954,6 +954,11 @@
       box.appendChild(ul);
       if (links.standalone) box.appendChild(make("p", { text: t("kit.get_standalone", { file: links.standalone }) }));
       if (links.code) box.appendChild(linked("kit.get_code", links.code, { game: game }));
+      if (links.screens) {
+        var see = make("p", {});
+        see.appendChild(make("a", { href: links.screens, text: t("kit.screens", { game: game }) }));   // in this tab: it's the same site
+        box.appendChild(see);
+      }
     }
   }
 
@@ -974,11 +979,6 @@
       p.appendChild(document.createTextNode(" "));
       p.appendChild(keep || make("span", { "data-eg": "views" }));
       box.appendChild(p);
-      if (siteLinks().screens) {
-        p = make("p", {});
-        p.appendChild(make("a", { href: siteLinks().screens, text: t("kit.screens", { game: t("title") }) }));   // in this tab: it's the same site
-        box.appendChild(p);
-      }
     }
   }
 
