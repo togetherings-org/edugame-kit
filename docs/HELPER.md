@@ -135,10 +135,33 @@ Outside Edugame Hub, the helper keeps one JSON object:
 Edugame Hub reads these to show **scoreboards for Scored Games in Kolibri channels**, and
 skips keys that start with `_`. In SCORM systems, the helper also sets `cmi.core.lesson_status` to
 `incomplete` when the game opens and `passed` after `complete()` or a passed round (unless the round was finished with
-`complete: false`; never `completed`, which Kolibri ignores), and `cmi.core.exit` to `suspend`, so systems keep the save for
+`complete: false`; never `completed`, which Kolibri before 0.20 ignores), and `cmi.core.exit` to `suspend`, so systems keep the save for
 next time (without it, Moodle and others may start a fresh attempt). **It never sends Kolibri a score**: Kolibri reads a SCORM score
 as how much of a resource is done. Other learning systems get a grade when `scoring.grade` says
 how (see [SCORING.md](SCORING.md)).
+
+## Games that never finish
+
+A daily puzzle, a sudoku with no last puzzle, or a farm that goes on for ever has no moment when it's done. Say so in `edugame.json`:
+
+```json
+"completes": false
+```
+
+A package can have its own (`"completes": false` in its entry in `packages`, or `true` in a game that says `false`), so a
+game can have lessons that finish and an endless practice mode that doesn't.
+
+- **In Kolibri,** the resource stays at nothing done, with no progress bar and no "Completed". The helper sets the status to
+  `not attempted`, which Kolibri counts as 0. (With `incomplete`, Kolibri shows it half done for ever. With no status at
+  all, Kolibri counts the time instead, and shows it as done after 5 minutes.) Someone who already had progress keeps it.
+- **In Kolibri Studio,** choose **Reference** as its completion setting ([KOLIBRI.md](platforms/KOLIBRI.md#when-a-resource-is-done)).
+- **In a Kolibri lesson,** coaches see "Started", never "Completed", so the lesson can't be finished. Such a game is
+  better outside lessons.
+- **In other learning systems** (Moodle and the rest), the status stays `incomplete`: SCORM 1.2 doesn't let a resource say `not attempted`.
+- `EduGame.complete()` does nothing, and a passed round doesn't finish the activity. Saves, results, scoreboards, and
+  grades work as usual.
+- On the game's website, a package that never finishes is never marked as done. Give it `"optional": true` in its
+  `config.menu`, so the menu doesn't keep offering it as the next one.
 
 ## Saving as the page closes
 

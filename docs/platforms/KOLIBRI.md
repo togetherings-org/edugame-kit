@@ -9,13 +9,35 @@ it in lessons and assign it to classes, like any other resource.
 
 1. In [Kolibri Studio](https://studio.learningequality.org/), open your channel and choose
    **Add > Upload files**, then choose the game's zip (`dist/<name>-<version>.zip`).
-2. Fill in the title, language, license and so on, and publish the channel.
-3. On the Kolibri device, import the channel (or update it) as usual.
+2. Fill in the title, language, license and so on.
+3. **Set when it's done** (**Completion**): [Determined by the resource, or Reference](#when-a-resource-is-done). Don't leave
+   it on the time spent.
+4. Publish the channel.
+5. On the Kolibri device, import the channel (or update it) as usual.
+
+**A game with packages:** upload each package's zip as a resource of its own (they're inside the release's bundles). Coaches can
+then assign one at a time, and Kolibri shows progress for each. Don't upload the standalone zip: it's for RACHEL and for
+computers, and doesn't save to Kolibri.
 
 Kolibri gives the game a SCORM connection, so the helper saves each learner's progress in their
 Kolibri account. Kolibri syncs it between servers, so learners can carry on from another device
 that syncs with this one. When the game calls `EduGame.complete()`, or a Scored Game finishes a
 passed round, Kolibri shows the resource as done.
+
+### When a resource is done
+
+Studio starts every HTML5 app with a time: done after 5 minutes. Change it for every game:
+
+| The game | Completion in Studio | In a script (ricecooker) |
+|---|---|---|
+| Finishes, like a lesson or a set of levels | **Determined by the resource** | `determined_by_resource` |
+| Never finishes (`"completes": false`: [HELPER.md](../HELPER.md#games-that-never-finish)) | **Reference** | `reference` |
+
+- **From Kolibri 0.20, a time wins over what the game says:** a lesson passed in 2 minutes isn't done until the 5 minutes are
+  up, and a game left open for 5 minutes is done without being passed. (Up to 0.19, the game's own status came first.)
+- **Reference alone isn't enough:** it puts "Reference" where the time would be, but Kolibri still follows the game's status,
+  or the time when there's none. `"completes": false` is what keeps it at nothing done.
+- Leave **Allow learners to mark as complete** off, or learners can say it's done themselves.
 
 **Save as the learner plays.** When a learner goes back to the channel, Kolibri sends what it has
 and stops listening before it closes the game's page, so a save made as the page closes never
@@ -35,7 +57,7 @@ there; they're just played in Learn.
 The helper never sends Kolibri a score: Kolibri reads a SCORM score as how much of a resource is
 done, so a resource would only count as done at 100. It sets the status instead: `incomplete`
 when the game opens, and `passed` after `EduGame.complete()` or a passed round (not one finished with
-`complete: false`: [SCORING.md](../SCORING.md)). Scoreboards come
+`complete: false`: [SCORING.md](../SCORING.md)). A game that never finishes stays `not attempted`. Scoreboards come
 from Edugame Hub, above.
 
 (Edugame Hub can also install a zip on its games page, which is handy for trying a game with
@@ -112,7 +134,8 @@ Then it checks that:
 
 1. the game opens, and the save helper finds Kolibri's SCORM connection;
 2. after the learner leaves, Kolibri kept the save: it fits SCORM 1.2's 4096 characters, the status
-   is `incomplete` or `passed`, no score was sent, and the resource counts as done if it should;
+   is `incomplete` or `passed`, no score was sent, and the resource counts as done if it should
+   (a game with `"completes": false` must be `not attempted`, with no progress);
 3. when the learner comes back, the game gets back exactly that save, with no errors on the page;
 4. with the save damaged (cut in half), the helper says it can't read it and nothing writes over it.
 

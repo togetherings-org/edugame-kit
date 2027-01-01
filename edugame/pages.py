@@ -16,6 +16,7 @@ A GitHub Pages site for a game. Standard library only. What the site's bare addr
     site/
       index.html         the game (or the front page, or the menu in the visitor's language)
       play/              old links: go to the game (a full-screen game: the game itself)
+      screens/           every screen of the game, with "pages": {"screens": true} (screens.py)
       .nojekyll          tells GitHub Pages to serve the files as they are
 
 Visits can be counted with GoatCounter (goatcounter.com), which uses no cookies. Its script is added **only here**,
@@ -49,7 +50,7 @@ import re
 import shutil
 from xml.sax.saxutils import escape, quoteattr
 
-from . import build, look
+from . import __version__, build, look, platforms, screens
 
 GOATCOUNTER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,49}$")
 
@@ -83,6 +84,54 @@ def tracker(code, events=True):
                 '  })();\n'
                 '</script>\n')
     return out
+
+
+#: "Report a problem", at the top of the website (docs/REPORTS.md)
+REPORT_FILE = "edugame-report.js"
+EMAIL_RE = re.compile(r"^[^@\s?&]+@[^@\s?&]+\.[^@\s?&]+$")
+FORM_RE = re.compile(r"^[\w.-]+\.ya?ml$")
+
+
+def report_config(project, repo):
+    """Where "Report a problem" sends people: None when the website has none (no --repo, or "pages": {"report": false}).
+    The form and the email are in edugame.json, or for every game at once in EDUGAME_ISSUE_FORM and EDUGAME_REPORT_EMAIL (the
+    workflow sets them from GitHub's variables of those names)."""
+    given = (project.data.get("pages") or {}).get("report", True)
+    if not repo or given is False:
+        return None
+    given = given if isinstance(given, dict) else {}
+    form = given.get("form") or os.environ.get("EDUGAME_ISSUE_FORM") or None
+    email = given.get("email") or os.environ.get("EDUGAME_REPORT_EMAIL") or None
+    if form and not FORM_RE.match(form):
+        raise ValueError("EDUGAME_ISSUE_FORM is a form's file name in .github/ISSUE_TEMPLATE, like problem.yml.")
+    if email and not EMAIL_RE.match(email):
+        raise ValueError("EDUGAME_REPORT_EMAIL must be an email address.")
+    return {"repo": repo, "form": form, "email": email, "title": project.title, "id": project.id, "version": project.version,
+            "kit": __version__}
+
+
+def add_report(site, config):
+    """Puts the script at the top of a finished site, and loads it on every page with the save helper, before any other script, so
+    it sees their errors. The screens page has a link of its own."""
+    with open(os.path.join(build.RUNTIME, "report.js"), encoding="utf-8") as f:
+        script = f.read()
+    _write(os.path.join(site, REPORT_FILE),
+           ("window.EDUGAME_REPORT = %s;\n%s" % (json.dumps(config, ensure_ascii=False, sort_keys=True), script)).encode("utf-8"))
+    for root, folders, names in os.walk(site):
+        if root == site:
+            folders[:] = [f for f in folders if f != "screens"]
+        for name in names:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(root, name)
+            with open(path, encoding="utf-8") as f:
+                html = f.read()
+            if not screens.HELPER_TAG.search(html):
+                continue
+            at = re.search(r"<script\b", html).start()
+            src = os.path.relpath(os.path.join(site, REPORT_FILE), root).replace(os.sep, "/")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(html[:at] + '<script src="%s"></script>\n' % src + html[at:])
 
 
 def views(code):
@@ -233,7 +282,7 @@ def _front_keys(project):
 #: The front page of a game on the bold look: its words are on the look's page, and Download and the packages on its paper.
 FRONT_LOOK = """<style>
   body, .desc, .note, .langs, footer { color: var(--eg-on-page); font-family: var(--eg-body-font); }
-  .play { background: var(--eg-next); color: var(--eg-on-next); border: 2px solid var(--eg-edge); font-family: var(--eg-title-font); font-weight: 400; }
+  .play { background: var(--eg-next); color: var(--eg-on-next); border: 2px solid var(--eg-edge); }
   .play:hover, .play:focus-visible { background: var(--eg-hover); color: var(--eg-on-hover); }
   .play:focus-visible { outline-color: var(--eg-head-focus); }
   .get, .package { background: var(--eg-paper); color: var(--eg-ink); border-radius: 16px; }
@@ -345,6 +394,11 @@ def build_pages(project, target, goatcounter=None, repo=None, events=True):
     work = tempfile.mkdtemp(prefix="edugame-pages-")
     try:
         _build_pages(project, os.path.join(work, "site"), code, counter, repo)
+        report = report_config(project, repo)
+        if report:
+            add_report(os.path.join(work, "site"), report)
+        if screens.settings(project) is not None:
+            screens.make(project, os.path.join(work, "site", "screens"), site=True, report=report)     # linked from "Download {game}" (site_links)
         shutil.move(os.path.join(work, "site"), target)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -374,7 +428,7 @@ def _build_pages(project, target, code, counter, repo):
         kind = "front"
     else:
         # The game itself at the bare address, with where to download it (config.links)
-        _site_game(project, target, "", links=site_links(project, repo))
+        _site_game(project, target, "", links=site_links(project, repo, "../" * project.entry.count("/")))
         links = site_icons(project, target)
         entry = os.path.join(target, *project.entry.split("/"))
         prefix = os.path.relpath(target, os.path.dirname(entry)).replace(os.sep, "/") + "/"
@@ -420,13 +474,15 @@ def _page_path(code, pkg=None):
     return address(code) + "/" + (pkg["id"] + "/" if pkg else "")
 
 
-def site_links(project, repo=None):
+def site_links(project, repo=None, top=""):
     """Where to get the game: the latest release and the code on GitHub (with --repo), and the standalone copy's file.
-    (links.offline is the same file, for menus written before 0.3.12.)"""
+    (links.offline is the same file, for menus written before 0.3.12.) ``top``: the way from the page to the site's top, for the link to
+    the screens page (None: the standalone copy, which hasn't got one)."""
     base = "https://github.com/%s" % repo if repo else None
     standalone = standalone_name(project) if project.menu and project.packages() else None
     return {"release": base + "/releases/latest" if base else None, "code": base,
-            "standalone": standalone, "offline": standalone}
+            "standalone": standalone, "offline": standalone,
+            **({"screens": top + "screens/"} if top is not None and screens.settings(project) is not None else {})}
 
 
 def site_config(project, plan, code, pkg, mode, repo=None):
@@ -456,7 +512,8 @@ def site_config(project, plan, code, pkg, mode, repo=None):
         if at + 1 < len(mine):
             nxt = url(code, mine[at + 1])
     return {"mode": mode, "language": code, "address": address(code), "package": pkg["id"] if pkg else None,
-            "home": url(code), "next": nxt, "languages": langs, "packages": listed, "links": site_links(project, repo),
+            "home": url(code), "next": nxt, "languages": langs, "packages": listed,
+            "links": site_links(project, repo, None if mode == "hash" else "../" * depth),
             # the menu's cards, "Coming soon" lines and headings' order (pages.menu.groups, .soon and .headings)
             "menu": {"groups": (project.menu or {}).get("groups", []), "soon": (project.menu or {}).get("soon", []),
                      "numbers": (project.menu or {}).get("numbers", "game"),
@@ -589,7 +646,8 @@ def standalone_name(project):
 
 def standalone_entries(project, languages=None, repo=None):
     """The standalone copy: [(name, bytes)]. One index.html shows every page, chosen by #address:
-    #en (the menu in English), #en/lesson-03 (a package). Every page's files are in one folder."""
+    #en (the menu in English), #en/lesson-03 (a package). Every page's files are in one folder. It's also a
+    RACHEL module: one entry on RACHEL's home page for the whole game (rachel-index.php)."""
     plan = site_plan(project, languages)
     files = {}
     configs = {}
@@ -653,8 +711,18 @@ def standalone_entries(project, languages=None, repo=None):
 """ % escape(project.title)
     out.append(("index.html", index.encode("utf-8")))
     out.append(("edugame.js", helper))
-    readme = ("%s %s\n\nOpen index.html in a web browser to play: it works without the internet.\n"
-              "Results are kept in that browser. Keep all these files together.\n" % (project.title, project.version))
+    whole = project.variant(None, languages)
+    png = build.rachel_icon(whole)
+    if png:
+        files["rachel-icon.png"] = png
+    elif whole.icon and whole.icon not in files:
+        files[whole.icon] = build._read(whole, whole.icon)
+    files["rachel-index.php"] = platforms.rachel_index(whole, "rachel-icon.png" if png else None, "index.html").encode("utf-8")
+    readme = ("%s %s\n\nThe whole game, with its menu. Keep all these files together. Results are kept in the browser.\n\n"
+              "On a computer: open index.html in a web browser. It works without the internet.\n"
+              "On RACHEL: put these files in a folder of their own in the modules folder.\n"
+              "In Kolibri or Moodle: use the zip of each part of the game instead, so its progress is saved.\n"
+              % (project.title, project.version))
     out.append(("README.txt", readme.encode("utf-8")))
     out += sorted(files.items())
     return out

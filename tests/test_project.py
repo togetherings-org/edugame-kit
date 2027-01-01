@@ -193,3 +193,23 @@ def test_a_package_can_have_kolibri_labels_of_its_own(tmp_path):
     catalogue.check_package({"kolibri": {"needs": ["beginners"]}, "themes": ["x"]}, found, "packages[0]")
     assert any("'beginners' isn't one of Kolibri's needs" in p for p in found), found
     assert any("not 'themes'" in p for p in found), found
+
+
+def test_a_game_or_a_package_can_say_it_never_finishes(tmp_path):
+    from tests.test_languages import packaged
+    folder = packaged(tmp_path)
+    p = projects.load(folder)
+    assert p.completes is True and "completes" not in p.config()        # nothing new in the builds of games that finish
+    edit(folder, completes=False)
+    p = projects.load(folder)
+    assert p.config()["completes"] is False
+    assert p.variant("lesson-01").config()["completes"] is False        # its packages too ...
+    data = json.load(open(os.path.join(folder, "edugame.json"), encoding="utf-8"))
+    data["packages"][0]["completes"] = True                              # ... unless they say otherwise
+    edit(folder, packages=data["packages"])
+    p = projects.load(folder)
+    assert "completes" not in p.variant("lesson-01").config() and p.variant("lesson-02").completes is False
+    data["packages"][1]["completes"] = "no"
+    edit(folder, completes="never", packages=data["packages"])
+    found = problems(folder)
+    assert "completes must be true or false" in found and "packages[1].completes must be true or false" in found

@@ -113,6 +113,20 @@ def put(words, key, text, english):
 
 # ---------------------------------------------------------------- the kit's own words
 
+def kit_words_in(code):
+    """The kit's words (kit.*) in one language, as the helper has them: {key: text} (a regional language: only its own)."""
+    with open(RUNTIME, encoding="utf-8") as f:
+        text = f.read()
+    start = text.index("var KIT_WORDS = {")
+    block = text[start:text.index("\n  };", start)]
+    m = re.search(r'^    "?%s"?: \{' % re.escape(code), block, re.M)
+    if not m:
+        return {}
+    rest = block[m.end():]
+    end = re.search(r'^    "?[\w-]+"?: \{', rest, re.M)
+    return {k: json.loads(v) for k, v in re.findall(r'"(kit\.[^"]+)":\s*("(?:[^"\\]|\\.)*")', rest[:end.start()] if end else rest)}
+
+
 def kit_words():
     """The kit's English words (kit.*) and the languages it has them in: ({key: text}, [codes])."""
     with open(RUNTIME, encoding="utf-8") as f:

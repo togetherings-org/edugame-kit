@@ -91,6 +91,17 @@ Then name it in `"title_font"`. `edugame fonts my-game --check` says when the wo
 whose licence allows this (the SIL Open Font License does), keep its licence beside it (`fonts/OFL.txt`), and credit it with
 `"fonts": {"credits": [...]}` ([FONTS.md](FONTS.md#credits)). Words in a script the font doesn't have (Arabic, Japanese) use the device's own font.
 
+## Buttons
+
+**A button's words are in the font for reading, in bold, never the title font.** People have to read a button to use it, and title fonts differ a
+lot from game to game: some are hard to read when small. The main button already stands out by its colour. `eg-button` does this, so a
+game that uses the class has nothing to do. A game with buttons of its own should use `font: 700 1.1rem/1.2 var(--eg-body-font)` or like it.
+
+The keys of a keyboard on the screen are buttons too, so their letters are in the font for reading. The exception is a game whose keys show the same
+letters as something beside them, like Sparkle's keys and tiles: there, both have the same font.
+
+The name of a lesson, a unit, or a level on its card is a title, even when the whole card can be pressed, so it can be in the title font.
+
 ## Pictures
 
 SVG is best (it's sharp at every size, and small); PNG, WebP, JPEG and GIF work too. Rules for all of them:
@@ -131,7 +142,7 @@ On the plainer style these do nothing, so one page can have both. `html[data-loo
 |---|---|
 | `eg-paper` | the sheet the page's content is on |
 | `eg-box` | a box on it |
-| `eg-button` | a button. With `eg-next`: the next thing to do (one on a page). `eg-done`: one that's done. `eg-chosen`: the one chosen |
+| `eg-button` | a button, in bold in the font for reading ([Buttons](#buttons)). With `eg-next`: the next thing to do (one on a page). `eg-done`: one that's done. `eg-chosen`: the one chosen |
 | `eg-tag` | a small word on a button |
 | `eg-quiet` | less important text |
 | `eg-results`, `eg-results-mascot`, `eg-results-words`, `eg-results-badge` | the results: the mascot, the words, and the badge |

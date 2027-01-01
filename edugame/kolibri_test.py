@@ -16,7 +16,7 @@ What it does (in a throwaway Kolibri, in a temporary folder, so it never touches
    steps run, if it has them (tests/kolibri_play.py, below).
 4. The learner leaves. What Kolibri recorded is checked: the save fits SCORM 1.2, the status
    is "incomplete" or "passed" (never a score), and the resource is done if the play steps
-   said it should be.
+   said it should be. A game with "completes": false must be at 0, with the status "not attempted".
 5. Second visit: the game must get back exactly the save Kolibri kept. Then the play steps'
    came_back() runs, to check the game carries on where the learner left off.
 6. Third visit, after cutting the save in half (as a damaged save would be): the helper must
@@ -123,9 +123,11 @@ class Kolibri:
         self.run("manage", "provisiondevice", "--facility", "Test School", "--preset", "formal",
                  "--superusername", "admin", "--superuserpassword", "admin123", "--language_id", "en", "--noinput")
 
-    def add(self, zip_path, title):
-        """The zip in a channel of its own (and the learner, the first time)."""
+    def add(self, zip_path, title, completes=True):
+        """The zip in a channel of its own (and the learner, the first time), with the completion setting that
+        docs/platforms/KOLIBRI.md says to choose in Studio."""
         return self.shell("setup_channel.py", EDUGAME_ZIP=os.path.abspath(zip_path), EDUGAME_TITLE=title,
+                          EDUGAME_COMPLETION="determined_by_resource" if completes else "reference",
                           EDUGAME_LEARNER=LEARNER, EDUGAME_PASSWORD=PASSWORD)
 
     def start(self):
@@ -337,7 +339,7 @@ def open_game(page, base, channel, report, visit):
     return frame, state
 
 
-def play(kolibri, channel, play_steps, report, shots, package=None):
+def play(kolibri, channel, play_steps, report, shots, package=None, completes=True):
     from playwright.sync_api import sync_playwright  # only needed here
 
     errors = []
@@ -369,7 +371,7 @@ def play(kolibri, channel, play_steps, report, shots, package=None):
             page.goto(kolibri.base + "en/learn/#/home")
             page.wait_for_timeout(5000)        # Learn sends the last of the learner's progress
             rec = kolibri.record(channel)
-            kept = check_record(rec, game.expect_complete, report)
+            kept = check_record(rec, game.expect_complete, report, completes)
 
             # ---- Second visit
             game.visit = 2
@@ -405,14 +407,18 @@ def play(kolibri, channel, play_steps, report, shots, package=None):
             browser.close()
 
 
-def check_record(rec, expect_complete, report):
+def check_record(rec, expect_complete, report, completes=True):
     """Checks what Kolibri recorded after the first visit; returns the game's save it kept, or None."""
     if not report.check(rec.get("found"), "Kolibri recorded the learner's visit"):
         return None
     data = rec.get("suspend_data") or ""
     report.note("progress %s, status %r, suspend_data %d characters" % (rec.get("progress"), rec.get("status"), len(data)))
     report.check(len(data) <= 4096, "the save fits SCORM 1.2 (%d of 4096 characters)" % len(data))
-    report.check(rec.get("status") in ("incomplete", "passed"), "the status is incomplete or passed, never a score")
+    if completes:
+        report.check(rec.get("status") in ("incomplete", "passed"), "the status is incomplete or passed, never a score")
+    else:
+        report.check(rec.get("status") == "not attempted" and not rec.get("progress"),
+                     "a game that never finishes shows no progress (status %r, progress %s)" % (rec.get("status"), rec.get("progress")))
     report.check(not rec.get("score_raw"), "no score is sent to Kolibri (it reads a score as how much is done)")
     report.check(rec.get("exit") == "suspend", "the session ends as suspended, so the save is kept (exit %r)" % rec.get("exit"))
     if expect_complete:
@@ -521,14 +527,14 @@ def run(folder, play_file=None, port=8080, shots="kolibri-screenshots", keep=Fal
         channels = []
         for variant, pkg in to_play:
             zip_path = build.build_zip(variant, os.path.join(work, "dist"))
-            channels.append((kolibri.add(zip_path, variant.title), pkg))
+            channels.append((kolibri.add(zip_path, variant.title, variant.completes), pkg, variant.completes))
             print("Added %s to a channel." % os.path.basename(zip_path), flush=True)
         kolibri.start()
-        for channel, pkg in channels:
+        for channel, pkg, completes in channels:
             if pkg:
                 print("\n== Package %s" % pkg, flush=True)
             report.package = pkg
-            play(kolibri, channel, play_steps, report, shots, pkg)
+            play(kolibri, channel, play_steps, report, shots, pkg, completes)
     except Failed as e:
         report.check(False, str(e))
     finally:

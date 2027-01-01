@@ -110,6 +110,9 @@ acronyms (Kolibri, RACHEL) are fine, and a game lists its own names in `_names` 
 | `pages` | no | The game's website: `goatcounter`, a `menu` page, or a full-screen game's `front` page. See [platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md). |
 | `exclude` | no | Files in the folder that aren't part of the game, like `["tools/*", "docs/*", "*.md"]`. |
 | `content` | no | Folders of content JSON, loaded when needed: `["lessons", "maps"]`. |
+| `completes` | no | `false` for a game that never finishes, like a daily puzzle: Kolibri shows no progress for it. A package can have its own ([HELPER.md](HELPER.md#games-that-never-finish)). |
+| `pages.screens` | no | `true` for a page on the game's website with every screen of the game, one button away ([SCREENS.md](SCREENS.md)). |
+| `pages.report` | no | `false` for no "Report a problem" on the game's website, or its form and email address ([REPORTS.md](REPORTS.md)). |
 | `icon_wide` | no | The game's own wide (16:9) picture for Kolibri, an SVG. A package can have one too ([ICONS.md](ICONS.md#your-own-wide-pictures)). |
 | `translations` | no | Which parts of a lesson written for each language go in the spreadsheets for translators ([LANGUAGES.md](LANGUAGES.md#editions-in-the-spreadsheets)). |
 | `fonts` | no | `{"text": "atkinson"}` for text in a font made for reading, inside the game, and `"mono": true` for one with letters of equal width ([FONTS.md](FONTS.md)). Without it, the device's own font. |
@@ -191,7 +194,7 @@ Leave out the section and a release gets every kind of file that applies to the 
 | `game` | everything in every language: a bundle of every package's zip, `<game>-all-languages-<version>.zip` | its zip, `<game>-<version>.zip` |
 | `languages` | for each language in `languages`, a bundle of every package's zip in that language only, `<game>-fr-<version>.zip` | its zip in that language only, `<game>-fr-<version>.zip` |
 | `packages` | every package's zip on its own (not in the defaults: a release with dozens of zips is hard to use) | (doesn't apply) |
-| `standalone` | the website's standalone copy, with a menu page ([platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)) | (doesn't apply) |
+| `standalone` | the website's standalone copy, for RACHEL and computers, with a menu page ([platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)) | (doesn't apply) |
 | `icons` | `<game>-<version>-icons.zip`, the icon's sizes for places you upload a picture to ([ICONS.md](ICONS.md)) | the same |
 | `zim` | one ZIM file for the whole game, `<game>-<version>.zim`, for Kiwix ([platforms/KIWIX.md](platforms/KIWIX.md)) | the same |
 

@@ -31,6 +31,7 @@ html[data-look] .eg-overlay .eg-card label { border-radius: 8px; }
 html[data-look] .eg-overlay .eg-card label:hover, html[data-look] .eg-overlay .eg-card label:focus-within { background: var(--eg-tint); }
 html[data-look] .eg-overlay .eg-card input:focus-visible { outline-color: var(--eg-focus); }
 html[data-look] .eg-overlay .eg-card button { background: var(--eg-plain); color: var(--eg-ink); border: 2px solid var(--eg-edge); border-radius: 12px; }
+html[data-look] .eg-overlay .eg-actions button { font-weight: 700; }
 html[data-look] .eg-overlay .eg-actions .eg-primary { background: var(--eg-next); color: var(--eg-on-next); }
 html[data-look] .eg-overlay .eg-card button:hover, html[data-look] .eg-overlay .eg-card button:focus-visible,
 html[data-look] .eg-overlay .eg-actions .eg-primary:hover, html[data-look] .eg-overlay .eg-actions .eg-primary:focus-visible {
@@ -45,9 +46,11 @@ html[data-look] .eg-overlay .eg-card button:focus-visible { outline: 3px solid v
 .eg-paper h1, .eg-paper h2, .eg-paper h3, .eg-box h2, .eg-box h3 {
   font-family: var(--eg-title-font); font-weight: 400; color: var(--eg-title); letter-spacing: .01em; line-height: 1.15; }
 .eg-quiet { color: var(--eg-quiet); font-family: var(--eg-body-font); letter-spacing: 0; }
-.eg-button { font: inherit; cursor: pointer; border: 2px solid var(--eg-edge); background: var(--eg-plain); color: var(--eg-ink);
+/* A button's words are in the font for reading, in bold, never the title font (docs/LOOK.md, "Buttons") */
+.eg-button { font: inherit; font-weight: 700; cursor: pointer; border: 2px solid var(--eg-edge); background: var(--eg-plain); color: var(--eg-ink);
   border-radius: 12px; padding: 6px 16px; }
-.eg-button.eg-next { background: var(--eg-next); color: var(--eg-on-next); font-family: var(--eg-title-font); letter-spacing: .01em; }
+.eg-button .eg-quiet { font-weight: 400; }
+.eg-button.eg-next { background: var(--eg-next); color: var(--eg-on-next); }
 .eg-button.eg-done { background: var(--eg-done); border-color: var(--eg-done-edge); }
 .eg-button.eg-chosen { background: var(--eg-chosen); color: var(--eg-on-chosen); }
 .eg-button:hover, .eg-button:focus-visible { background: var(--eg-hover); color: var(--eg-on-hover); border-color: var(--eg-edge); outline: none; }

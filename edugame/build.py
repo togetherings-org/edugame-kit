@@ -337,6 +337,19 @@ def variants(project, package=None, languages=None, each_language=False, togethe
     return out
 
 
+def _bundle_note(project):
+    """What a bundle's README.txt says its zips are for. With a menu page, RACHEL is better with the standalone copy."""
+    if "standalone" not in project.release()["files"]:
+        return ["One zip for each part of the game. Add each one on its own: to a channel in Kolibri Studio",
+                "as an HTML5 app, to Moodle as a SCORM package, or unzipped as a RACHEL module.", ""]
+    from . import pages
+    return ["One zip for each part of the game, for Kolibri, Moodle, and other learning systems. Add each one on",
+            "its own, so each can be a lesson: to a channel in Kolibri Studio as an HTML5 app, or to Moodle as a",
+            "SCORM package.", "",
+            "For RACHEL, use %s instead: the whole game as one module, with its menu." % pages.standalone_name(project),
+            "(To have only some parts on RACHEL, unzip their zips there instead, each in a folder of its own.)", ""]
+
+
 def build_bundles(project, out_dir, languages=None, everything=True, each=None):
     """Release bundles for a game with packages (one zip per lesson, map or level pack): zips of zips, so a
     release has a few files however many packages there are. A learning system still needs each package's own
@@ -370,9 +383,7 @@ def build_bundles(project, out_dir, languages=None, everything=True, each=None):
             built.append((name, what, [(os.path.basename(build_zip(v, os.path.join(work, name))), v) for v in vs]))
         made = []
         for name, what, zips in built:
-            lines = ["%s %s: %s" % (project.title, project.version, what), "",
-                     "One zip for each part of the game. Add each one on its own: to a channel in Kolibri Studio",
-                     "as an HTML5 app, to Moodle as a SCORM package, or unzipped as a RACHEL module.", ""]
+            lines = ["%s %s: %s" % (project.title, project.version, what), ""] + _bundle_note(project)
             lines += ["  %s  %s" % (z, v.title) for z, v in zips]
             path = os.path.join(out_dir, "%s-%s-%s.zip" % (project.slug, name, project.version))
             os.makedirs(os.path.abspath(out_dir), exist_ok=True)

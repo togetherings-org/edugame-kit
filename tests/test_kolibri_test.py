@@ -103,6 +103,19 @@ def test_what_kolibri_recorded_is_checked():
     assert report.failures
 
 
+def test_a_game_that_never_finishes_must_show_no_progress():
+    report = kolibri_test.Report()
+    kolibri_test.check_record(record(progress=0.0, status="not attempted"), False, report, completes=False)
+    assert not report.failures
+    for bad in (dict(progress=0.5, status="incomplete"), dict(progress=1.0, status="passed"), dict(progress=1.0, status="not attempted")):
+        report = kolibri_test.Report()
+        kolibri_test.check_record(record(**bad), None, report, completes=False)
+        assert report.failures, bad
+    report = kolibri_test.Report()      # and only such a game may be "not attempted"
+    kolibri_test.check_record(record(progress=0.0, status="not attempted"), None, report)
+    assert report.failures
+
+
 def test_a_game_with_packages_is_played_as_its_packages(tmp_path):
     from tests.test_languages import packaged
     p = projects.load(packaged(tmp_path))

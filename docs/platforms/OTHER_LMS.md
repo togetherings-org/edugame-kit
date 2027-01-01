@@ -2,7 +2,8 @@
 
 The game's zip is a standard **SCORM 1.2** package, so it should work in any learning system that
 plays SCORM 1.2. The helper saves in `cmi.suspend_data`, and Scored Games send a 0-100 grade in
-`cmi.core.score.raw`. Upload the zip wherever the system adds a SCORM package.
+`cmi.core.score.raw`. Upload the zip wherever the system adds a SCORM package. For a game with packages, add each
+package's zip on its own, not the standalone zip.
 
 | System | Open source | SCORM 1.2 | Notes |
 |---|---|---|---|

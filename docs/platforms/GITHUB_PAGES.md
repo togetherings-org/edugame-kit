@@ -51,6 +51,15 @@ The kit publishes one of its own examples this way: Number Hunt, at
 `https://faya.games/edugame-kit/` (see `.github/workflows/pages.yml`, which calls
 `game-pages.yml` as games do).
 
+### Every screen of the game
+
+With `"pages": {"screens": true}`, the site also has a page at `screens/` where anyone can look at each part of the game without
+playing through it, and "Download {game}" ends with a link to it: [SCREENS.md](../SCREENS.md).
+
+### Report a problem
+
+About and "Download {game}" have a **Report a problem** link, which opens an issue on GitHub with the details filled in: [REPORTS.md](../REPORTS.md).
+
 ## Setting it up for a game's repository
 
 1. Make the repository with the game folder at its top (`edugame.json`, `index.html`, `lang/` ...).
@@ -158,7 +167,8 @@ for `EduGame.site()` after `EduGame.ready()` to see it.
 
 **"Download {game}"**: put `<section data-eg="get"></section>` in the menu, and the helper fills
 it in, in the page's language: where to download the game (the latest release), that the same zip
-works in Kolibri, Moodle and other SCORM systems, and RACHEL, the standalone copy, and the game's code.
+works in Kolibri, Moodle and other SCORM systems, that RACHEL is better with the standalone copy, how to use that copy on
+a computer, and the game's code.
 Its words are `kit.get_*`, which the game's `lang/` files can change (Lit Typing says "Each lesson is its own
 zip"). Without a release link (no `--repo`), it's hidden.
 
@@ -241,6 +251,9 @@ copy is one page: `index.html` shows the menu at `#en` and a package at
 `#en/lesson-03`, with every package's files in one folder. `edugame bundle` makes it with the
 bundles, so `release-bundles: true` attaches it to releases. `site.home`, `site.next` and the
 languages' `url`s are then `#` addresses, and `EduGame.goTo()` loads them.
+
+It's also the zip for **RACHEL**: one module for the whole game ([RACHEL.md](RACHEL.md)). It has no SCORM files, so it isn't
+for Kolibri or Moodle, which get each package's own zip.
 
 ## Counting visits with GoatCounter
 

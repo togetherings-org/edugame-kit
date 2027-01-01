@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.11.3
+
+### What games need to do
+
+- **A game with the bold look and buttons of its own:** put their words in the font for reading, not the title font (docs/LOOK.md, "Buttons"). Buttons
+  with the kit's `eg-button` class change by themselves: check that their words still fit.
+- **A game that never finishes** (a daily puzzle, say) can have `"completes": false` in `edugame.json`, and Reference as its completion setting in
+  Kolibri Studio (docs/HELPER.md, "Games that never finish").
+- **Any game uploaded to Kolibri Studio by hand:** set its completion to **Determined by the resource**. Studio starts with a time, 5 minutes, and from
+  Kolibri 0.20 that wins over what the game says (docs/platforms/KOLIBRI.md, "When a resource is done").
+- **"Report a problem" appears on your game's website by itself.** To use a form of your own, or to give an email address for people without a
+  GitHub account, set two variables on GitHub, once for all your games (docs/REPORTS.md). `"pages": {"report": false}` turns it off.
+- **A game with packages and a menu page:** say in its README that its standalone zip is the one for RACHEL. If its `lang/` files have their own
+  `kit.get_rachel`, or a language the kit doesn't have, add `kit.get_rachel_whole` and `kit.get_parts` (the website's Download section).
+
+### Changes
+
+- **Every screen of a game, one button away** (docs/SCREENS.md): a page that opens the game at any of its screens, in each theme, language, text size,
+  and screen size, for testing and for showing people around. A game lists its screens in `tests/screens.js`, and it's never in the zip.
+  `edugame screens` opens the page, and `--check` opens every screen at every size and fails if one doesn't fit or has an error. With
+  `"pages": {"screens": true}`, the game's website has the page too, linked at the end of "Download {game}". The test page (`edugame preview`) also links to it.
+  - It can show every screen in a grid, or light and dark side by side.
+  - **More tools:** every word 40% longer (also `--check --long-words`), how it looks with each kind of color blindness, and boxes around small buttons.
+- **Report a problem** (docs/REPORTS.md): a link on a game's website, in About and under Download, that opens an issue on GitHub with the version,
+  device, settings, and any errors filled in. The person sees it all before sending it. It's never in a zip. `"pages": {"report": false}` turns it off.
+- **The standalone zip is a RACHEL module** (#75): one entry on RACHEL's home page for the whole game, which opens its menu. Before, a game with
+  packages could only be put there one package at a time, which still works.
+- **Which zip is for what,** in the website's Download section, the bundles' and the standalone copy's README.txt, and the docs: each package's zip on
+  its own for Kolibri and Moodle, so each can be a lesson, and the standalone zip for RACHEL and computers. A game without packages
+  has one zip for all of them, as before.
+- **`"completes": false` is for games that never finish.** Kolibri shows no progress for them, however long they're played, in place of half done or a
+  "Completed" that isn't true. A package can have its own. A game without it works as before.
+- `edugame kolibri-test` gives the game's channel the completion setting that Studio should have, and checks that a game that never finishes stays at nothing done.
+- **Buttons are in the font for reading, in bold, on the bold look.** The gold button was in the title font, which went against docs/FONTS.md,
+  and the others weren't bold. The Play button on a game's download page and the buttons in the kit's panels follow too. Names of lessons and
+  levels on their cards are still in the title font.
+
 ## 0.11.2
 
 ### What games need to do

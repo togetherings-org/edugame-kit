@@ -75,10 +75,17 @@ write your game in `game.js`, and put its words in `lang/en.json`. See
 | Kolibri, through Kolibri Studio (Learn) | the zip, as an HTML5 app in a channel | the learner's account; synced between Kolibri servers; scoreboards in Edugame Hub | [KOLIBRI.md](docs/platforms/KOLIBRI.md) |
 | Moodle | the zip, as a SCORM package | the learner's attempt; scores go to the gradebook | [MOODLE.md](docs/platforms/MOODLE.md) |
 | Other learning systems | the zip, as a SCORM 1.2 package | the learner's record | [OTHER_LMS.md](docs/platforms/OTHER_LMS.md) |
-| RACHEL and OER2Go | the zip, unzipped into the modules folder | the browser | [RACHEL.md](docs/platforms/RACHEL.md) |
+| RACHEL and OER2Go | the zip (or a game with packages' standalone zip), unzipped into the modules folder | the browser | [RACHEL.md](docs/platforms/RACHEL.md) |
 | Sugarizer | `*-sugarizer.zip` | the Journal (with sugar-web) or the browser | [SUGARIZER.md](docs/platforms/SUGARIZER.md) |
 | Kiwix | `*.zim` | the browser or the Kiwix app | [KIWIX.md](docs/platforms/KIWIX.md) |
 | GitHub Pages | `edugame pages`: a front page and the game, with visits counted by GoatCounter if you like | the browser | [GITHUB_PAGES.md](docs/platforms/GITHUB_PAGES.md) |
+
+**A game with packages** (one zip for each lesson, map, or set of levels):
+
+- **Kolibri, Moodle, and other learning systems:** add each package's zip on its own, so each can be a lesson with its own
+  progress. A release's bundles hold them.
+- **RACHEL:** use `<game>-standalone-<version>.zip`, the whole game as one module with its menu. The packages' zips work there too,
+  for a RACHEL that should have only some of them.
 
 Canvas, and learning systems without SCORM, will be able to use the games through LTI 1.3. That's
 planned: see [docs/LTI.md](docs/LTI.md).
