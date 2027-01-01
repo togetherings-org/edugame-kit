@@ -31,7 +31,6 @@ working.
   before starting: more than one person or chat may push.
 - **The version changes only in the first commit on `develop` after a release is published**, never again before
   the next release (check the latest release first): a significant update bumps the minor number (0.6.0 to 0.7.0), a
-  smaller one only the patch (0.6.0 to 0.6.1). That commit starts the version's CHANGELOG section (a plain
-  `## X.Y.Z` heading); later commits add to it.
-- Changes reach `main` only through the pull request from `develop`; the owner merges and publishes releases (tag
-  `vX.Y.Z`).
+  smaller one only the patch (0.6.0 to 0.6.1). `edugame next-version X.Y.Z` does it.
+- Changes reach `main` only through the pull request from `develop`; the owner merges, and publishes the draft release
+  that GitHub makes.

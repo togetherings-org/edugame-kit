@@ -97,6 +97,7 @@ planned: see [docs/LTI.md](docs/LTI.md).
 - [docs/HELPER.md](docs/HELPER.md): the save helper's calls, and what it saves where
 - [docs/FONTS.md](docs/FONTS.md): fonts made for reading, and which to use where
 - [docs/LOOK.md](docs/LOOK.md): the bold look: colours, title font, mascot, badge and progress pictures (optional)
+- [docs/RELEASING.md](docs/RELEASING.md): change notes, draft releases, and several pull requests at once
 - [docs/UPDATING.md](docs/UPDATING.md): how games get new kit releases (Dependabot pull requests)
 - [docs/DEVELOP.md](docs/DEVELOP.md): working on a `develop` branch, with quick checks on each push (optional)
 - [docs/LANGUAGES.md](docs/LANGUAGES.md): words, languages, the Options button, content and packages

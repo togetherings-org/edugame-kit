@@ -136,12 +136,13 @@ def _repository_files(args, words, data):
         with open(os.path.join(src, "develop.md"), encoding="utf-8") as f:
             develop = _sections(f.read())
     for name, dest in (("README.md", "README.md"), ("CHANGELOG.md", "CHANGELOG.md"), ("CLAUDE.md", "CLAUDE.md"),
-                       ("ACCESSIBILITY.md", "ACCESSIBILITY.md"), ("gitignore", ".gitignore"), ("LICENSE", "LICENSE")):
+                       ("ACCESSIBILITY.md", "ACCESSIBILITY.md"), ("gitignore", ".gitignore"), ("LICENSE", "LICENSE"), ("changes.md", "changes/README.md")):
         with open(os.path.join(src, name), encoding="utf-8") as f:
             text = _togetherings(name, f.read(), own)
         for key, value in fill.items():
             text = text.replace("{{%s}}" % key, value)
         text = _develop(name, text, develop)
+        os.makedirs(os.path.dirname(os.path.join(args.folder, dest)), exist_ok=True)
         with open(os.path.join(args.folder, dest), "w", encoding="utf-8") as f:
             f.write(text)
 
@@ -614,6 +615,50 @@ def cmd_changes(args):
                                       else "the game's checks all run"), file=sys.stderr)
 
 
+def _release_of(args):
+    """What to release: a game (its edugame.json says its name and version), or anything else with --name and --set-version."""
+    from . import notes
+    if getattr(args, "set_version", None):
+        return notes.root(args.folder), args.set_version, getattr(args, "name", None) or "Version"
+    p = _load(args.folder)
+    return notes.root(p.folder), p.version, getattr(args, "name", None) or p.title
+
+
+def cmd_release_notes(args):
+    from . import notes
+    top, version, _ = _release_of(args)
+    for x in notes.problems(top):
+        print(x, file=sys.stderr)
+    print(notes.release_notes(top, version) or "There are no notes for %s yet." % version)
+
+
+def cmd_draft_release(args):
+    from . import notes
+    top, version, name = _release_of(args)
+    print(notes.draft(top, version, name, args.repo, args.branch))
+
+
+def cmd_next_version(args):
+    from . import notes
+    if not notes.VERSION.match(args.version):
+        sys.exit("Give the new version like 0.7.0")
+    p = _load(args.folder)
+    if args.version == p.version:
+        sys.exit("It's already %s." % p.version)
+    top = notes.root(p.folder)
+    n = notes.fold(top, p.version)
+    path = os.path.join(p.folder, "edugame.json")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    text, found = re.subn(r'("version"\s*:\s*")%s(")' % re.escape(p.version), r"\g<1>%s\g<2>" % args.version, text, count=1)
+    if not found:
+        sys.exit("Couldn't find the version in edugame.json")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    print("%s is now %s. %s" % (p.title, args.version, "%d change note(s) joined into CHANGELOG.md, under %s." % (n, p.version) if n
+                                else "There were no change notes to join."))
+
+
 def cmd_screens(args):
     from . import screens
     p = _load(args.folder)
@@ -699,6 +744,24 @@ def main(argv=None):
     p.add_argument("--package", help="the package to try (the first, if the game has packages)")
     p.add_argument("--lang", help="only these languages, like fr or fr,en")
     p.set_defaults(func=cmd_preview)
+
+    p = sub.add_parser("release-notes", help="print the next release's notes, from changes/ and CHANGELOG.md (docs/RELEASING.md)")
+    p.add_argument("folder", nargs="?", default=".")
+    p.add_argument("--set-version", metavar="X.Y.Z", help="the version, for something that isn't a game")
+    p.set_defaults(func=cmd_release_notes)
+
+    p = sub.add_parser("draft-release", help="make or update the draft of the next release on GitHub (the workflow runs it)")
+    p.add_argument("folder", nargs="?", default=".")
+    p.add_argument("--repo", required=True, metavar="OWNER/REPOSITORY")
+    p.add_argument("--branch", default="main", help="the branch the release is made from (default: main)")
+    p.add_argument("--name", help="its name in the release's title (default: the game's)")
+    p.add_argument("--set-version", metavar="X.Y.Z", help="the version, for something that isn't a game")
+    p.set_defaults(func=cmd_draft_release)
+
+    p = sub.add_parser("next-version", help="after a release: join its change notes into CHANGELOG.md, and change the game's version")
+    p.add_argument("version", metavar="X.Y.Z")
+    p.add_argument("folder", nargs="?", default=".")
+    p.set_defaults(func=cmd_next_version)
 
     p = sub.add_parser("screens", help="every screen of the game, each one button away, in each theme, language, and size")
     p.add_argument("folder")

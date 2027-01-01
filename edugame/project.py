@@ -287,7 +287,8 @@ class Project(object):
                     continue
                 rel = os.path.relpath(os.path.join(root, name), self.folder).replace(os.sep, "/")
                 # lang/ goes into edugame-config.js, so the files themselves aren't needed.
-                if rel in GENERATED or rel in NOT_SHIPPED or rel == "edugame.json" or rel.startswith(("lang/", TRANSLATIONS + "/")):
+                if rel in GENERATED or rel in NOT_SHIPPED or rel == "edugame.json" or rel.startswith(("lang/", TRANSLATIONS + "/")) \
+                        or matches(rel, ["changes/*.md"]):       # the change notes (notes.py)
                     continue
                 # Files that belong to packages are only in the packages that list them.
                 only = self.data.get("package_files", [])
