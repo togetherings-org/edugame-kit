@@ -2,7 +2,7 @@
  *
  * It's only ever in the copy of a game that edugame.screens makes, for the game's screens page: never in a game's zip, nor in the game
  * on its website. It loads before edugame.js, and the game's own list (tests/screens.js) just after it. This page's address says
- * what to show: #screen=solved&theme=dark&lang=fr&text=larger
+ * what to show: #screen=solved&theme=dark&lang=fr&text=larger&words=long&small=yes
  *
  * It plays the real game from outside: it gives it a sample save, a fixed date, and the same "random" numbers every time, then
  * presses the game's own buttons and keys. Browser storage is a pretend one, kept in memory, so nobody's progress is touched. */
@@ -15,6 +15,35 @@
     if (at > 0) try { asked[p.slice(0, at)] = decodeURIComponent(p.slice(at + 1)); } catch (e) { /* not an address of ours */ }
   });
   var root = document.documentElement;
+
+  // Long words (pseudo-localization): every word about 40% longer, by doubling its vowels ("Plaay agaain"), to find text that won't
+  // fit in a language that needs more room. {names}, tags, and lone letters stay as they are. Not the content files' words.
+  function longer(text) {
+    if (typeof text === "object" && text) {
+      Object.keys(text).forEach(function (k) { text[k] = longer(text[k]); });
+      return text;
+    }
+    if (typeof text !== "string" || text.length < 3) return text;
+    return text.split(/(\{[^}]*\}|<[^>]*>|&\w+;)/).map(function (part, i) {
+      return i % 2 ? part : part.replace(/[^\s*]{3,}/g, function (word) {
+        var extra = Math.ceil(word.length * 0.4), vowels = (word.match(/[aeiouyàâäáãéèêëíîïóôöõúûùü]/gi) || []).length;
+        if (!vowels) return word;
+        return word.replace(/[aeiouyàâäáãéèêëíîïóôöõúûùü]/gi, function (v) {
+          var add = Math.ceil(extra / vowels);
+          extra -= add; vowels -= 1;
+          return v + new Array(add + 1).join(v.toLowerCase());
+        });
+      });
+    }).join("");
+  }
+  if (asked.words === "long") {
+    var kitWords = window.EDUGAME_KIT_WORDS || {};
+    Object.keys(config.strings || {}).forEach(function (code) {
+      var mine = config.strings[code], kit = kitWords[code] || {};
+      Object.keys(kit).forEach(function (k) { if (mine[k] === undefined) mine[k] = kit[k]; });
+      Object.keys(mine).forEach(function (k) { if (k.charAt(0) !== "_") mine[k] = longer(mine[k]); });
+    });
+  }
 
   // ------------------------------------------------------------- the screens
   function button(name) { return ".eg-" + name + "-button"; }
@@ -166,6 +195,38 @@
     return Promise.reject(new Error("a step the kit doesn't know: " + JSON.stringify(s)));
   }
 
+  // ----------------------------------------------------------- small buttons
+  // A box around anything to press that's under 44 pixels a side (WCAG 2.5.5), dashed under 24 (2.5.8). Links in a line of text don't count.
+  var PRESSED = "button,a[href],input:not([type=hidden]),select,textarea,summary,[role=button],[role=link],[role=checkbox],[role=radio]";
+  function small() {
+    var layer = document.createElement("div"), last = "";
+    layer.id = "edugame-screens-small";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;z-index:2147483647;pointer-events:none";
+    document.body.appendChild(layer);
+    setInterval(function () {
+      var found = [];
+      Array.prototype.forEach.call(document.querySelectorAll(PRESSED), function (el) {
+        var label = el.tagName === "INPUT" && el.closest && el.closest("label"), r = (label || el).getBoundingClientRect();
+        if (!r.width || !r.height || getComputedStyle(el).visibility === "hidden") return;
+        if (el.tagName === "A" && getComputedStyle(el).display === "inline") return;
+        if (r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) return;
+        var side = Math.round(Math.min(r.width, r.height));
+        if (side < 44) found.push([Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), side]);
+      });
+      if (JSON.stringify(found) === last) return;
+      last = JSON.stringify(found);
+      layer.innerHTML = "";
+      found.forEach(function (f) {
+        var b = document.createElement("div");
+        b.style.cssText = "position:absolute;box-sizing:border-box;left:" + (f[0] - 3) + "px;top:" + (f[1] - 3) + "px;width:" + (f[2] + 6) +
+          "px;height:" + (f[3] + 6) + "px;border:3px " + (f[4] < 24 ? "dashed" : "solid") + " #e5007d;box-shadow:0 0 0 1px #fff";
+        layer.appendChild(b);
+      });
+      tell({ small: found.length, tiny: found.filter(function (f) { return f[4] < 24; }).length });
+    }, 300);
+  }
+
   // ------------------------------------------------------------------ going
   function tell(what) {
     what.edugameScreens = true;
@@ -176,8 +237,11 @@
     root.setAttribute("data-screen-error", why);
     tell({ error: why, screens: list() });
   }
+  window.addEventListener("error", function (e) { if (e.message) tell({ problem: e.message }); });
+  window.addEventListener("unhandledrejection", function (e) { tell({ problem: String((e.reason && e.reason.message) || e.reason) }); });
   document.addEventListener("DOMContentLoaded", function () {
     var s;
+    if (asked.small) small();
     try { s = screen(); if (s.setup) s.setup(context()); } catch (e) { return failed(e); }
     window.EduGame.ready().then(function () {
       if (asked.screen && asked.screen !== s.id) throw new Error("there's no screen called " + asked.screen);

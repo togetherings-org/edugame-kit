@@ -13,6 +13,8 @@ html, body { height: 100%; }
 body { margin: 0; display: flex; flex-direction: column; background: #14171b; color: #eef1f4; font: 15px/1.3 system-ui, sans-serif; }
 #bar { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 8px 12px; align-items: center; flex: none; max-height: 45%; overflow: auto; }
 #bar h1 { font-size: 1rem; margin: 0; }
+fieldset, #tools { display: flex; }
+#tools { flex-wrap: wrap; gap: 8px 18px; }
 fieldset { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; border: 0; margin: 0; padding: 0; min-width: 0; }
 legend { float: left; margin-right: 6px; padding: 0; color: #b9c3cf; }
 button, select, a.back { font: inherit; min-height: 40px; padding: 6px 12px; border-radius: 9px; border: 1.5px solid #778391; background: #232930; color: inherit; cursor: pointer; white-space: nowrap; max-width: 100%; }
@@ -24,12 +26,22 @@ label select { color: #eef1f4; }
 #say { margin: 0; color: #b9c3cf; }
 #say.bad { color: #ffb4a8; }
 #room { flex: 1; min-height: 0; position: relative; overflow: hidden; background: #0b0d10; }
-iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; background: #fff; box-shadow: 0 0 0 1px #5b6672; }
+#room.many { overflow: auto; }
+#cells { display: flex; justify-content: center; align-items: center; height: 100%; }
+.themes #cells { gap: 12px; }
+.many #cells { flex-wrap: wrap; align-items: flex-start; gap: 18px 14px; height: auto; padding: 14px; }
+.cell { flex: none; }
+.cell > button, .cell > p { display: block; margin: 0 0 5px; min-height: 0; padding: 4px 9px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.frame { position: relative; overflow: hidden; outline: 1px solid #5b6672; }
+.many .frame { cursor: pointer; }
+.many iframe { pointer-events: none; }
+iframe { border: 0; display: block; position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #fff; }
 [hidden] { display: none !important; }
 @media (max-width: 760px) {
   #bar { flex-wrap: nowrap; overflow-x: auto; }
   fieldset { flex-wrap: nowrap; flex: none; }
   #bar > * { flex: none; }
+  #tools { flex-wrap: nowrap; }
   #size-part { display: none; }
 }
 </style>
@@ -44,11 +56,27 @@ iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; b
   <label id="lang-part">Language <select id="lang"></select></label>
   <label>Text size <select id="text"></select></label>
   <label id="size-part">Screen size <select id="size"></select></label>
-  <button type="button" id="again">Start this screen again</button>
+  <label>Show <select id="view"></select></label>
+  <button type="button" id="more" aria-expanded="false" aria-controls="tools">More tools</button>
+  <span id="tools" hidden>
+  <label>Words <select id="words"></select></label>
+  <label>Color vision <select id="sees"></select></label>
+  <label><input type="checkbox" id="small"> Small buttons</label>
+  </span>
+  <button type="button" id="again">Start again</button>
   <button type="button" id="copy">Copy link</button>
+  <a class="back" id="report" target="_blank" rel="noopener" href="#" hidden>Report a problem</a>
   <p id="say" role="status"></p>
 </div>
-<div id="room"></div>
+<div id="room"><div id="cells"></div></div>
+<!-- How colors look with each kind of color blindness: Machado, Oliveira, and Fernandes (2009), at full strength, in linear RGB. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="sees-protanopia"><feColorMatrix values="0.152286 1.052583 -0.204868 0 0  0.114503 0.786281 0.099216 0 0  -0.003882 -0.048116 1.051998 0 0  0 0 0 1 0"/></filter>
+  <filter id="sees-deuteranopia"><feColorMatrix values="0.367322 0.860646 -0.227968 0 0  0.280085 0.672501 0.047413 0 0  -0.011820 0.042940 0.968881 0 0  0 0 0 1 0"/></filter>
+  <filter id="sees-tritanopia"><feColorMatrix values="1.255528 -0.076749 -0.178779 0 0  -0.078411 0.930809 0.147602 0 0  0.004733 0.691367 0.303900 0 0  0 0 0 1 0"/></filter>
+  <filter id="sees-achromatopsia"><feColorMatrix type="saturate" values="0"/></filter>
+</svg>
+{report}
 <script>window.SCREENS = {data};</script>
 <script>
 (function () {
@@ -56,8 +84,11 @@ iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; b
   var SCREENS = window.SCREENS, $ = function (id) { return document.getElementById(id); };
   // Width and height in CSS pixels, as in edugame/screens.py
   var SIZES = SCREENS.sizes;
-  var now = { screen: "", theme: "light", lang: SCREENS.languages[0].code, text: "normal", size: "full", package: SCREENS.packages[0].id };
-  var listed = "", frame = null;
+  var now = { screen: "", theme: "light", lang: SCREENS.languages[0].code, text: "normal", size: "full", package: SCREENS.packages[0].id,
+              view: "one", words: "normal", sees: "all", small: "" };
+  // The choices that are left out of the address while nobody has changed them
+  var USUAL = { view: "one", words: "normal", sees: "all", small: "" };
+  var listed = "", screens = [], cells = [], errors = [];
 
   function choices(id, pairs) {
     pairs.forEach(function (p) {
@@ -68,7 +99,7 @@ iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; b
     $(id).addEventListener("change", function () {
       now[id] = $(id).value;
       if (id === "package") { now.screen = ""; listed = ""; }
-      if (id === "size") { remember(); place(); } else open();
+      if (id === "size" || id === "sees") { remember(); place(); } else open();
     });
   }
   function buttons(id, pairs) {
@@ -77,20 +108,25 @@ iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; b
     pairs.forEach(function (p) {
       var b = document.createElement("button");
       b.type = "button"; b.value = p[0]; b.textContent = p[1];
-      b.addEventListener("click", function () { now[id] = p[0]; open(); });
+      b.addEventListener("click", function () {
+        now[id] = p[0];
+        if (id === "screen" && now.view === "every") now.view = "one";
+        open();
+      });
       box.appendChild(b);
     });
   }
   function mark() {
     ["screen", "theme"].forEach(function (id) {
       Array.prototype.forEach.call(document.querySelectorAll("#" + id + " button"), function (b) {
-        b.setAttribute("aria-pressed", String(b.value === now[id]));
+        b.setAttribute("aria-pressed", String(b.value === now[id] && !(id === "screen" && now.view === "every") && !(id === "theme" && now.view === "themes")));
       });
     });
-    ["lang", "text", "size", "package"].forEach(function (id) { $(id).value = now[id]; });
+    ["lang", "text", "size", "package", "view", "words", "sees"].forEach(function (id) { $(id).value = now[id]; });
+    $("small").checked = !!now.small;
   }
   function address(keys) {
-    return "#" + keys.filter(function (k) { return now[k]; }).map(function (k) { return k + "=" + encodeURIComponent(now[k]); }).join("&");
+    return "#" + keys.filter(function (k) { return now[k] && now[k] !== USUAL[k]; }).map(function (k) { return k + "=" + encodeURIComponent(now[k]); }).join("&");
   }
   function read() {
     location.hash.slice(1).split("&").forEach(function (p) {
@@ -102,48 +138,111 @@ iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; b
     if (!known(SCREENS.packages, now.package)) now.package = SCREENS.packages[0].id;
     if (now.size !== "full" && !SIZES[now.size]) now.size = "full";
     if (now.theme !== "dark") now.theme = "light";
+    if (["themes", "every"].indexOf(now.view) < 0) now.view = "one";
+    if (now.words !== "long") now.words = "normal";
+    if (!document.getElementById("sees-" + now.sees)) now.sees = "all";
     if (now.text !== "larger" && now.text !== "largest") now.text = "normal";
   }
+  var KEYS = ["package", "screen", "theme", "lang", "text", "size", "view", "words", "sees", "small"];
   function remember() {
-    try { history.replaceState(null, "", address(["package", "screen", "theme", "lang", "text", "size"])); } catch (e) { /* a file:// page */ }
+    try { history.replaceState(null, "", address(KEYS)); } catch (e) { /* a file:// page */ }
     mark();
   }
   function say(text, bad) { $("say").textContent = text; $("say").className = bad ? "bad" : ""; }
 
-  /** The game's frame: as big as the window, or a device's size, shrunk when it doesn't fit here. */
+  /** Each frame is as big as the window or a device, and shrunk to fit its place here. */
   function place() {
-    if (!frame) return;
-    var room = $("room"), w = room.clientWidth, h = room.clientHeight, size = SIZES[now.size];
-    var width = size ? size[1] : w, height = size ? size[2] : h, scale = Math.min(1, w / width, h / height);
-    frame.style.width = width + "px";
-    frame.style.height = height + "px";
-    frame.style.transform = "scale(" + scale + ")";
-    frame.style.left = Math.max(0, (w - width * scale) / 2) + "px";
-    frame.style.top = Math.max(0, (h - height * scale) / 2) + "px";
+    var room = $("room"), w = room.clientWidth, h = room.clientHeight, size = SIZES[now.size], many = now.view === "every", two = now.view === "themes";
+    var width = size ? size[1] : two && w >= 1200 ? Math.floor(w / 2) - 6 : w, height = size ? size[2] : two ? h - 34 : h;
+    var wide = many ? Math.min(300, w - 28) : two ? w / 2 - 6 : w, tall = many ? 340 : two ? h - 34 : h;
+    var scale = Math.min(1, wide / width, tall / height);
+    room.style.filter = now.sees === "all" ? "" : "url(#sees-" + now.sees + ")";
+    cells.forEach(function (c) {
+      c.box.style.width = Math.floor(width * scale) + "px";
+      c.box.style.height = Math.floor(height * scale) + "px";
+      c.el.style.width = c.box.style.width;
+      c.frame.style.width = width + "px";
+      c.frame.style.height = height + "px";
+      c.frame.style.transform = "scale(" + scale + ")";
+    });
   }
-  /** A new frame each time, so a screen always starts afresh, even the same one again. */
+  function frameAddress(screen, theme) {
+    var pkg = SCREENS.packages.filter(function (p) { return p.id === now.package; })[0], was = [now.screen, now.theme];
+    now.screen = screen; now.theme = theme;
+    var out = pkg.folder + "/" + SCREENS.entry + address(["screen", "theme", "lang", "text", "words", "small"]);
+    now.screen = was[0]; now.theme = was[1];
+    return out;
+  }
+  function addCell(screen, theme, label, press) {
+    var c = { el: document.createElement("div"), box: document.createElement("div"), frame: document.createElement("iframe"),
+              src: frameAddress(screen, theme), state: "waiting", small: 0, tiny: 0 };
+    c.el.className = "cell"; c.box.className = "frame";
+    c.frame.title = SCREENS.title + (label ? ": " + label : "");
+    if (label) {
+      var name = document.createElement(press ? "button" : "p");
+      name.textContent = label;
+      if (press) { name.type = "button"; name.addEventListener("click", press); c.box.addEventListener("click", press); c.frame.tabIndex = -1; }
+      c.el.appendChild(name);
+    }
+    c.box.appendChild(c.frame);
+    c.el.appendChild(c.box);
+    $("cells").appendChild(c.el);
+    cells.push(c);
+  }
+  /** Starts the next frames, three at a time, so a phone or an old laptop can keep up. */
+  function next() {
+    var busy = cells.filter(function (c) { return c.state === "opening"; }).length;
+    cells.forEach(function (c) {
+      if (c.state !== "waiting" || busy >= 3) return;
+      busy += 1; c.state = "opening"; c.frame.src = c.src;
+    });
+  }
+  function tellHow() {
+    var left = cells.filter(function (c) { return c.state === "waiting" || c.state === "opening"; }).length;
+    var wrong = cells.filter(function (c) { return c.wrong; })[0], count = 0, tiny = 0;
+    cells.forEach(function (c) { count += c.small; tiny += c.tiny; });
+    if (wrong) say((wrong.frame.title.split(": ")[1] || "This screen") + " didn't open: " + wrong.wrong, true);
+    else if (left) say(cells.length > 2 ? "Opened " + (cells.length - left) + " of " + cells.length : "Opening…");
+    else if (errors.length) say("The game had an error: " + errors[errors.length - 1], true);
+    else if (now.small) say(count ? count + " smaller than 44 pixels a side" + (tiny ? ", " + tiny + " of them under 24 (dashed)" : "") : "No small buttons here.");
+    else say("");
+  }
+  /** New frames each time, so a screen always starts afresh, even the same one again. */
   function open() {
-    var pkg = SCREENS.packages.filter(function (p) { return p.id === now.package; })[0];
-    if (frame) $("room").removeChild(frame);
-    frame = document.createElement("iframe");
-    frame.id = "game"; frame.title = SCREENS.title;
-    frame.src = pkg.folder + "/" + SCREENS.entry + address(["screen", "theme", "lang", "text"]);
-    $("room").appendChild(frame);
+    $("cells").innerHTML = "";
+    cells = []; errors = [];
+    $("room").className = now.view === "every" && screens.length ? "many" : now.view === "themes" ? "themes" : "";
+    if (now.view === "themes") {
+      addCell(now.screen, "light", "Light");
+      addCell(now.screen, "dark", "Dark");
+    } else if (now.view === "every" && screens.length) {
+      screens.forEach(function (s) {
+        addCell(s.id, now.theme, s.name, function () { now.screen = s.id; now.view = "one"; open(); });
+      });
+    } else addCell(now.screen, now.theme);      // (every screen: the first one says what the others are)
+    cells[0].frame.id = "game";
     place();
-    say("Opening…");
     remember();
+    next();
+    tellHow();
   }
   window.addEventListener("message", function (e) {
-    if (!frame || e.source !== frame.contentWindow || !e.data || !e.data.edugameScreens) return;
-    var text = JSON.stringify(e.data.screens);
+    var d = e.data, c = cells.filter(function (x) { return x.frame.contentWindow && e.source === x.frame.contentWindow; })[0];
+    if (!c || !d || !d.edugameScreens) return;
+    if (d.problem) { errors = errors.concat(d.problem).slice(-5); return tellHow(); }
+    if (d.small !== undefined) { c.small = d.small; c.tiny = d.tiny; return tellHow(); }
+    var text = JSON.stringify(d.screens);
     if (text !== listed) {
-      listed = text;
-      buttons("screen", e.data.screens.map(function (s) { return [s.id, s.name]; }));
+      listed = text; screens = d.screens;
+      buttons("screen", screens.map(function (s) { return [s.id, s.name]; }));
     }
-    if (e.data.error) say("This screen didn't open: " + e.data.error, true);
-    else { now.screen = e.data.shown; say(""); }
+    c.state = "done"; c.wrong = d.error || "";
+    if (d.shown && now.view !== "every") now.screen = d.shown;
+    if (now.view === "every" && $("room").className !== "many" && screens.length) return open();
     remember();
     place();
+    next();
+    tellHow();
   });
   window.addEventListener("resize", place);
   window.addEventListener("hashchange", function () { read(); open(); });
@@ -154,6 +253,24 @@ iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; b
     navigator.clipboard.writeText(location.href).then(function () { say("Link copied."); }, no);
   });
 
+  function tools(show) { $("tools").hidden = !show; $("more").setAttribute("aria-expanded", String(show)); place(); }
+  $("more").addEventListener("click", function () { tools($("tools").hidden); });
+  $("small").addEventListener("change", function () { now.small = this.checked ? "yes" : ""; open(); });
+  // The link is made as it's pressed, with what the page shows then. GitHub shows it all before anything is sent.
+  if (window.EduGameReport) {
+    $("report").hidden = false;
+    $("report").addEventListener("click", function () {
+      var R = window.EduGameReport, pkg = now.package === "game" ? "" : ", " + now.package;
+      this.href = R.address(R.write([["Game", SCREENS.title + pkg + " " + R.where.version], ["Edugame Kit", R.where.kit], ["Screen", location.href],
+        ["Window", window.innerWidth + " × " + window.innerHeight], ["Browser", navigator.userAgent], ["Errors", errors.join("\n- ") || "none"]]),
+      { game: SCREENS.title + pkg, device: navigator.userAgent, language: now.lang });
+    });
+  }
+
+  choices("view", [["one", "One screen"], ["themes", "Light and dark"], ["every", "Every screen"]]);
+  choices("words", [["normal", "Normal"], ["long", "40% longer"]]);
+  choices("sees", [["all", "All colors"], ["protanopia", "No red (protanopia)"], ["deuteranopia", "No green (deuteranopia)"],
+    ["tritanopia", "No blue (tritanopia)"], ["achromatopsia", "No color (achromatopsia)"]]);
   buttons("theme", [["light", "Light"], ["dark", "Dark"]]);
   choices("lang", SCREENS.languages.map(function (l) { return [l.code, l.name]; }));
   choices("text", [["normal", "Normal"], ["larger", "Larger"], ["largest", "Largest"]]);
@@ -166,6 +283,7 @@ iframe { border: 0; display: block; position: absolute; transform-origin: 0 0; b
   $("back").hidden = !SCREENS.site;
   read();
   open();
+  if (now.words !== "normal" || now.sees !== "all" || now.small) tools(true);
 })();
 </script>
 </body>

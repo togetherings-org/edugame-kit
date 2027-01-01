@@ -112,6 +112,7 @@ acronyms (Kolibri, RACHEL) are fine, and a game lists its own names in `_names` 
 | `content` | no | Folders of content JSON, loaded when needed: `["lessons", "maps"]`. |
 | `completes` | no | `false` for a game that never finishes, like a daily puzzle: Kolibri shows no progress for it. A package can have its own ([HELPER.md](HELPER.md#games-that-never-finish)). |
 | `pages.screens` | no | `true` for a page on the game's website with every screen of the game, one button away ([SCREENS.md](SCREENS.md)). |
+| `pages.report` | no | `false` for no "Report a problem" on the game's website, or its form and email address ([REPORTS.md](REPORTS.md)). |
 | `icon_wide` | no | The game's own wide (16:9) picture for Kolibri, an SVG. A package can have one too ([ICONS.md](ICONS.md#your-own-wide-pictures)). |
 | `translations` | no | Which parts of a lesson written for each language go in the spreadsheets for translators ([LANGUAGES.md](LANGUAGES.md#editions-in-the-spreadsheets)). |
 | `fonts` | no | `{"text": "atkinson"}` for text in a font made for reading, inside the game, and `"mono": true` for one with letters of equal width ([FONTS.md](FONTS.md)). Without it, the device's own font. |

@@ -26,12 +26,16 @@ from edugame import project as projects, review  # noqa: E402
 RUNTIME = os.path.join(ROOT, "edugame", "runtime", "edugame.js")
 OUT = os.path.join(ROOT, "docs", "translations")
 FILE = "edugame/runtime/edugame.js"
+#: The words that are only on games' websites ("Report a problem")
+REPORT = "edugame/runtime/report.js"
 GAMES = ("edugame/templates/saved", "edugame/templates/scored", "examples/memory-match", "examples/number-hunt", "examples/quick-sums")
 PAIR = re.compile(r'"(kit\.[^"]+)":\s*("(?:[^"\\]|\\.)*")')
 NOTES = {
     "kit.keys_help": "The keys that open the panel, not words: leave it as it is.",
     "kit.keys_help_does": "What the ? key does, in the list of keys.",
     "kit.save_newer": "For someone whose progress was saved by a newer version of the game.",
+    "kit.report_zip": "One of the answers to \"Where did it happen?\"",
+    "kit.report_else": "One of the answers to \"Where did it happen?\"",
     "kit.screens": "The last link under \"Download {game}\" on a game's website, to a page for looking at each part of the game without playing it.",
     "kit.views": "At the bottom of a game's page on the website. {n} is a number.",
     "kit.views_stats": "A link, after \"Views for this page: 1,234\". {name} is the counter's name.",
@@ -84,6 +88,11 @@ def rows(code):
         out.append(review.draft_row(FILE, drafts(text)[code]))
     for key, value in english.items():
         out.append([FILE, key, value, now.get(key, ""), "", NOTES.get(key, "In every game: the header, Options, About, and other panels.")])
+    with open(os.path.join(ROOT, *REPORT.split("/")), encoding="utf-8") as f:
+        text = f.read()
+    now = inherited(text, code, lambda c: words(text, c))
+    for key, value in words(text, "en").items():
+        out.append([REPORT, key, value, now.get(key, ""), "", NOTES.get(key, "In the \"Report a problem\" panel on games' websites.")])
     for group, terms in names["en"].items():
         for term in terms:
             out.append([FILE, "_names [%s]" % term, term, named.get(term, ""), "", review.NAME_NOTE % group])

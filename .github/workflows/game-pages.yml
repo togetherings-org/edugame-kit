@@ -45,6 +45,8 @@ jobs:
       - name: Build the site
         env:
           GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+          EDUGAME_ISSUE_FORM: ${{ vars.EDUGAME_ISSUE_FORM }}
+          EDUGAME_REPORT_EMAIL: ${{ vars.EDUGAME_REPORT_EMAIL }}
         run: edugame pages "${{ inputs.folder }}" -o _site --repo "${{ github.repository }}"
       - uses: actions/upload-pages-artifact@v5
         with:

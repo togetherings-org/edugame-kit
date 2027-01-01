@@ -18,6 +18,7 @@ import re
 import shutil
 import sys
 import tempfile
+import urllib.parse
 import threading
 
 from playwright.sync_api import expect, sync_playwright
@@ -90,6 +91,30 @@ def check_never_finishes(page):
         shutil.rmtree(work, ignore_errors=True)
 
 
+def check_report(page, base):
+    """Report a problem: in About and under Download; the details shown are the ones in the link."""
+    def shared():
+        link = urllib.parse.urlparse(page.locator(".eg-report-go").get_attribute("href"))
+        assert (link.netloc, link.path) == ("github.com", "/example/number-hunt/issues/new")
+        text = page.locator(".eg-report-text").text_content()
+        assert text in urllib.parse.parse_qs(link.query)["body"][0]
+        return text
+    page.goto(base + "?lang=en")
+    page.locator(".eg-get .eg-report-link").wait_for()
+    page.evaluate("setTimeout(function () { throw new Error('test fault'); }, 0)")
+    page.locator(".eg-about-button").click()
+    page.locator(".eg-about .eg-report-link").click()
+    expect(page.locator(".eg-overlay")).to_have_count(1)                  # About closed
+    page.wait_for_function("/Saved progress: read/.test(document.querySelector('.eg-report-text').textContent)")
+    text = shared()
+    for part in ("Game: Number Hunt ", "Edugame Kit: ", "Language: en", "Browser: ", "test fault"):
+        assert part in text, (part, text)
+    page.select_option("#eg-report-where", "kolibri")                     # elsewhere: none of this browser's details
+    assert "In Kolibri" in shared() and "Browser: " not in shared()
+    page.keyboard.press("Escape")
+    expect(page.locator(".eg-report")).to_have_count(0)
+
+
 def check_screens(browser):
     """The screens page: each screen opens, its choices are in its address, nothing is saved, and --check finds a bad one."""
     work = tempfile.mkdtemp()
@@ -119,7 +144,30 @@ def check_screens(browser):
         other = context.new_page()
         other.goto(page.url)                                                    # the address opens the same thing
         other.frame_locator("#game").locator("html[data-screen=found][data-theme=dark][lang=fr]").wait_for(state="attached")
-        assert not errors, errors
+        # Every screen in a grid, then the one pressed; light and dark; long words, small buttons, and color blindness
+        page.select_option("#view", "every")
+        page.wait_for_function("document.querySelectorAll('.cell').length === 8 && !document.getElementById('say').textContent", timeout=60000)
+        page.locator(".cell > button", has_text="Playing").click()
+        page.frame_locator("#game").locator("html[data-screen=playing]").wait_for(state="attached")
+        page.select_option("#view", "themes")
+        for n, theme in enumerate(("light", "dark")):
+            page.frame_locator("iframe >> nth=%d" % n).locator("html[data-screen=playing][data-theme=%s]" % theme).wait_for(state="attached")
+        page.select_option("#view", "one")
+        page.select_option("#lang", "en")
+        page.locator("#screen button[value=start]").click()
+        page.locator("#more").click()
+        page.select_option("#words", "long")
+        page.locator("#small").check()
+        game = page.frame_locator("#game")
+        game.locator("html[data-screen=start]").wait_for(state="attached")
+        expect(game.locator("#btn-start")).to_have_text("Staaart")
+        page.select_option("#sees", "tritanopia")
+        assert "tritanopia" in page.evaluate("getComputedStyle(document.getElementById('room')).filter")
+        for choice in ("words=long", "small=yes", "sees=tritanopia"):
+            assert choice in page.url, page.url
+        assert page.evaluate("JSON.stringify(Object.entries(localStorage).sort())") == before
+        check_report(page, base)
+        assert not [e for e in errors if "test fault" not in str(e)], errors       # (check_report makes that one)
         context.close()
         server.shutdown()
     finally:

@@ -4,6 +4,7 @@ edugame screens: every screen of a game, each one button away, in each theme, la
     edugame screens my-game                     opens the page in your browser
     edugame screens my-game --out DIR           puts it in a folder instead, to share
     edugame screens my-game --check             opens every screen at every size, and fails if one doesn't fit or has an error
+    edugame screens my-game --check --long-words        the same, with every word about 40% longer
 
 The game here is a copy, with runtime/screens.js and the game's own tests/screens.js added: no zip has them, nor does the game on
 its website. With "pages": {"screens": true} in edugame.json, the game's website has the page too, at screens/ (pages.py).
@@ -19,7 +20,7 @@ import shutil
 import tempfile
 import threading
 
-from . import build
+from . import build, review
 
 #: The game's own screens, in its folder. Never in the zip (the tests folder isn't part of a game).
 LIST = "tests/screens.js"
@@ -57,7 +58,10 @@ def _copy(project, folder):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as f:
             f.write(data)
-    shutil.copy(os.path.join(build.RUNTIME, "screens.js"), os.path.join(folder, "edugame-screens.js"))
+    with open(os.path.join(build.RUNTIME, "screens.js"), encoding="utf-8") as f:
+        script = f.read()
+    with open(os.path.join(folder, "edugame-screens.js"), "w", encoding="utf-8") as f:     # the kit's words, for long words
+        f.write("window.EDUGAME_KIT_WORDS = %s;\n%s" % (json.dumps({c: review.kit_words_in(c) for c in project.languages}, ensure_ascii=False), script))
     own = os.path.join(project.folder, *LIST.split("/"))
     if os.path.isfile(own):
         shutil.copy(own, os.path.join(folder, "edugame-screens-own.js"))
@@ -75,8 +79,9 @@ def _copy(project, folder):
         f.write(html[:at.start()] + added + html[at.start():])
 
 
-def make(project, folder, package=None, site=False):
-    """Writes the screens page into `folder` (index.html, and the game's copies beside it)."""
+def make(project, folder, package=None, site=False, report=None):
+    """Writes the screens page into `folder` (index.html, and the game's copies beside it). ``report``: pages.report_config(), for
+    the page's "Report a problem"."""
     os.makedirs(folder, exist_ok=True)
     packages = []
     for pid in chosen_packages(project, package):
@@ -88,10 +93,15 @@ def make(project, folder, package=None, site=False):
     codes = [c for c in project.languages]
     names = [{"code": c, "name": ((project.strings.get(c) or {}).get("_language") or {}).get("name") or c} for c in codes]
     data = {"title": project.title, "entry": project.entry, "languages": names, "packages": packages, "sizes": SIZES, "site": site}
+    script = ""
+    if report:
+        script = "<script>window.EDUGAME_REPORT = %s;</script>\n<script src=\"edugame-report.js\"></script>" % json.dumps(
+            dict(report, screens=True), ensure_ascii=False).replace("</", "<\\/")
+        shutil.copy(os.path.join(build.RUNTIME, "report.js"), os.path.join(folder, "edugame-report.js"))
     with open(os.path.join(build.RUNTIME, "screens.html"), encoding="utf-8") as f:
         page = f.read()
     title = project.title.replace("&", "&amp;").replace("<", "&lt;")
-    page = page.replace("{title}", title).replace("{data}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
+    page = page.replace("{title}", title).replace("{report}", script).replace("{data}", json.dumps(data, ensure_ascii=False).replace("</", "<\\/"))
     with open(os.path.join(folder, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     return [p["folder"] for p in packages]
@@ -114,8 +124,8 @@ def address(base, folder, entry="index.html", **asked):
     return base + folder + "/" + entry + "#" + "&".join("%s=%s" % pair for pair in asked.items())
 
 
-def check(project, folder, folders, shots=None, say=print):
-    """Opens every screen in each theme, language, and size. Returns what's wrong, as a list."""
+def check(project, folder, folders, shots=None, say=print, long_words=False):
+    """Opens every screen in each theme, language, and size (with long words, if asked). Returns what's wrong, as a list."""
     from playwright.sync_api import TimeoutError as TooLong, sync_playwright
 
     problems, seen = [], 0
@@ -141,7 +151,8 @@ def check(project, folder, folders, shots=None, say=print):
                             for lang in languages:
                                 what[0] = "-".join(([name[len("game-"):]] if name != "game" else []) + [s["id"], size, theme, lang])
                                 page.goto("about:blank")
-                                page.goto(address(base, name, project.entry, screen=s["id"], theme=theme, lang=lang))
+                                page.goto(address(base, name, project.entry, screen=s["id"], theme=theme, lang=lang,
+                                                  **({"words": "long"} if long_words else {})))
                                 seen += 1
                                 try:
                                     page.locator("html[data-screen], html[data-screen-error]").wait_for(timeout=30000)
@@ -167,7 +178,7 @@ def check(project, folder, folders, shots=None, say=print):
     return problems
 
 
-def run(project, out=None, do_check=False, shots=None, port=0, package=None, browser=True):
+def run(project, out=None, do_check=False, shots=None, port=0, package=None, browser=True, long_words=False):
     """The `edugame screens` command. Returns its exit code."""
     folder = out or tempfile.mkdtemp(prefix="edugame-screens-")
     folders = make(project, folder, package)
@@ -176,7 +187,7 @@ def run(project, out=None, do_check=False, shots=None, port=0, package=None, bro
         return 0
     try:
         if do_check:
-            problems = check(project, folder, folders, shots)
+            problems = check(project, folder, folders, shots, long_words=long_words)
             for x in problems:
                 print("  " + x)
             print("%d problem(s)." % len(problems) if problems else "Every screen opens and fits.")

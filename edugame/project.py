@@ -785,7 +785,7 @@ def _check_pages(data, folder, problems):
     which named the standalone copy before 0.3.12, is still allowed: the copy is always <game>-standalone-<version>.zip.)"""
     cfg = data.get("pages", {})
     if not isinstance(cfg, dict) or not isinstance(cfg.get("goatcounter", ""), str) \
-            or [k for k in cfg if k not in ("goatcounter", "menu", "front", "screens")]:
+            or [k for k in cfg if k not in ("goatcounter", "menu", "front", "screens", "report")]:
         problems.append('pages must be like {"goatcounter": "your-code", "menu": {"page": "menu.html"}} or '
                         '{"front": {...}} (for the site only).')
         return
@@ -796,6 +796,12 @@ def _check_pages(data, folder, problems):
     if not isinstance(shows, bool) and not (isinstance(shows, dict) and list(shows) == ["packages"] and isinstance(shows["packages"], list)
                                             and shows["packages"] and all(x in ids for x in shows["packages"])):
         problems.append('pages.screens must be true, or {"packages": ["lesson-01"]} naming some of the game\'s packages (docs/SCREENS.md).')
+    report = cfg.get("report", True)
+    if not isinstance(report, bool) and not (isinstance(report, dict) and report and all(
+            k in ("form", "email") and isinstance(v, str) for k, v in report.items())
+            and re.match(r"^[\w.-]+\.ya?ml$", report.get("form", "a.yml")) and re.match(r"^[^@\s?&]+@[^@\s?&]+\.[^@\s?&]+$", report.get("email", "a@b.c"))):
+        problems.append('pages.report must be false (no "Report a problem" on the website), or like {"form": "problem.yml", '
+                        '"email": "us@example.org"} (docs/REPORTS.md).')
     menu = cfg.get("menu")
     if menu is None:
         return

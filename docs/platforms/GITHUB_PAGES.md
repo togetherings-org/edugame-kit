@@ -56,6 +56,10 @@ The kit publishes one of its own examples this way: Number Hunt, at
 With `"pages": {"screens": true}`, the site also has a page at `screens/` where anyone can look at each part of the game without
 playing through it, and "Download {game}" ends with a link to it: [SCREENS.md](../SCREENS.md).
 
+### Report a problem
+
+About and "Download {game}" have a **Report a problem** link, which opens an issue on GitHub with the details filled in: [REPORTS.md](../REPORTS.md).
+
 ## Setting it up for a game's repository
 
 1. Make the repository with the game folder at its top (`edugame.json`, `index.html`, `lang/` ...).

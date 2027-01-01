@@ -50,7 +50,7 @@ import re
 import shutil
 from xml.sax.saxutils import escape, quoteattr
 
-from . import build, look, platforms, screens
+from . import __version__, build, look, platforms, screens
 
 GOATCOUNTER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,49}$")
 
@@ -84,6 +84,54 @@ def tracker(code, events=True):
                 '  })();\n'
                 '</script>\n')
     return out
+
+
+#: "Report a problem", at the top of the website (docs/REPORTS.md)
+REPORT_FILE = "edugame-report.js"
+EMAIL_RE = re.compile(r"^[^@\s?&]+@[^@\s?&]+\.[^@\s?&]+$")
+FORM_RE = re.compile(r"^[\w.-]+\.ya?ml$")
+
+
+def report_config(project, repo):
+    """Where "Report a problem" sends people: None when the website has none (no --repo, or "pages": {"report": false}).
+    The form and the email are in edugame.json, or for every game at once in EDUGAME_ISSUE_FORM and EDUGAME_REPORT_EMAIL (the
+    workflow sets them from GitHub's variables of those names)."""
+    given = (project.data.get("pages") or {}).get("report", True)
+    if not repo or given is False:
+        return None
+    given = given if isinstance(given, dict) else {}
+    form = given.get("form") or os.environ.get("EDUGAME_ISSUE_FORM") or None
+    email = given.get("email") or os.environ.get("EDUGAME_REPORT_EMAIL") or None
+    if form and not FORM_RE.match(form):
+        raise ValueError("EDUGAME_ISSUE_FORM is a form's file name in .github/ISSUE_TEMPLATE, like problem.yml.")
+    if email and not EMAIL_RE.match(email):
+        raise ValueError("EDUGAME_REPORT_EMAIL must be an email address.")
+    return {"repo": repo, "form": form, "email": email, "title": project.title, "id": project.id, "version": project.version,
+            "kit": __version__}
+
+
+def add_report(site, config):
+    """Puts the script at the top of a finished site, and loads it on every page with the save helper, before any other script, so
+    it sees their errors. The screens page has a link of its own."""
+    with open(os.path.join(build.RUNTIME, "report.js"), encoding="utf-8") as f:
+        script = f.read()
+    _write(os.path.join(site, REPORT_FILE),
+           ("window.EDUGAME_REPORT = %s;\n%s" % (json.dumps(config, ensure_ascii=False, sort_keys=True), script)).encode("utf-8"))
+    for root, folders, names in os.walk(site):
+        if root == site:
+            folders[:] = [f for f in folders if f != "screens"]
+        for name in names:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(root, name)
+            with open(path, encoding="utf-8") as f:
+                html = f.read()
+            if not screens.HELPER_TAG.search(html):
+                continue
+            at = re.search(r"<script\b", html).start()
+            src = os.path.relpath(os.path.join(site, REPORT_FILE), root).replace(os.sep, "/")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(html[:at] + '<script src="%s"></script>\n' % src + html[at:])
 
 
 def views(code):
@@ -346,8 +394,11 @@ def build_pages(project, target, goatcounter=None, repo=None, events=True):
     work = tempfile.mkdtemp(prefix="edugame-pages-")
     try:
         _build_pages(project, os.path.join(work, "site"), code, counter, repo)
+        report = report_config(project, repo)
+        if report:
+            add_report(os.path.join(work, "site"), report)
         if screens.settings(project) is not None:
-            screens.make(project, os.path.join(work, "site", "screens"), site=True)     # linked from "Download {game}" (site_links)
+            screens.make(project, os.path.join(work, "site", "screens"), site=True, report=report)     # linked from "Download {game}" (site_links)
         shutil.move(os.path.join(work, "site"), target)
     finally:
         shutil.rmtree(work, ignore_errors=True)

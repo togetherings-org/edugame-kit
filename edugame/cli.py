@@ -618,7 +618,7 @@ def cmd_screens(args):
     from . import screens
     p = _load(args.folder)
     sys.exit(screens.run(p, out=args.out, do_check=args.check, shots=args.screenshots, port=args.port, package=args.package,
-                         browser=not args.no_browser))
+                         browser=not args.no_browser, long_words=args.long_words))
 
 
 def cmd_preview(args):
@@ -705,6 +705,8 @@ def main(argv=None):
     p.add_argument("-o", "--out", help="put the page in this folder, to share, instead of opening it")
     p.add_argument("--check", action="store_true", help="open every screen at every size, and fail if one doesn't fit or has an "
                                                         "error (needs playwright)")
+    p.add_argument("--long-words", action="store_true", help="with --check: make every word about 40%% longer, to find text that "
+                                                             "won't fit in some languages")
     p.add_argument("--screenshots", help="with --check: a folder for a picture of each screen")
     p.add_argument("--package", help="only this package (default: pages.screens.packages, or the first)")
     p.add_argument("--port", type=int, default=0)

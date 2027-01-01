@@ -21,6 +21,21 @@ them, and neither does the game on its website.
 **Each address opens one thing.** The page's address holds the screen, theme, language, and sizes, and **Copy link** copies it. Put it in a
 bug report, and others see what you see.
 
+## The page's tools
+
+- **Show:** one screen, **Light and dark** side by side, or **Every screen** in a grid. Press one to open it.
+- **Report a problem** (on the website) opens an issue with the link to what you see already in it: [REPORTS.md](REPORTS.md).
+
+Under **More tools**:
+
+- **Words, 40% longer** (pseudo-localization): doubles vowels ("Plaay agaain"), to find text that won't fit in a language that needs more
+  room, before anyone translates it. It changes the words in `lang/` and the kit's own, not those in content files.
+  `edugame screens my-game --check --long-words` opens every screen that way.
+- **Color vision:** the screen as someone who doesn't see red, green, blue, or any color sees it, at full strength (most people with
+  color blindness have a milder kind). It's an estimate, and some browsers, like Safari, may not show it.
+- **Small buttons:** a box around anything to press under 44 pixels a side, dashed under 24 (WCAG 2.5.5 and 2.5.8). It can't see what's
+  drawn on a canvas.
+
 ## Listing a game's screens
 
 With no list, a game has **Start** (a new player), **How to play**, **Options**, and **About** (those its header has). Add your own in
@@ -93,5 +108,5 @@ Add it to the browser tests in `build.yml`:
       browser-tests: python -m tests.e2e_browser && edugame screens . --check --screenshots screenshots/screens
 ```
 
-`--check` opens every screen in both themes, every language, and six sizes, so 10 screens in 2 languages are 240 pictures: about a minute
+`--check` opens every screen in both themes, every language, and six sizes, so 10 screens in 2 languages are opened 240 times: about a minute
 or two. It only checks normal text size.
