@@ -43,7 +43,7 @@
   branch, docs/DEVELOP.md) at a release (`@vX.Y.Z`), and
   Dependabot moves them on (docs/UPDATING.md). Those workflows' `KIT_REF` and the starter's `@v...` must
   equal `v` + `__version__` (a test checks): change all of them with `python tools/bump_version.py X.Y.Z`.
-  Each CHANGELOG release says under **What games need to do** what games must change themselves.
+  A `.games.md` change note says what games must change themselves.
 - **This project's `status` issue has only its version, what's next, and what's done**, in under 2,000 characters.
   Anything still to do gets its own issue, and reference goes in `docs/` (togetherings-org/plans' README, "Current
   progress").
@@ -52,9 +52,12 @@
 - **Test pictures never go in the repository or a zip** (`screenshots/`, `kolibri-screenshots/`, `games-page-screenshots/`).
 - **The version changes only in the first pull request after a release is published** (check the latest release),
   never again before the next one: a significant change bumps the minor number, a smaller one only the patch
-  (`tools/bump_version.py X.Y.Z`); later pull requests add to that version's CHANGELOG section. Releases
-  are published by a person in GitHub's Releases page (tag `vX.Y.Z`); the Release workflow builds
-  and attaches the files. Claude sessions can't create tags or releases.
+  (`tools/bump_version.py X.Y.Z`, which also joins the released notes into CHANGELOG.md). Releases are published by a person, from
+  the draft that GitHub keeps ready; the Release workflow builds and attaches the files. Claude sessions can't create tags or releases.
+- **What a pull request changes goes in files of its own in `changes/`**, never in CHANGELOG.md: `my-change.new.md` (plain words for anyone),
+  `.games.md` (what games need to do), and `.change.md` (the details). docs/RELEASING.md; `notes.py`.
+- **One pull request for each feature**, from `main`. If it conflicts with another open one, merge that one's branch into the newer one, fix it,
+  and say "Includes #N" at the top of its description.
 - Writing style for anything users see: plain words, sentence case, active voice. "Download {game}", never
   "in your school" or "your teacher": anyone can use the games.
 - `contrast.py` (edugame check's colour notes), `review.py` (edugame review), `fonts.py` (edugame fonts),

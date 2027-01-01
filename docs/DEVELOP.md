@@ -30,8 +30,8 @@ of this is needed.
 ## The version rule
 
 The version still changes once per release, but on `develop`: **the first commit on `develop` after a release is
-published changes the version** (in `edugame.json`) and starts that version's CHANGELOG section. Later commits add to
-the same section. The pull request into `main` brings it along, and the owner publishes the release from `main`.
+published changes the version**, with `edugame next-version X.Y.Z`. Each change has its notes in `changes/`. The pull request into
+`main` brings them along, and GitHub then drafts the release for the owner to publish: [RELEASING.md](RELEASING.md).
 
 ## Setting up the repository
 

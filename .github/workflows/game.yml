@@ -21,6 +21,7 @@
 #     every language, one for each language, and with a menu page the standalone copy of the site),
 #     the icons zip, and one ZIM file for the whole game (Kiwix). They're in the run's Artifacts
 #     (release-files); on a published release they're attached to it.
+#   * Draft release: after a change to main, the next release as a draft with its notes (docs/RELEASING.md).
 #   * Browser: the game's own browser tests (the "browser-tests" input), if it has any. "browser-jobs"
 #     splits them between several jobs that run at the same time: each gets EDUGAME_PART ("2/3"), and
 #     the test runs its share of its parts (edugame.testing.part). Screenshots are in the run's Artifacts
@@ -94,7 +95,7 @@ on:
 env:
   # This release of the kit. Always v + __version__ in edugame/__init__.py (a test checks), so a
   # game calling game.yml@vX.Y.Z builds with kit X.Y.Z. tools/bump_version.py changes it.
-  KIT_REF: v0.11.3
+  KIT_REF: v0.12.0
   KIT: ${{ inputs.kit }}
 
 jobs:
@@ -188,6 +189,29 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "$GITHUB_REF_NAME" release/* --clobber
+
+  # After a change to main: the next release as a draft, with its tag, title, and notes (docs/RELEASING.md). To release it,
+  # open it under Releases and press Publish release. It never fails the game's checks.
+  draft:
+    name: Draft release
+    needs: build
+    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: draft-release-${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Make or update the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install --no-deps "${KIT:-edugame-kit @ git+https://github.com/togetherings-org/edugame-kit@$KIT_REF}" > /dev/null
+          edugame draft-release "${{ inputs.folder }}" --repo "$GITHUB_REPOSITORY" --branch "$GITHUB_REF_NAME" \
+            || echo "::warning::The draft release wasn't made. The workflow that calls this one needs \"permissions: contents: write\"."
 
   # The game's own browser tests, with this release of the kit, Playwright and Chromium. Anything
   # they put in screenshots/ is in the run's Artifacts (browser-screenshots). With browser-jobs, each job

@@ -1,0 +1,54 @@
+name: Draft release
+
+# After every change to main: the next release, as a draft with its tag, title, and notes (docs/RELEASING.md). Nobody but
+# the repository's own people sees a draft. To release, open it under Releases, read it, and press Publish release.
+#
+# The kit runs it for itself. Games get the same from game.yml. Any other repository can call it (docs/RELEASING.md).
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      name:
+        description: The project's name, for the release's title ("Faya Spot")
+        type: string
+        required: true
+      version:
+        description: A command that prints the version on main (like "cat VERSION")
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  # This release of the kit, as in game.yml (tools/bump_version.py changes it)
+  KIT_REF: v0.12.0
+
+concurrency:
+  group: draft-release-${{ github.repository }}
+
+jobs:
+  draft:
+    name: Draft release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Make or update the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ inputs.name }}
+          VERSION_COMMAND: ${{ inputs.version }}
+        run: |
+          if [ -z "$NAME" ]; then
+            pip install --no-deps . > /dev/null
+            NAME="Edugame Kit"; VERSION="$(python -c 'import edugame; print(edugame.__version__)')"
+          else
+            pip install --no-deps "edugame-kit @ git+https://github.com/togetherings-org/edugame-kit@$KIT_REF" > /dev/null
+            VERSION="$(bash -c "$VERSION_COMMAND")"
+          fi
+          edugame draft-release . --name "$NAME" --set-version "${VERSION#v}" --repo "$GITHUB_REPOSITORY" --branch "$GITHUB_REF_NAME"

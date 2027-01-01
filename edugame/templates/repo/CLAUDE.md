@@ -19,12 +19,14 @@
 - **Every language has a spreadsheet for translators**, `docs/translations/<code>.csv`: run `edugame review .` whenever words change, and
   save them. A language no fluent speaker has checked has `"_draft"` in its `lang/` file: players never see that, so never
   say it in the game or on its page (the kit's docs/LANGUAGES.md, "The standard for every game").
-- Every update: add to the CHANGELOG, and run `edugame check .` and `python -m tests.e2e_browser`. GitHub also plays
+- Every update: put what it changes in files of its own in `changes/` (`my-change.new.md` in plain words, `my-change.change.md` for the
+  details; never in CHANGELOG.md itself), and run `edugame check .` and `python -m tests.e2e_browser`. GitHub also plays
   it in a real Kolibri and on the Edugame Hub games page.
 - **Test pictures never go in the repository or the game's zip** (`screenshots/`, `kolibri-screenshots/`,
   `games-page-screenshots/`): `.gitignore` and `exclude` in `edugame.json` keep them out.
 - **The version changes only in the first pull request after a release is published**, never again before the next
-  release (check the latest release first): a significant update bumps the minor number (0.6.0 to 0.7.0), a smaller
-  one only the patch (0.6.0 to 0.6.1). Later pull requests add to that version's CHANGELOG section (a plain
-  `## X.Y.Z` heading).
-- Changes reach `main` through pull requests only; the owner merges and publishes releases (tag `vX.Y.Z`).
+  release (check the latest release first), with `edugame next-version X.Y.Z`: a significant update bumps the minor
+  number (0.6.0 to 0.7.0), a smaller one only the patch (0.6.0 to 0.6.1).
+- **One pull request for each feature**, from `main`. If it conflicts with another open one, merge that one's branch into
+  the newer one, fix it, and say "Includes #N" at the top of its description (the kit's docs/RELEASING.md).
+- Changes reach `main` through pull requests only; the owner merges, and publishes the draft release that GitHub makes.

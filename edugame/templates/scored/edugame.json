@@ -25,6 +25,7 @@
   "exclude": [
     "README.md",
     "CHANGELOG.md",
+    "changes/*",
     "CLAUDE.md",
     "ACCESSIBILITY.md",
     "tests/*",

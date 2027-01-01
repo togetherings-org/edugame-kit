@@ -6,6 +6,8 @@ with GitHub workflows (.github), like the kit's own examples.
 import os
 import re
 
+from . import notes as change_notes
+
 #: Togetherings' own games have a few things more (their ids start with this).
 TOGETHERINGS = "togetherings-org"
 OWN_ID = "org.togetherings."
@@ -26,7 +28,7 @@ def check(project):
     top = root(project.folder)
     if not top:
         return []
-    notes = []
+    notes = change_notes.problems(change_notes.root(project.folder))
     missing = [f for f in FILES if not os.path.exists(os.path.join(top, f))
                and not os.path.exists(os.path.join(project.folder, f))]
     if missing:

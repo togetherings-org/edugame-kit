@@ -8,7 +8,7 @@
 #     in "kolibri-screenshots".
 #   * A pull request that changes only documents (README, CHANGELOG, docs/ ...) skips the slow
 #     checks: nothing learners get has changed.
-#   * Publish a release (Releases > Draft a new release, with a tag like v0.1.0 that matches
+#   * Publish a release (Releases > the draft that's kept ready there; its tag, like v0.1.0, matches
 #     "version" in edugame.json): the zips, the icon's sizes, and a ZIM file for Kiwix are
 #     attached to it ("release" in edugame.json says which: the kit's docs/MAKING_GAMES.md).
 name: Build
@@ -27,12 +27,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
-  contents: write      # only used to attach the zips to a release
+  contents: write      # only used to keep the next release's draft ready, and to attach the zips to a release
 
 jobs:
   kit:
     name: Kit
-    uses: togetherings-org/edugame-kit/.github/workflows/game.yml@v0.11.3
+    uses: togetherings-org/edugame-kit/.github/workflows/game.yml@v0.12.0
     with:
       browser-tests: python -m tests.e2e_browser --screenshots screenshots   # the game's browser test (Playwright)
       games-page: true                     # also play it on the Edugame Hub games page

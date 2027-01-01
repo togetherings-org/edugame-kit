@@ -1,6 +1,6 @@
 name: Release
 
-# Publish a release on GitHub (Releases > Draft a new release) with a tag like v0.1.0.
+# Publish the draft that draft-release.yml made (Releases > the draft > Publish release; docs/RELEASING.md).
 # This builds the kit and the example games (zip, Sugarizer activity and ZIM file) and
 # attaches them to the release. The tag must match __version__ in edugame/__init__.py.
 on:
@@ -42,7 +42,7 @@ jobs:
       - name: Attach the files to the release
         run: |
           VERSION="${TAG#v}"
-          notes="$(awk -v v="$VERSION" '$0 ~ "^## " v {f=1; next} /^## / && f {exit} f' CHANGELOG.md)"
+          notes="$(edugame release-notes . --set-version "$VERSION")"
           files=(dist/*.whl dist/*.tar.gz dist/games/* dist/SHA256SUMS)
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${files[@]}" --clobber

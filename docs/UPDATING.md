@@ -85,11 +85,11 @@ its name, so the "Protect main" ruleset doesn't change.
 
 ## Releasing the kit
 
-1. `python tools/bump_version.py 0.3.1` (it changes `__version__`, the workflows' `KIT_REF` and the
-   starter's `@v...`), and add `## 0.3.1` to CHANGELOG.md with a **What games need to do** part.
-2. Merge that, then publish a release on GitHub with the tag `v0.3.1`. The Release workflow
-   attaches the files and the notes; the Template repository workflow updates edugame-template;
-   Dependabot opens pull requests in the games.
+1. The first pull request after a release runs `python tools/bump_version.py 0.13.0` (it changes `__version__`, the workflows' `KIT_REF` and
+   the starter's `@v...`, and joins the released notes into CHANGELOG.md). Each pull request adds its own notes in `changes/`, with a
+   `.games.md` one when games need to do something: [RELEASING.md](RELEASING.md).
+2. When it's ready, publish the draft under **Releases**. The Release workflow attaches the files; the Template repository workflow updates
+   edugame-template; Dependabot opens pull requests in the games.
 
 Between merging and publishing, the starter names a release that doesn't exist yet, so publish
 soon after merging.

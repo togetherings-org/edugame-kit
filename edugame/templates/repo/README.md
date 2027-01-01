@@ -63,6 +63,7 @@ On GitHub, the **Build** workflow checks, builds and plays the game on every pul
 
 ## Releasing
 
-The version in `edugame.json` changes once after each release, in the first pull request that changes the game,
-with a new section in `CHANGELOG.md`; later pull requests add to that section. When it's ready, **Releases > Draft
-a new release** with a tag like `v0.1.0` that matches the version: the zips are attached to it.
+Each pull request says what it changes in files of its own in `changes/`, and GitHub keeps a **draft release** ready with
+them. To release, open the draft under **Releases**, read it, and press **Publish release**: the zips are attached to it.
+The first pull request after that starts the next version with `edugame next-version 0.2.0`. Edugame Kit's
+[docs/RELEASING.md](https://github.com/togetherings-org/edugame-kit/blob/main/docs/RELEASING.md) explains all of it.
