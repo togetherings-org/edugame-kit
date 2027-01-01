@@ -13,6 +13,10 @@
 
 ### Changes
 
+- **Every screen of a game, one button away** (docs/SCREENS.md): a page that opens the game at any of its screens, in each theme, language, text size,
+  and screen size, for testing and for showing people around. A game lists its screens in `tests/screens.js`, and it's never in the zip.
+  `edugame screens` opens the page, and `--check` opens every screen at every size and fails if one doesn't fit or has an error. With
+  `"pages": {"screens": true}`, the game's website has the page too, linked from the footer. The test page (`edugame preview`) also links to it.
 - **`"completes": false` is for games that never finish.** Kolibri shows no progress for them, however long they're played, in place of half done or a
   "Completed" that isn't true. A package can have its own. A game without it works as before.
 - `edugame kolibri-test` gives the game's channel the completion setting that Studio should have, and checks that a game that never finishes stays at nothing done.

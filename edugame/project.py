@@ -82,7 +82,7 @@ GENERATED = ("edugame.js", "edugame-config.js", "edugame-hub.json", "imsmanifest
 SKIP_NAMES = {".git", ".DS_Store", "Thumbs.db", "__pycache__", "node_modules", "dist", "bundles", "_site", ".github",
               "kolibri-screenshots", "games-page-screenshots"}
 #: A game's play steps for `edugame kolibri-test`; never part of the game.
-NOT_SHIPPED = ("tests/kolibri_play.py",)
+NOT_SHIPPED = ("tests/kolibri_play.py", "tests/screens.js")
 #: Notes in lang/ files for the people working on the game: never part of what players get.
 PRIVATE_WORDS = ("_draft", "_notes")
 #: The translators' spreadsheets (edugame review), never part of the game either.
@@ -785,12 +785,17 @@ def _check_pages(data, folder, problems):
     which named the standalone copy before 0.3.12, is still allowed: the copy is always <game>-standalone-<version>.zip.)"""
     cfg = data.get("pages", {})
     if not isinstance(cfg, dict) or not isinstance(cfg.get("goatcounter", ""), str) \
-            or [k for k in cfg if k not in ("goatcounter", "menu", "front")]:
+            or [k for k in cfg if k not in ("goatcounter", "menu", "front", "screens")]:
         problems.append('pages must be like {"goatcounter": "your-code", "menu": {"page": "menu.html"}} or '
                         '{"front": {...}} (for the site only).')
         return
     if "front" in cfg:
         _check_front(data, cfg["front"], problems)
+    shows = cfg.get("screens", False)
+    ids = [p.get("id") for p in data.get("packages", []) if isinstance(p, dict)]
+    if not isinstance(shows, bool) and not (isinstance(shows, dict) and list(shows) == ["packages"] and isinstance(shows["packages"], list)
+                                            and shows["packages"] and all(x in ids for x in shows["packages"])):
+        problems.append('pages.screens must be true, or {"packages": ["lesson-01"]} naming some of the game\'s packages (docs/SCREENS.md).')
     menu = cfg.get("menu")
     if menu is None:
         return

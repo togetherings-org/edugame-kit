@@ -396,7 +396,7 @@ def _signature(folder):
 
 
 class _PreviewHandler(SimpleHTTPRequestHandler):
-    """Serves the test page at /test/ and the game at /game/, rebuilt when its files change."""
+    """Serves the test page at /test/, the game at /game/ and its screens page at /screens/, rebuilt when its files change."""
 
     folder = None
     state = None  # {"built": folder, "sig": signature, "lock": Lock, "old": [folders]}
@@ -413,6 +413,7 @@ class _PreviewHandler(SimpleHTTPRequestHandler):
                 return
             target = tempfile.mkdtemp(prefix="edugame-preview-")
             build.build_folder(_preview_project(self.folder, self.state["package"], self.state["languages"]), target)
+            self.state["screens"] = None
             self.state["old"].append(self.state["built"])
             self.state["built"], self.state["sig"] = target, sig
             while len(self.state["old"]) > 2:
@@ -425,7 +426,20 @@ class _PreviewHandler(SimpleHTTPRequestHandler):
         if path.startswith("/game/"):
             rel = path[len("/game/"):] or "index.html"
             return os.path.join(self.built, *[x for x in rel.split("/") if x not in ("", "..")])
+        if path.startswith("/screens/"):
+            rel = path[len("/screens/"):] or "index.html"
+            return os.path.join(self.screens(), *[x for x in rel.split("/") if x not in ("", "..")])
         return os.path.join(build.RUNTIME, "missing")
+
+    def screens(self):
+        """The screens page (screens.py), made the first time it's opened after a change, beside the built game."""
+        from . import screens
+        with self.state["lock"]:
+            if not self.state.get("screens"):
+                folder = os.path.join(self.state["built"], "edugame-screens-page")
+                screens.make(projects.load(self.folder), folder, self.state["package"])
+                self.state["screens"] = folder
+            return self.state["screens"]
 
     def do_GET(self):
         if self.path in ("/", ""):
@@ -434,7 +448,7 @@ class _PreviewHandler(SimpleHTTPRequestHandler):
             self.send_header("Location", "/test/?game=/game/%s&id=%s&languages=%s" % (p.entry, p.id, ",".join(p.languages)))
             self.end_headers()
             return
-        if self.path.split("?")[0].endswith(".html") and self.path.startswith("/game/"):
+        if self.path.split("?")[0].endswith(".html") and self.path.startswith("/game/") or self.path.split("?")[0] == "/screens/":
             try:
                 self.rebuild()
             except projects.ProjectError as e:
@@ -600,6 +614,13 @@ def cmd_changes(args):
                                       else "the game's checks all run"), file=sys.stderr)
 
 
+def cmd_screens(args):
+    from . import screens
+    p = _load(args.folder)
+    sys.exit(screens.run(p, out=args.out, do_check=args.check, shots=args.screenshots, port=args.port, package=args.package,
+                         browser=not args.no_browser))
+
+
 def cmd_preview(args):
     _load(args.folder)
     try:
@@ -678,6 +699,17 @@ def main(argv=None):
     p.add_argument("--package", help="the package to try (the first, if the game has packages)")
     p.add_argument("--lang", help="only these languages, like fr or fr,en")
     p.set_defaults(func=cmd_preview)
+
+    p = sub.add_parser("screens", help="every screen of the game, each one button away, in each theme, language, and size")
+    p.add_argument("folder")
+    p.add_argument("-o", "--out", help="put the page in this folder, to share, instead of opening it")
+    p.add_argument("--check", action="store_true", help="open every screen at every size, and fail if one doesn't fit or has an "
+                                                        "error (needs playwright)")
+    p.add_argument("--screenshots", help="with --check: a folder for a picture of each screen")
+    p.add_argument("--package", help="only this package (default: pages.screens.packages, or the first)")
+    p.add_argument("--port", type=int, default=0)
+    p.add_argument("--no-browser", action="store_true", help="don't open a browser")
+    p.set_defaults(func=cmd_screens)
 
     p = sub.add_parser("pages", help="make a GitHub Pages site: the game (a full-screen game: a front page too)")
     p.add_argument("folder")

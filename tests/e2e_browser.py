@@ -22,7 +22,7 @@ import threading
 
 from playwright.sync_api import expect, sync_playwright
 
-from edugame import build, cli, kolibri_test, project as projects
+from edugame import build, cli, kolibri_test, project as projects, screens, testing
 from tests.helpers import EXAMPLES, TEMPLATES
 
 NUMBER_HUNT = os.path.join(EXAMPLES, "number-hunt")
@@ -87,6 +87,62 @@ def check_never_finishes(page):
         page.goto("about:blank")
     finally:
         server.shutdown()
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def check_screens(browser):
+    """The screens page: each screen opens, its choices are in its address, nothing is saved, and --check finds a bad one."""
+    work = tempfile.mkdtemp()
+    try:
+        folder = os.path.join(work, "game")
+        shutil.copytree(NUMBER_HUNT, folder)
+        cli.main(["pages", folder, "-o", os.path.join(work, "site")])
+        server, base = screens.serve(os.path.join(work, "site"))
+        context = browser.new_context()
+        errors = testing.watch(context)
+        page = context.new_page()
+        page.goto(base)
+        key = "edugame:org.togetherings.number-hunt"
+        page.evaluate("k => localStorage.setItem(k, JSON.stringify({ _v: 1, main: [3, 20, 1] }))", key)
+        before = page.evaluate("JSON.stringify(Object.entries(localStorage).sort())")
+        page.locator(".eg-footer a[href='screens/']").click()
+        game = page.frame_locator("#game")
+        game.locator("html[data-screen=start]").wait_for(state="attached")
+        page.locator("#screen button[value=found]").click()
+        page.locator("#theme button[value=dark]").click()
+        page.select_option("#lang", "fr")
+        game.locator("html[data-screen=found][data-theme=dark][lang=fr]").wait_for(state="attached")
+        assert "42" in game.locator("#done-summary").inner_text()               # the screen's own "random" number
+        expect(page.locator("#screen button[aria-pressed=true]")).to_have_text("Found it")
+        game.locator("#btn-again").click()                                      # it can be played, and nothing is kept
+        assert page.evaluate("JSON.stringify(Object.entries(localStorage).sort())") == before
+        other = context.new_page()
+        other.goto(page.url)                                                    # the address opens the same thing
+        other.frame_locator("#game").locator("html[data-screen=found][data-theme=dark][lang=fr]").wait_for(state="attached")
+        assert not errors, errors
+        context.close()
+        server.shutdown()
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def check_screens_command():
+    """edugame screens --check says which screen is too wide, too tall, or stuck. (It starts a browser of its own.)"""
+    work = tempfile.mkdtemp()
+    try:
+        folder = os.path.join(work, "game")
+        shutil.copytree(SAVED, folder)
+        with open(os.path.join(folder, "tests", "screens.js"), "w", encoding="utf-8") as f:
+            f.write("""function style(s) { return function () { document.body.style.cssText = s; }; }
+                EduGameScreens.add("wide", { steps: [style("width:3000px")] });
+                EduGameScreens.add("tall", { steps: [style("height:3000px")], fits: true });
+                EduGameScreens.add("stuck", { steps: [function () { throw new Error("no such thing"); }] });""")
+        p = projects.load(folder)
+        found = screens.check(p, os.path.join(work, "out"), screens.make(p, os.path.join(work, "out")), say=lambda x: None)
+        for want in ("wide-phone-light-en is 2610 pixels too wide", "tall-phone-light-en is ", "stuck-phone-light-en didn't open: no such thing"):
+            assert any(x.startswith(want) for x in found), (want, found[:8])
+        assert all(x.split("-")[0] in ("wide", "tall", "stuck") for x in found), found
+    finally:
         shutil.rmtree(work, ignore_errors=True)
 
 
@@ -1320,6 +1376,7 @@ def main():
             for folder in (SAVED, os.path.join(TEMPLATES, "scored"), NUMBER_HUNT):
                 check_play_steps(browser, folder, None)
             check_look(browser, shots)
+            check_screens(browser)
             check_pages_counting(browser, shots)
             check_front_page(browser, shots)
             check_site(browser, shots)
@@ -1328,6 +1385,7 @@ def main():
             check_menu_order(browser)
             check_edugame_hub(browser, shots)
             browser.close()
+        check_screens_command()
     finally:
         hunt.shutdown()
         saved.shutdown()

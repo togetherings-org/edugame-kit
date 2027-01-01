@@ -16,6 +16,7 @@ A GitHub Pages site for a game. Standard library only. What the site's bare addr
     site/
       index.html         the game (or the front page, or the menu in the visitor's language)
       play/              old links: go to the game (a full-screen game: the game itself)
+      screens/           every screen of the game, with "pages": {"screens": true} (screens.py)
       .nojekyll          tells GitHub Pages to serve the files as they are
 
 Visits can be counted with GoatCounter (goatcounter.com), which uses no cookies. Its script is added **only here**,
@@ -49,7 +50,7 @@ import re
 import shutil
 from xml.sax.saxutils import escape, quoteattr
 
-from . import build, look
+from . import build, look, screens
 
 GOATCOUNTER_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,49}$")
 
@@ -345,6 +346,8 @@ def build_pages(project, target, goatcounter=None, repo=None, events=True):
     work = tempfile.mkdtemp(prefix="edugame-pages-")
     try:
         _build_pages(project, os.path.join(work, "site"), code, counter, repo)
+        if screens.settings(project) is not None:
+            screens.make(project, os.path.join(work, "site", "screens"), site=True)     # linked from the footer (site_links)
         shutil.move(os.path.join(work, "site"), target)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -374,7 +377,7 @@ def _build_pages(project, target, code, counter, repo):
         kind = "front"
     else:
         # The game itself at the bare address, with where to download it (config.links)
-        _site_game(project, target, "", links=site_links(project, repo))
+        _site_game(project, target, "", links=site_links(project, repo, "../" * project.entry.count("/")))
         links = site_icons(project, target)
         entry = os.path.join(target, *project.entry.split("/"))
         prefix = os.path.relpath(target, os.path.dirname(entry)).replace(os.sep, "/") + "/"
@@ -420,13 +423,15 @@ def _page_path(code, pkg=None):
     return address(code) + "/" + (pkg["id"] + "/" if pkg else "")
 
 
-def site_links(project, repo=None):
+def site_links(project, repo=None, top=""):
     """Where to get the game: the latest release and the code on GitHub (with --repo), and the standalone copy's file.
-    (links.offline is the same file, for menus written before 0.3.12.)"""
+    (links.offline is the same file, for menus written before 0.3.12.) ``top``: the way from the page to the site's top, for the link to
+    the screens page (None: the standalone copy, which hasn't got one)."""
     base = "https://github.com/%s" % repo if repo else None
     standalone = standalone_name(project) if project.menu and project.packages() else None
     return {"release": base + "/releases/latest" if base else None, "code": base,
-            "standalone": standalone, "offline": standalone}
+            "standalone": standalone, "offline": standalone,
+            **({"screens": top + "screens/"} if top is not None and screens.settings(project) is not None else {})}
 
 
 def site_config(project, plan, code, pkg, mode, repo=None):
@@ -456,7 +461,8 @@ def site_config(project, plan, code, pkg, mode, repo=None):
         if at + 1 < len(mine):
             nxt = url(code, mine[at + 1])
     return {"mode": mode, "language": code, "address": address(code), "package": pkg["id"] if pkg else None,
-            "home": url(code), "next": nxt, "languages": langs, "packages": listed, "links": site_links(project, repo),
+            "home": url(code), "next": nxt, "languages": langs, "packages": listed,
+            "links": site_links(project, repo, None if mode == "hash" else "../" * depth),
             # the menu's cards, "Coming soon" lines and headings' order (pages.menu.groups, .soon and .headings)
             "menu": {"groups": (project.menu or {}).get("groups", []), "soon": (project.menu or {}).get("soon", []),
                      "numbers": (project.menu or {}).get("numbers", "game"),

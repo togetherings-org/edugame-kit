@@ -51,6 +51,11 @@ The kit publishes one of its own examples this way: Number Hunt, at
 `https://faya.games/edugame-kit/` (see `.github/workflows/pages.yml`, which calls
 `game-pages.yml` as games do).
 
+### Every screen of the game
+
+With `"pages": {"screens": true}`, the site also has a page at `screens/` where anyone can look at each part of the game without
+playing through it, and the footer links to it: [SCREENS.md](../SCREENS.md).
+
 ## Setting it up for a game's repository
 
 1. Make the repository with the game folder at its top (`edugame.json`, `index.html`, `lang/` ...).

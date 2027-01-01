@@ -27,6 +27,7 @@
       "default": 100
     }
   ],
+  "pages": { "screens": true },
   "authors": ["Togetherings"],
   "license": "MIT"
 }
