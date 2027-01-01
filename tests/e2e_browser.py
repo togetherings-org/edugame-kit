@@ -989,6 +989,9 @@ def check_starter_menu(browser, shots):
         assert get.locator("h2").inner_text().startswith("Télécharger ")
         assert get.locator("a").first.get_attribute("href") == "https://github.com/owner/game/releases/latest"
         assert "my-game-standalone-0.1.0.zip" in get.inner_text() and "sans Kolibri" in get.inner_text()
+        assert get.locator("li").count() == 2, "Kolibri and Moodle: each package's zip"
+        rachel = get.locator("p", has=page.locator("b", has_text="RACHEL"))
+        assert "my-game-standalone-0.1.0.zip" in rachel.inner_text() and "**" not in get.inner_text()
         items.first.click()
         page.wait_for_url("**/game/fr/lesson-01/")
         page.wait_for_function("window.EduGame && EduGame.site()")

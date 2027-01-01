@@ -193,7 +193,7 @@ Leave out the section and a release gets every kind of file that applies to the 
 | `game` | everything in every language: a bundle of every package's zip, `<game>-all-languages-<version>.zip` | its zip, `<game>-<version>.zip` |
 | `languages` | for each language in `languages`, a bundle of every package's zip in that language only, `<game>-fr-<version>.zip` | its zip in that language only, `<game>-fr-<version>.zip` |
 | `packages` | every package's zip on its own (not in the defaults: a release with dozens of zips is hard to use) | (doesn't apply) |
-| `standalone` | the website's standalone copy, with a menu page ([platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)) | (doesn't apply) |
+| `standalone` | the website's standalone copy, for RACHEL and computers, with a menu page ([platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)) | (doesn't apply) |
 | `icons` | `<game>-<version>-icons.zip`, the icon's sizes for places you upload a picture to ([ICONS.md](ICONS.md)) | the same |
 | `zim` | one ZIM file for the whole game, `<game>-<version>.zim`, for Kiwix ([platforms/KIWIX.md](platforms/KIWIX.md)) | the same |
 

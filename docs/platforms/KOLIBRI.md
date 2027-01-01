@@ -15,6 +15,10 @@ it in lessons and assign it to classes, like any other resource.
 4. Publish the channel.
 5. On the Kolibri device, import the channel (or update it) as usual.
 
+**A game with packages:** upload each package's zip as a resource of its own (they're inside the release's bundles). Coaches can
+then assign one at a time, and Kolibri shows progress for each. Don't upload the standalone zip: it's for RACHEL and for
+computers, and doesn't save to Kolibri.
+
 Kolibri gives the game a SCORM connection, so the helper saves each learner's progress in their
 Kolibri account. Kolibri syncs it between servers, so learners can carry on from another device
 that syncs with this one. When the game calls `EduGame.complete()`, or a Scored Game finishes a

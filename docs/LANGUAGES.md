@@ -381,7 +381,8 @@ every package and language (15 lessons in 4 languages: 75). `edugame bundle` mak
 instead: one with every package's zip in every language (`<game>-all-languages-<version>.zip`), and
 one for each language with the packages that have it (`<game>-fr-<version>.zip`). The all-languages
 bundle leaves out the separate languages. With a menu page, there is also the standalone copy of the
-site (`<game>-standalone-<version>.zip`: [platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)). Each holds the
+site (`<game>-standalone-<version>.zip`: [platforms/GITHUB_PAGES.md](platforms/GITHUB_PAGES.md)), which is the one for
+RACHEL. Each bundle holds the
 package zips as they are, since a learning system still needs each one on its own, and a README.txt
 listing them. A release of a game with packages gets the bundles instead of the separate zips (which stay in each
 run's Artifacts, game-zips); `"release"` in `edugame.json` says which bundles, and which languages get one of their own

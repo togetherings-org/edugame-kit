@@ -34,6 +34,8 @@ Anyone can use it: download the latest zip from the [releases]({{releases}}).
 - **Moodle** and other learning systems: add it as a SCORM package.
 - **RACHEL**: unzip it into the modules folder.
 
+(With packages and a menu page: Kolibri and Moodle get each package's zip on its own, and RACHEL the standalone zip.)
+
 ## Working on it
 
 ```bash
